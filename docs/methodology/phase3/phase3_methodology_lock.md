@@ -1,0 +1,25 @@
+# Phase 3 — Statistical Methodology Lock (SEF-Guard Stage 1)
+
+**Lock Date:** 2026-12-06 | **Baseline:** Verified Phase 1 & Phase 2 Audits  
+**Status:** LOCKED FOR STAGE 1 IMPLEMENTATION (Pending Explicit User Approval)
+
+## 1. Core Analytical Scope & Evidence Hierarchy
+SEF-Guard is an **evidence-based, human-reviewed Decision Support System (DSS)** for Philippine Special Education Fund (SEF) fiscal transparency and execution accountability. It is **not** a corruption detector or automated punitive scoring engine.
+
+| Tier | Sources (Read-Only External ICARE Fork + World Bank) | Geographic Grain | Locked Stage 1 Role |
+|---|---|---|---|
+| **Tier 1A — LGU Fiscal Spine** | `lgu_sef_2009_2025.parquet`, `lgu_finance_1992_2025.parquet` (`2009–2025` slice) | LGU (`Province`, `City`, `Municipality`) | Primary SEF collections, 12-category expenditures, execution ratios, net unspent proxies, reporting disaggregation flags, and SRE fiscal-capacity context. |
+| **Tier 1B — Subnational Poverty Context** | `prov_poverty_typology_urban_rural_2018_2023.parquet` (+ `subnational_poverty_incidence_2018_2023.parquet` supplementary) | Province / NCR District (`2023`) | Official PSA **6-cluster taxonomy** (`3–6` active in 2023) + `cv_2023_reliability_bracket` for contextual peer benchmarking. |
+| **Tier 1C — Regional Education & Learning Context** | `region_basic_ed_2004_2023.parquet`, `region_learning_literacy_2013_2024.parquet` | Administrative Region (`17` standard regions) | Regional access (`NER`, `CSR`), public schools/teachers, NAT MPS (`2021–2022`), and `2024` FLEMMS functional literacy — **strictly regional grain**. |
+| **Tier 3 — International National Context** | World Bank *Philippines Learning Poverty Brief* (`P179209`, Apr 2024 v2) | National (`PHL`) vs. EAP / LMC | Strictly separate national policy context (`91%` LP, `90.4%` LD, `5.0%` SD, `USD 988 PPP`). **Never joined to LGUs or regions.** *(Disclosure PENDING).* |
+| **Deferred / Excluded (Stage 1)** | `lgu_ari_2009_2025.parquet` (**DEFER**), `national_edu_finance_2000_2024.parquet` (**EXCLUDE/DEFER**) | — | ARI is redundant with SRE on FY2023 RPT (`r=1.0`), drops `INCOME CLASS` in `2023–2025`, and has `11` key duplicates. |
+
+## 2. Locked Data-Integrity & Normalization Rules
+1. **No SEF Double-Counting:** Pivot `lgu_sef_2009_2025` `Income` ↔ `Expenditures` 1:1 on `(fiscal_year, lgu_key_typed)`. Use `Total Expenditures` directly (verified `max_abs_diff = 0.0 PHP` vs. sum of 12 component columns). **Never** sum `Total Expenditures` with component columns (which doubles totals by `2.0000×`). Drop 100%-null `Income | col_0` and `Expenditures | col_0`.
+2. **Typed LGU Primary Key:** Always construct `lgu_key_typed = province_norm::lgu_norm::lgutype_std` (eliminates `99` SEF and `102` SRE name collisions; achieves `100.0%` FY2023 SEF↔SRE match). Preserve legitimate municipality `Bacolod-Kalawi (Bacolod Grande)`.
+3. **Era-Specific SRE Unit Rule:** Restrict SRE joins to `fiscal_year >= 2009` where values are empirically verified as **raw nominal PHP** (`1,715/1,715` exact matches within ₱1 against FY2023 SEF RPT, `r = 1.0000`). Parse `large_string` columns to numeric without applying any `1e6` multiplier. Drop the 1995 `PROVINCIAL TOTAL` row.
+4. **Canonical Region Crosswalk:** Map `'MIMAROPA Region'` (SEF) and `'MIMAROPA'` (Poverty) → `'Region IV-B'`; `'ARMM'` → `'BARMM'`. Exclude `is_national_total == 1` (`PHL`) and historical/2024-only `NIR` from balanced 17-region panels.
+5. **Official 6-Cluster Poverty Taxonomy:** Preserve PSA Table 15's 6 fixed 10-pp clusters (`1` = `>50%`, `2` = `40–49.9%`, `3` = `30–39.9%`, `4` = `20–29.9%`, `5` = `10–19.9%`, `6` = `<10%`). Explicitly show Clusters `1` & `2` as `0 provinces in 2023` (never fabricate observations). Fix the 2 misclassified `HUC` tags for `Maguindanao del Norte` & `Maguindanao del Sur`, apply 2 verified aliases (`mountain province → mt province`, `north cotabato → cotabato`), and treat the 17 NCR LGUs separately as **NCR District Context (Cluster 6)**.
+6. **2024 FLEMMS Comparability Guard:** Present `2024` FLEMMS functional literacy strictly cross-sectionally across regions; never compute or display raw `2019→2024` drops as learning deterioration.
+7. **Negative-Component & Zero-Denominator Guard:** Never silently drop or coerce missing/zero denominators to `0`. Flag the `2` FY2023 negative-component LGUs and `12` zero-collection LGUs explicitly and exclude them from ratio denominators with transparent counts (`n` always displayed).
+8. **BARMM vs. NCR Disparity Guard:** Lead with unambiguous **regional total SEF disparity** (`NCR ₱17.40B = 36.0%` across `17` LGUs vs. `BARMM ₱65.77M = 0.14%` across `124` LGUs — a `265×` total SEF gap despite BARMM having `4.3×` more public elementary schools: `2,253` vs. `527` in `SY 2023-24`). If citing the per-public-elementary-school proxy (`₱33.02M` vs. `₱29.19K`, `1,131×`), state explicitly that it is a structural-scale proxy using aligned `SY 2023-24` public elementary school counts (PSA Table 10.10), excludes national DepEd GAA funding, and is **not** a measure of total funding adequacy.

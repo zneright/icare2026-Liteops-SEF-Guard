@@ -1,0 +1,265 @@
+{
+  "manifest_version": "1.0.0",
+  "generated_utc": "2026-12-06T04:26:00Z",
+  "project": "SEF-Guard (ICARE 2026 Policy Hackathon)",
+  "source_root_env_var": "ICARE_REPO_PATH",
+  "policy_rules": {
+    "original_sources_read_only": true,
+    "no_hardcoded_machine_paths_in_app_logic": true,
+    "world_bank_context_never_merged_as_lgu_score": true
+  },
+  "icare_primary_sources": [
+    {
+      "id": "lgu_sef_2009_2025",
+      "role": "primary_core",
+      "evidence_tier": "Tier 1 \u2014 ICARE / BLGF",
+      "source_organization": "Bureau of Local Government Finance (BLGF) via ICARE 2026 Open Data Repository (UP-NCPAG GRIT Labs)",
+      "relative_path": "data/LGF/SEF/lgu_sef_2009_2025.parquet",
+      "data_dictionary_rel_path": "data/LGF/SEF/DATA_DICTIONARY.md",
+      "format": "parquet",
+      "size_bytes": 962972,
+      "sha256": "77671f264a5e47c96473b2f50856048002693cfc98325c213cf0767b4efd0b96",
+      "rows": 57848,
+      "columns": 24,
+      "geographic_level": "LGU (Province, City, Municipality)",
+      "time_coverage": "2009-2025 (FY 2025 preliminary)",
+      "declared_units": "PHP (Raw Nominal Pesos)",
+      "verified_units": "PHP (Raw Nominal Pesos)",
+      "key_caveats": [
+        "Long format stacked by source_sheet (28,924 Income rows + 28,924 Expenditures rows).",
+        "Expenditures sheet includes an exact 'Total Expenditures' column (max diff vs sum of 12 components = 0.0 PHP); do NOT sum all 'Expenditures |' columns blindly or double-counting occurs.",
+        "Contains 2 empty 100%-null columns ('Income | col_0', 'Expenditures | col_0').",
+        "Contains 4 negative values in General Administration (min -370,873,899.59), 2 in Elementary, 1 in Secondary, 1 in Education Subsidiary Services.",
+        "Uses 'MIMAROPA Region' (differs from PSA 'Region IV-B' and PSA Poverty 'MIMAROPA').",
+        "Contains legitimate municipality 'Bacolod-Kalawi (Bacolod Grande)'; do not drop rows matching substring 'GRAND'."
+      ]
+    },
+    {
+      "id": "lgu_finance_1992_2025",
+      "role": "primary_core",
+      "evidence_tier": "Tier 1 \u2014 ICARE / BLGF",
+      "source_organization": "Bureau of Local Government Finance (BLGF) Statement of Receipts and Expenditures (SRE) via ICARE 2026",
+      "relative_path": "data/LGF/SRE/lgu_finance_1992_2025.parquet",
+      "data_dictionary_rel_path": "data/LGF/SRE/DATA_DICTIONARY.md",
+      "format": "parquet",
+      "size_bytes": 18541271,
+      "sha256": "98606e461d138ebd4e58e23c3a719437e82237eb56396f00ff8e7ec4a7f4b393",
+      "rows": 57826,
+      "columns": 112,
+      "geographic_level": "LGU (Province, City, Municipality)",
+      "time_coverage": "1992-2025 (FY 2025 preliminary; sectoral expenditure reliable 2009+)",
+      "declared_units": "In Php Million (declared on all 57,826 rows)",
+      "verified_units": "RAW NOMINAL PHP in 2009-2025 (median LGU 2024 Total Current Operating Income = 239,215,237.68 PHP); do NOT multiply by 1e6 without per-era verification!",
+      "key_caveats": [
+        "111 of 112 columns are stored as large_string (str), requiring numeric parsing.",
+        "Three structural reporting eras (1992-1999, 2000-2008, 2009-2025) produce sparse columns across eras.",
+        "Contains aggregate TOTAL/GRAND rows that must be filtered carefully without dropping 'Bacolod-Kalawi (Bacolod Grande)'.",
+        "Includes 'Real Property Tax | Special Education Fund' column useful for cross-validating lgu_sef_2009_2025."
+      ]
+    },
+    {
+      "id": "region_basic_ed_2004_2023",
+      "role": "primary_core",
+      "evidence_tier": "Tier 1 \u2014 ICARE / PSA (DepEd)",
+      "source_organization": "Philippine Statistics Authority (PSA) PSY Chapter 10 (sourced from DepEd) via ICARE 2026",
+      "relative_path": "data/PSA/Education/Region_Basic_Ed/region_basic_ed_2004_2023.parquet",
+      "data_dictionary_rel_path": "data/PSA/Education/Region_Basic_Ed/DATA_DICTIONARY.md",
+      "format": "parquet",
+      "rows": 368,
+      "columns": 36,
+      "geographic_level": "National (PHL) + Administrative Region (17 regions + historical NIR)",
+      "time_coverage": "SY 2004-2005 to SY 2023-2024 (staggered by table: NER 2018-2022, Schools 2019-2023, Teachers 2004-2022, Textbooks 2016-2023)",
+      "declared_units": "Percent (0-100) for NER/CSR; exact headcounts/counts for schools, teachers, textbooks",
+      "verified_units": "Matches declared units",
+      "key_caveats": [
+        "Filter is_national_total == 0 before regional aggregations.",
+        "Historical NIR appears only in 2016-2023 (populated only for 2016 textbooks).",
+        "Regional grain only \u2014 cannot be assigned directly as LGU-level access rates."
+      ],
+      "sha256": "19759c6d42168983dd8a2ca94dc78e3b2b6d5301f061478e9582089ff2afdcba",
+      "size_bytes": 43040
+    },
+    {
+      "id": "region_learning_literacy_2013_2024",
+      "role": "primary_core",
+      "evidence_tier": "Tier 1 \u2014 ICARE / PSA (DepEd BEA & FLEMMS)",
+      "source_organization": "Philippine Statistics Authority (PSA) PSY Chapter 10 (DepEd BEA NAT & PSA FLEMMS) via ICARE 2026",
+      "relative_path": "data/PSA/Education/Regional_Learning_Literacy/region_learning_literacy_2013_2024.parquet",
+      "data_dictionary_rel_path": "data/PSA/Education/Regional_Learning_Literacy/DATA_DICTIONARY.md",
+      "format": "parquet",
+      "rows": 144,
+      "columns": 29,
+      "geographic_level": "National (PHL) + Administrative Region (17 regions + 2024 NIR)",
+      "time_coverage": "Non-annual waves: 2013, 2016, 2017, 2018, 2019, 2021, 2022, 2024",
+      "declared_units": "Percent / MPS (0-100); pop_10_64_thousands_2019 in thousands",
+      "verified_units": "Matches declared units",
+      "key_caveats": [
+        "CRITICAL 2024 FLEMMS methodological break: national functional literacy dropped from 91.6% (2019) to 70.8% (2024) due to revised comprehension criteria; compare 2024 cross-sectionally, not as a raw 2019-2024 trend.",
+        "NCR Grade 10 NAT is missing (NaN) in SY 2019-2020 due to March 2020 lockdown cancellation.",
+        "Regional grain only \u2014 do not infer LGU or student-level scores."
+      ],
+      "sha256": "c42f2968f42fe86e2514265b410063722b7b81a49f1a050f3cd3373cf508cdc5",
+      "size_bytes": 26370
+    },
+    {
+      "id": "subnational_poverty_incidence_2018_2023",
+      "role": "primary_core",
+      "evidence_tier": "Tier 1 \u2014 ICARE / PSA (FIES)",
+      "source_organization": "Philippine Statistics Authority (PSA) Full Year Official Poverty Statistics via ICARE 2026",
+      "relative_path": "data/PSA/Poverty/Poverty_Thresholds_Incidence/subnational_poverty_incidence_2018_2023.parquet",
+      "data_dictionary_rel_path": "data/PSA/Poverty/Poverty_Thresholds_Incidence/DATA_DICTIONARY_POVERTY_THRESHOLDS_INCIDENCE.md",
+      "format": "parquet",
+      "rows": 470,
+      "columns": 18,
+      "geographic_level": "Stacked: National, Region, NCR District, Province, HUC",
+      "time_coverage": "FIES waves: 2018, 2021, 2023",
+      "declared_units": "PHP (annual per capita threshold); Percent (%) for incidence/CV/CI; percentage points for SE",
+      "verified_units": "Matches declared units",
+      "key_caveats": [
+        "Contains 3 rows with region='MIMAROPA' and NaN geo_level/geo_name/values (rows 467-469) that must be quarantined/filtered.",
+        "Must filter by a single geo_level before aggregating.",
+        "pop_pov_* (Table 2a) is integer-rounded; prefer fam_pov_pct (1 decimal) for rankings.",
+        "Outside NCR, PSA provincial poverty excludes HUCs."
+      ],
+      "sha256": "fefdad0cd06b43a77a882f3f5818d7d709550e1938cfcfbc83165f8d966f6c40",
+      "size_bytes": 26683
+    },
+    {
+      "id": "prov_poverty_typology_urban_rural_2018_2023",
+      "role": "primary_core",
+      "evidence_tier": "Tier 1 \u2014 ICARE / PSA (FIES)",
+      "source_organization": "Philippine Statistics Authority (PSA) Full Year Official Poverty Statistics (Tables 9, 15, 16) via ICARE 2026",
+      "relative_path": "data/PSA/Poverty/Poverty_Typology_UrbanRural_Macro/prov_poverty_typology_urban_rural_2018_2023.parquet",
+      "data_dictionary_rel_path": "data/PSA/Poverty/Poverty_Typology_UrbanRural_Macro/DATA_DICTIONARY_POVERTY_TYPOLOGY_URBANRURAL_MACRO.md",
+      "format": "parquet",
+      "rows": 320,
+      "columns": 17,
+      "geographic_level": "Stacked: National, Region, NCR District, Province, HUC (2 misclassified 2023 Maguindanao provinces)",
+      "time_coverage": "FIES waves: 2018, 2021, 2023",
+      "declared_units": "PHP (urban/rural thresholds); Cluster integer 1-6; Percent (%) for incidence/CV/CI",
+      "verified_units": "Matches declared units EXCEPT poverty_cluster_group has 6 tiers (1-6), not 5 as stated in dictionary",
+      "key_caveats": [
+        "CRITICAL: Actual poverty_cluster_group values span 1 to 6 (not 1 to 5 as written in DATA_DICTIONARY).",
+        "CRITICAL: The 2 rows labeled geo_level=='HUC' are actually 2023 'Maguindanao del Norte' (Group 4) and 'Maguindanao del Sur' (Group 3), NOT Cotabato City.",
+        "cv_2023_reliability_bracket actual strings are '> 0 but <=10', '> 10 but <=20', '> 20' (with space after '>')."
+      ],
+      "sha256": "6a26bafb7afc1f4f3d5844e14c93550a95963f3cbbcec9e32369e66486e229e7",
+      "size_bytes": 24967
+    }
+  ],
+  "icare_supplementary_candidates": [
+    {
+      "id": "lgu_ari_2009_2025",
+      "role": "optional_fiscal_capacity_supplement",
+      "evidence_tier": "Tier 1 \u2014 ICARE / BLGF",
+      "relative_path": "data/LGF/ARI/lgu_ari_2009_2025.parquet",
+      "rows": 29107,
+      "columns": 37,
+      "time_coverage": "2009-2025",
+      "notes": "Useful for LGU fiscal capacity (LSR, NTA dependency, DOF income class 2009-2022, and General Fund RPT for SEF-to-RPT yield checks). Contains 1 exact duplicate row and 'unknown' source_units in 2022.",
+      "sha256": "9c6e39f353f42bb7cb9ec7b7310809e340080dbe10e3ab8a14430bb4ba711dba",
+      "size_bytes": 4086030
+    },
+    {
+      "id": "national_edu_finance_2000_2024",
+      "role": "optional_national_context_supplement",
+      "evidence_tier": "Tier 1 \u2014 ICARE / PSA",
+      "relative_path": "data/PSA/Education/National_Edu_Finance/national_edu_finance_2000_2024.parquet",
+      "rows": 25,
+      "columns": 46,
+      "time_coverage": "2000-2024",
+      "notes": "National-only (is_national_total == 1) GAA agency budgets (DepEd/CHED/TESDA) and household education outlays.",
+      "sha256": "66c61b9ae5dd6eb032c444d2a2b7ff4ad14af4bef8f081f3aa55b96abb18dbe1",
+      "size_bytes": 33513
+    }
+  ],
+  "world_bank_supplementary_sources": [
+    {
+      "id": "wb_phl_learning_poverty_brief_apr2024_v2",
+      "source_type": "contextual_reference_document",
+      "evidence_tier": "Tier 3 \u2014 World Bank / UIS Contextual Reference",
+      "source_organization": "World Bank Group (EduAnalytics) with UNESCO Institute for Statistics (UIS) Learning Poverty Framework",
+      "full_title": "Philippines Learning Poverty Brief \u2014 April 2024, Version 2",
+      "official_url": "https://documents1.worldbank.org/curated/en/099090524085540633/pdf/P179209-b0057b3a-fd8c-476a-a1c6-271b276117ff.pdf",
+      "document_identifier": "P179209",
+      "publication_version_date": "April 2024 (Version 2; PDF Created 2024-05-22, Modified 2024-09-05)",
+      "access_date_utc": "2026-12-06T04:24:14Z",
+      "local_readonly_copy": "docs/sources/worldbank_philippines_learning_poverty_brief_apr2024_v2_P179209.pdf",
+      "file_format": "PDF (4 pages, 661,470 bytes)",
+      "sha256": "be3ef5285d341edf3bf34e4708ff52063a3db0eeb78a5d940760e7f0de4c06b1",
+      "geographic_level": "National (Philippines), benchmarked against East Asia & Pacific (EAP) and Lower Middle Income (LMC) population-weighted averages",
+      "indicators_extracted": [
+        {
+          "indicator": "Learning Poverty (LP)",
+          "value_all": 91.0,
+          "value_boys": 92.0,
+          "value_girls": 90.0,
+          "unit": "%",
+          "reference_year": "Pre-COVID composite (2019 SEA-PLM + 2017 UIS ANER)",
+          "benchmarks": "+56 pp worse than EAP; +30 pp worse than LMC",
+          "page_ref": 1
+        },
+        {
+          "indicator": "Learning Deprivation (LD)",
+          "value_all": 90.4,
+          "value_prose_rounded": 90.0,
+          "value_boys": 91.7,
+          "value_girls": 89.2,
+          "unit": "%",
+          "reference_year": "2019 (Grade 5 SEA-PLM, GLAD harmonization)",
+          "benchmarks": "+57 pp worse than EAP; +32 pp worse than LMC",
+          "page_ref": 1
+        },
+        {
+          "indicator": "Schooling Deprivation (SD)",
+          "value_all": 5.0,
+          "value_boys": 5.1,
+          "value_girls": 4.8,
+          "unit": "%",
+          "reference_year": "2017 (UIS Primary ANER)",
+          "benchmarks": "+3 pp worse than EAP; -3 pp better than LMC",
+          "page_ref": 1
+        },
+        {
+          "indicator": "Human Capital Index (HCI)",
+          "value_all": 0.52,
+          "value_boys": 0.49,
+          "value_girls": 0.54,
+          "unit": "Index (0-1)",
+          "reference_year": "EdStats / WDI as of April 2024 brief",
+          "page_ref": 1
+        },
+        {
+          "indicator": "Learning-Adjusted Years of Schooling (LAYS)",
+          "value_all": 7.5,
+          "value_boys": 7.2,
+          "value_girls": 7.8,
+          "unit": "Years",
+          "reference_year": "EdStats / WDI as of April 2024 brief",
+          "page_ref": 1
+        },
+        {
+          "indicator": "Primary Education Expenditure per Child (Primary School Age)",
+          "value_all": 988,
+          "unit": "constant PPP$",
+          "reference_year": "2022 (share-of-GDP method via UIS)",
+          "benchmarks": "74% below EAP average; 19% above LMC average",
+          "page_ref": 2
+        }
+      ],
+      "limitations": [
+        "National-level only; NEVER assign 91% LP, 90.4% LD, or 5.0% SD to individual LGUs or regions.",
+        "Pre-COVID baseline (2019 SEA-PLM reading + 2017 UIS ANER); does NOT represent 2026 conditions.",
+        "Combined from staggered reference years (2017 enrollment, 2019 learning, 2022 expenditure).",
+        "Global Minimum Proficiency Level (GPF/SEA-PLM) is distinct from DepEd NAT MPS and PSA FLEMMS functional literacy.",
+        "USD 988 constant PPP$ is total government primary expenditure per primary-age child, NOT LGU SEF spending; do not directly compare with nominal PHP SEF figures.",
+        "Minor wording quirk in PDF Page 1 Figure 1b Note (4) describes LD as share 'achieving at least level 6' whereas prose & methodology confirm LD is the share NOT achieving MPL."
+      ],
+      "planned_application_use": [
+        "Clearly separated National Education Context panel on Overview Dashboard and Learning Need Analysis page.",
+        "Policy justification & methodology footnotes distinguishing Learning vs. Schooling Deprivation.",
+        "NEVER included as an LGU-level SEF-Score component or merged with ICARE LGU records."
+      ]
+    }
+  ]
+}

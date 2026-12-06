@@ -1,0 +1,17 @@
+# Phase 2 — Source Integration Recommendation
+
+**Audit Date:** 2026-12-06 | **Scope:** Focused Stage 1 MVP (Dec 7, 2026, 1:30 PM PHT conservative cutoff)
+
+## Final Dataset Integration Decisions
+
+| # | Dataset / Source | Decision | Role in Stage 1 Pipeline & DSS | Mandatory Guardrails |
+|---|---|---|---|---|
+| 1 | `lgu_sef_2009_2025.parquet` | **INCLUDE (PRIMARY SPINE)** | LGU SEF collections, 12 expenditure categories, `Total Expenditures`, utilization, unspent proxy, lump-sum reporting flag (`2018–2025`, primary benchmark `FY2023`). | Pivot `Income` ↔ `Expenditures` on `(fiscal_year, lgu_key_typed)`; use `Total Expenditures` (never blind-sum); flag 2 FY2023 negative-component LGUs; preserve `Bacolod-Kalawi (Bacolod Grande)`. |
+| 2 | `lgu_finance_1992_2025.parquet` (SRE) | **INCLUDE (FISCAL CAPACITY CONTEXT)** | LGU Total Current Operating Income (`2009–2025`, `100.0%` FY2023 match with SEF) to distinguish fiscal capacity from execution; cross-validates `rpt_sef` (`r = 1.0000`). | Parse string columns numerically; filter `fiscal_year >= 2009` (**raw nominal PHP — do NOT multiply by 1e6**); drop 1995 `PROVINCIAL TOTAL` row. |
+| 3 | `prov_poverty_typology_urban_rural_2018_2023.parquet` | **INCLUDE (PEER CLUSTERING & CV BADGES)** | Official PSA 2023 **6-cluster taxonomy** (active `3–6` in 2023) + `cv_2023_reliability_bracket` for fair peer benchmarking. | Apply 2 documented province aliases (`Mt. Province`, `Cotabato`); fix 2 misclassified Maguindanao `HUC` tags; label as **Provincial Poverty Context**; label 17 NCR LGUs as **NCR District Context (Cluster 6)**. |
+| 4 | `region_basic_ed_2004_2023.parquet` | **INCLUDE (REGIONAL CONTEXT ONLY)** | Regional Elem/JHS/SHS NER, CSR, public schools & teachers (`SY 2022-23`) for regional education-need & per-school SEF context. | Filter `is_national_total == 0` and `region != 'NIR'`; keep strictly at **Regional Grain** (17 regions). |
+| 5 | `region_learning_literacy_2013_2024.parquet` | **INCLUDE (REGIONAL CONTEXT ONLY)** | Regional NAT MPS (G6 `2021`, G10/G12 `2022`) and `2024` FLEMMS Functional Literacy for Learning-Need Quadrant. | Filter `is_national_total == 0` and `region != 'NIR'`; disclose **2024 FLEMMS methodological break** (cross-sectional only); never infer LGU scores. |
+| 6 | `subnational_poverty_incidence_2018_2023.parquet` | **SUPPLEMENTARY ONLY** | Optional provincial/HUC `fam_pov_pct` & 90% CI reference in LGU Profile tooltips (after dropping 3 null `MIMAROPA` rows `467–469`). | Filter by single `geo_level`; prefer `fam_pov_pct` over integer-rounded `pop_pov_pct`. |
+| 7 | `lgu_ari_2009_2025.parquet` | **DEFER (STAGE 2 / SUPPLEMENTARY ONLY)** | Redundant with SRE on FY2023 General Fund RPT (`r = 1.0000`, `median_ratio = 1.0000`); `INCOME CLASS` is 100% null in `2023–2025`; has 11 duplicate keys & 2022 `'unknown'` units. | Do not ingest into Stage 1 MVP; revisit in Stage 2 if historical 2009–2022 DOF income-class stratification is desired. |
+| 8 | `national_edu_finance_2000_2024.parquet` | **EXCLUDE / DEFER** | National-only GAA DepEd budget context; not needed for Stage 1 MVP. | Defer unless needed as a single Policy Note footnote. |
+| 9 | World Bank *Philippines Learning Poverty Brief* (`P179209`, Apr 2024 v2) | **NATIONAL CONTEXT ONLY (DISCLOSURE PENDING)** | Separate National Education Context card on Overview Dashboard & Policy Note framing (`91%` LP, `90.4%` LD, `5.0%` SD, `USD 988 PPP`). | **NEVER join to LGUs/regions**; cite in `README.md` AND on visuals; **user must post disclosure on ICARE Discord**. |

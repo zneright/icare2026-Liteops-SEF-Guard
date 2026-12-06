@@ -1,0 +1,449 @@
+{
+  "sef_revalidation": {
+    "raw_rows": 57848,
+    "income_rows": 28924,
+    "expenditure_rows": 28924,
+    "total_vs_12comp_max_abs_diff_php": 0.0,
+    "blind_sum_to_true_total_median_ratio": 2.0,
+    "inc_dupes_on_year_lgu_key": 99,
+    "inc_dupes_on_year_lgu_key_typed": 0,
+    "exp_dupes_on_year_lgu_key": 99,
+    "exp_dupes_on_year_lgu_key_typed": 0,
+    "income_expenditure_merge_counts": {
+      "both": 28924,
+      "left_only": 0,
+      "right_only": 0
+    },
+    "tidy_rows": 28924,
+    "unique_lgu_key_typed": 1905,
+    "unique_lgu_key": 1895
+  },
+  "sre_revalidation": {
+    "raw_rows": 57826,
+    "total_or_subtotal_rows_dropped": 1,
+    "total_rows_sample": [
+      {
+        "fiscal_year": 1995,
+        "REGION": "Region XII",
+        "PROVINCE": "Sultan Kudarat",
+        "LGU NAME": "PROVINCIAL TOTAL"
+      }
+    ],
+    "era_unit_checks": {
+      "1992_1999": {
+        "rows": 13511,
+        "declared_source_units": [
+          "In Php Million"
+        ],
+        "sample_col": "INCOME | TAX REVENUE | Real Property Tax",
+        "nonnull_count": 13511,
+        "median_raw_value": 0.35
+      },
+      "2000_2008": {
+        "rows": 15198,
+        "declared_source_units": [
+          "In Php Million"
+        ],
+        "sample_col": "INCOME | TAX REVENUE | Real Property Tax",
+        "nonnull_count": 15198,
+        "median_raw_value": 0.8
+      },
+      "2009_2025": {
+        "rows": 29116,
+        "declared_source_units": [
+          "In Php Million"
+        ],
+        "sample_col": "CURRENT OPERATING INCOME | LOCAL SOURCES | TAX REVENUE | Real Property Tax | General Fund",
+        "nonnull_count": 29114,
+        "median_raw_value": 1013987.18
+      }
+    },
+    "rows_2009_2025": 29116,
+    "dupes_2009_2025_on_year_lgu_key": 102,
+    "dupes_2009_2025_on_year_lgu_key_typed": 1,
+    "unique_lgu_key_typed_2009_2025": 1776
+  },
+  "ari_revalidation": {
+    "raw_rows": 29107,
+    "exact_duplicate_rows": 1,
+    "dedup_rows": 29106,
+    "dupes_on_year_lgu_key": 113,
+    "dupes_on_year_lgu_key_typed": 11,
+    "unique_lgu_key_typed": 1901,
+    "matched_cols": {
+      "ari": [
+        "ANNUAL REGULAR INCOME (ARI) | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION"
+      ],
+      "lsr": [],
+      "nta": [
+        "INTERNAL REVENUE ALLOTMENT (IRA) | TOTAL LOCALLY - SOURCED REVENUE (LSR)",
+        "NATIONAL TAX ALLOTMENT\n(NTA) | TOTAL LOCALLY - SOURCED REVENUE (LSR)",
+        "NATIONAL TAX ALLOTMENT\n(NTA) | TOTAL LSR"
+      ],
+      "rpt": [
+        "LOCALLY SOURCED REVENUE (LSR) | TAX REVENUE | Real Property Tax \n(General Fund)"
+      ],
+      "income_class": [
+        "INCOME CLASS"
+      ]
+    },
+    "scale_check_col": "ANNUAL REGULAR INCOME (ARI) | TOTAL OTHER SHARES FROM NATIONAL TAX COLLECTION",
+    "scale_medians_by_year": {
+      "2009": 59701284.56,
+      "2010": 66841655.52,
+      "2011": 71266931.37,
+      "2012": 69997681.19,
+      "2013": 77703636.81,
+      "2014": 86688252.28,
+      "2015": 99388345.38,
+      "2016": 111537886.23,
+      "2017": 121186959.03,
+      "2018": 138785432.19,
+      "2019": 146809067.47,
+      "2020": 161474156.5,
+      "2021": 182840053.71,
+      "2022": 241532526.33,
+      "2023": 208991394.33,
+      "2024": 232297549.07,
+      "2025": 255103434.68
+    },
+    "income_class_nonnull_by_year": {
+      "2009": 1715,
+      "2010": 1715,
+      "2011": 1715,
+      "2012": 1715,
+      "2013": 1715,
+      "2014": 1715,
+      "2015": 1715,
+      "2016": 1706,
+      "2017": 1649,
+      "2018": 1715,
+      "2019": 1715,
+      "2020": 1715,
+      "2021": 1715,
+      "2022": 1715,
+      "2023": 0,
+      "2024": 0,
+      "2025": 0
+    }
+  },
+  "cross_dataset_joins": {
+    "sef_vs_sre_2009_2025": {
+      "pair": "SEF <-> SRE (2009-2025)",
+      "key_cols": [
+        "fiscal_year",
+        "lgu_key_typed"
+      ],
+      "left_rows_raw": 28924,
+      "right_rows_raw": 29116,
+      "left_unique_keys": 28924,
+      "right_unique_keys": 29115,
+      "matched_both": 28690,
+      "left_only_unmatched": 234,
+      "right_only_unmatched": 425,
+      "left_match_rate_pct": 99.19,
+      "right_match_rate_pct": 98.54
+    },
+    "sef_vs_sre_2023": {
+      "pair": "SEF <-> SRE (FY2023)",
+      "key_cols": [
+        "fiscal_year",
+        "lgu_key_typed"
+      ],
+      "left_rows_raw": 1715,
+      "right_rows_raw": 1716,
+      "left_unique_keys": 1715,
+      "right_unique_keys": 1716,
+      "matched_both": 1715,
+      "left_only_unmatched": 0,
+      "right_only_unmatched": 1,
+      "left_match_rate_pct": 100.0,
+      "right_match_rate_pct": 99.94
+    },
+    "sef_vs_ari_2009_2025": {
+      "pair": "SEF <-> ARI (2009-2025)",
+      "key_cols": [
+        "fiscal_year",
+        "lgu_key_typed"
+      ],
+      "left_rows_raw": 28924,
+      "right_rows_raw": 29106,
+      "left_unique_keys": 28924,
+      "right_unique_keys": 29095,
+      "matched_both": 28373,
+      "left_only_unmatched": 551,
+      "right_only_unmatched": 722,
+      "left_match_rate_pct": 98.1,
+      "right_match_rate_pct": 97.52
+    },
+    "sef_vs_ari_2023": {
+      "pair": "SEF <-> ARI (FY2023)",
+      "key_cols": [
+        "fiscal_year",
+        "lgu_key_typed"
+      ],
+      "left_rows_raw": 1715,
+      "right_rows_raw": 1716,
+      "left_unique_keys": 1715,
+      "right_unique_keys": 1716,
+      "matched_both": 1714,
+      "left_only_unmatched": 1,
+      "right_only_unmatched": 2,
+      "left_match_rate_pct": 99.94,
+      "right_match_rate_pct": 99.88
+    },
+    "ari_vs_sre_2009_2025": {
+      "pair": "ARI <-> SRE (2009-2025)",
+      "key_cols": [
+        "fiscal_year",
+        "lgu_key_typed"
+      ],
+      "left_rows_raw": 29106,
+      "right_rows_raw": 29116,
+      "left_unique_keys": 29095,
+      "right_unique_keys": 29115,
+      "matched_both": 28769,
+      "left_only_unmatched": 326,
+      "right_only_unmatched": 346,
+      "left_match_rate_pct": 98.88,
+      "right_match_rate_pct": 98.81
+    },
+    "ari_vs_sre_2023": {
+      "pair": "ARI <-> SRE (FY2023)",
+      "key_cols": [
+        "fiscal_year",
+        "lgu_key_typed"
+      ],
+      "left_rows_raw": 1716,
+      "right_rows_raw": 1716,
+      "left_unique_keys": 1716,
+      "right_unique_keys": 1716,
+      "matched_both": 1715,
+      "left_only_unmatched": 1,
+      "right_only_unmatched": 1,
+      "left_match_rate_pct": 99.94,
+      "right_match_rate_pct": 99.94
+    }
+  },
+  "value_cross_validation": {
+    "sef_vs_sre_fy2023_rpt_sef": {
+      "matched_fy2023_rows": 1715,
+      "both_nonnull_sef_rpt": 1715,
+      "exact_match_within_1php": 1715,
+      "within_1pct_count": 1703,
+      "median_abs_pct_diff": 0.0,
+      "corr_pearson": 1.0
+    },
+    "ari_vs_sre_fy2023_gf_rpt": {
+      "matched_fy2023_rows": 1715,
+      "both_nonnull_gf_rpt": 1715,
+      "median_ratio_ari_over_sre": 1.0,
+      "corr_pearson": 1.0
+    }
+  },
+  "poverty_typology_2023_audit": {
+    "typ23_clustered_units": 89,
+    "cluster_definitions_2023": {
+      "3": {
+        "unit_count_2023": 6,
+        "min_fam_pov_pct": 30.4,
+        "max_fam_pov_pct": 37.7,
+        "sample_provinces": [
+          "Basilan",
+          "Cotabato City",
+          "Maguindanao",
+          "Maguindanao del Sur",
+          "Tawi-tawi",
+          "Zamboanga del Norte"
+        ]
+      },
+      "4": {
+        "unit_count_2023": 21,
+        "min_fam_pov_pct": 20.0,
+        "max_fam_pov_pct": 29.1,
+        "sample_provinces": [
+          "Agusan del Sur",
+          "Bukidnon",
+          "Camarines Sur",
+          "Catanduanes",
+          "Davao Oriental",
+          "Dinagat Islands"
+        ]
+      },
+      "5": {
+        "unit_count_2023": 23,
+        "min_fam_pov_pct": 10.0,
+        "max_fam_pov_pct": 19.8,
+        "sample_provinces": [
+          "Agusan del Norte",
+          "Albay",
+          "Antique",
+          "Aurora",
+          "Bohol",
+          "Camarines Norte"
+        ]
+      },
+      "6": {
+        "unit_count_2023": 39,
+        "min_fam_pov_pct": 0.3,
+        "max_fam_pov_pct": 9.8,
+        "sample_provinces": [
+          "1st District",
+          "2nd District",
+          "3rd District",
+          "4th District",
+          "Abra",
+          "Aklan"
+        ]
+      }
+    },
+    "sef23_total_lgus": 1715,
+    "sef23_matched_to_cluster": 1668,
+    "sef23_unmatched_to_cluster": 47,
+    "sef23_match_rate_pct": 97.26,
+    "unmatched_breakdown": [
+      {
+        "Region": "CAR",
+        "Province": "Mountain Province",
+        "lgutype_std": "Municipality",
+        "lgu_count": 10
+      },
+      {
+        "Region": "CAR",
+        "Province": "Mountain Province",
+        "lgutype_std": "Province",
+        "lgu_count": 1
+      },
+      {
+        "Region": "NCR",
+        "Province": "Metro Manila",
+        "lgutype_std": "City",
+        "lgu_count": 16
+      },
+      {
+        "Region": "NCR",
+        "Province": "Metro Manila",
+        "lgutype_std": "Municipality",
+        "lgu_count": 1
+      },
+      {
+        "Region": "Region XII",
+        "Province": "North Cotabato",
+        "lgutype_std": "City",
+        "lgu_count": 1
+      },
+      {
+        "Region": "Region XII",
+        "Province": "North Cotabato",
+        "lgutype_std": "Municipality",
+        "lgu_count": 17
+      },
+      {
+        "Region": "Region XII",
+        "Province": "North Cotabato",
+        "lgutype_std": "Province",
+        "lgu_count": 1
+      }
+    ]
+  },
+  "regional_crosswalk": {
+    "sef_regions_std": [
+      "BARMM",
+      "CAR",
+      "NCR",
+      "Region I",
+      "Region II",
+      "Region III",
+      "Region IV-A",
+      "Region IV-B",
+      "Region IX",
+      "Region V",
+      "Region VI",
+      "Region VII",
+      "Region VIII",
+      "Region X",
+      "Region XI",
+      "Region XII",
+      "Region XIII"
+    ],
+    "basic_ed_regions_std": [
+      "BARMM",
+      "CAR",
+      "NCR",
+      "NIR",
+      "Region I",
+      "Region II",
+      "Region III",
+      "Region IV-A",
+      "Region IV-B",
+      "Region IX",
+      "Region V",
+      "Region VI",
+      "Region VII",
+      "Region VIII",
+      "Region X",
+      "Region XI",
+      "Region XII",
+      "Region XIII"
+    ],
+    "learning_literacy_regions_std": [
+      "BARMM",
+      "CAR",
+      "NCR",
+      "NIR",
+      "Region I",
+      "Region II",
+      "Region III",
+      "Region IV-A",
+      "Region IV-B",
+      "Region IX",
+      "Region V",
+      "Region VI",
+      "Region VII",
+      "Region VIII",
+      "Region X",
+      "Region XI",
+      "Region XII",
+      "Region XIII"
+    ],
+    "poverty_regions_std": [
+      "BARMM",
+      "CAR",
+      "NCR",
+      "NIR",
+      "Region I",
+      "Region II",
+      "Region III",
+      "Region IV-A",
+      "Region IV-B",
+      "Region IX",
+      "Region V",
+      "Region VI",
+      "Region VII",
+      "Region VIII",
+      "Region X",
+      "Region XI",
+      "Region XII",
+      "Region XIII"
+    ],
+    "common_17_regions": [
+      "BARMM",
+      "CAR",
+      "NCR",
+      "Region I",
+      "Region II",
+      "Region III",
+      "Region IV-A",
+      "Region IV-B",
+      "Region IX",
+      "Region V",
+      "Region VI",
+      "Region VII",
+      "Region VIII",
+      "Region X",
+      "Region XI",
+      "Region XII",
+      "Region XIII"
+    ]
+  }
+}
