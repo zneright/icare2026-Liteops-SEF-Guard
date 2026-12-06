@@ -158,7 +158,7 @@ def get_validation(
     return backtest(_records(request), exec_thr, ga_thr)
 
 
-RuleLiteral = Literal["peer_gap", "threshold_gap", "net_unspent"]
+RuleLiteral = Literal["peer_gap", "threshold_gap", "net_unspent", "peer_gap_pct"]
 
 
 def _plan(
@@ -188,7 +188,7 @@ def _plan(
 
 ClinicsQ = Query(default=40, ge=0, le=500, description="Clinics available this cycle")
 RegionCapQ = Query(default=None, ge=1, le=500, description="Optional maximum clinics per region")
-RuleQ = Query(default="peer_gap", description="Peso measure used to rank LGUs")
+RuleQ = Query(default="peer_gap", description="Measure used to rank LGUs (peer_gap_pct = equity ordering by percentage points)")
 ChronicFirstQ = Query(default=False, description="Rank chronic LGUs ahead of other urgent ones")
 PlanRegionQ = Query(default=None, max_length=50, description="Plan for one region only")
 

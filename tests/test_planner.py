@@ -61,6 +61,23 @@ def test_plan_region_scope_and_rules(api_client: TestClient) -> None:
     assert api_client.get("/api/dss/plan", params={"clinics": -1}).status_code == 422
 
 
+def test_plan_equity_ordering_reaches_more_municipalities(api_client: TestClient) -> None:
+    peso = api_client.get("/api/dss/plan", params={"clinics": 40}).json()
+    eq = api_client.get("/api/dss/plan", params={"clinics": 40, "rule": "peer_gap_pct"}).json()
+    assert eq["inputs"]["rule"] == "peer_gap_pct"
+    assert eq["summary"]["selected_lgus"] == 40
+    # Ordering uses percentage points (urgent first), so budget size no longer decides the list
+    pts = [(r["urgency"] == "urgent", float(r["why_selected"].split(" pts")[0].split(", ")[-1])) for r in eq["selected"]]
+    assert pts == sorted(pts, reverse=True)
+    def munis(p: dict) -> int:
+        return sum(r["lgu_type"] == "Municipality" for r in p["selected"])
+    assert munis(eq) > munis(peso)
+    # Coverage stays reported in pesos, so the trade-off is visible: fewer pesos covered
+    assert eq["summary"]["priority_value_total_php"] == peso["summary"]["priority_value_total_php"]
+    assert eq["summary"]["priority_value_covered_php"] < peso["summary"]["priority_value_covered_php"]
+    assert "peer_gap_pct" in eq["available_rules"]
+
+
 def test_plan_exports(api_client: TestClient) -> None:
     csv_resp = api_client.get("/api/dss/plan.csv", params={"clinics": 5})
     assert csv_resp.headers["content-type"].startswith("text/csv")

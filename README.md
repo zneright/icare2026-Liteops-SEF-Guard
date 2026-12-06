@@ -2,6 +2,7 @@
 ## Closing the Local Education Execution Gap: Cluster-Adjusted Special Education Fund (SEF) Accountability and Learning Recovery Through the Seal of Good Local Governance
 
 > **ICARE 2026 Policy Hackathon — Stage 1 Submission Prototype**  
+> **Live demo:** [sef-guard.vercel.app](https://sef-guard.vercel.app) (API: [sef-guard-api.vercel.app/api/health](https://sef-guard-api.vercel.app/api/health))  
 > **Policy Note:** [SEF-Guard_Policy_Note.pdf](docs/submission/SEF-Guard_Policy_Note.pdf) | [Editable Markdown](docs/submission/SEF-Guard_Policy_Note.md)  
 > **License:** [MIT License (Code & Original Materials Only; Third-Party Data Excluded)](LICENSE.md)
 
@@ -172,10 +173,11 @@ Verified directly against `backend/requirements.txt` and `frontend/package.json`
 | Layer | Technologies & Pinned/Installed Versions |
 |---|---|
 | **Data Pipeline** | Python `3.13`, DuckDB `2.0.1`, Pandas `3.1.2`, NumPy `2.5.5`, PyArrow `26.0.1`, OpenPyXL `3.1.5` |
-| **Backend API** | FastAPI `0.165.2`, Uvicorn `0.55.0`, Pydantic `2.14.4` (7 read-only `GET` endpoints; strict local CORS) |
+| **Backend API** | FastAPI `0.165.2`, Uvicorn `0.55.0`, Pydantic `2.14.4` (read-only analytics, triage, planner, map and PDF endpoints; `POST`/`PATCH` only for human case records; CORS limited to local Vite and the configured deployed frontend) |
 | **Frontend DSS** | React `19.1.0`, TypeScript `5.8.3`, Vite `6.3.5`, Tailwind CSS `3.4.17`, Recharts `3.11.3`, MapLibre GL `6.21.0` (3D terrain, Terrarium DEM), Lucide React `0.511.0` |
 | **Reports** | ReportLab `5.1.3` with bundled Noto Sans (SIL OFL) |
-| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (49 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (11 workflow tests) |
+| **Deployment** | Vercel: static Vite frontend (`frontend/`) and the API as a Python function (`api/index.py`, runtime-only `requirements.txt`) |
+| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (50 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (11 workflow tests) |
 | **Policy Note & Visuals** | Deterministic Python SVG generator (`scripts/phase6/generate_policy_note_assets.py`), `pypdf 7.2.0`, `pdfplumber 0.11.11`, local headless Edge PDF rendering |
 
 ---
@@ -190,7 +192,7 @@ SEF-Guard enforces a locked, auditable statistical methodology documented in ful
   3. **Pillar 3 — Fiscal Scale & Regional Need Context:** Pairs LGU SEF scale with official provincial poverty cluster context and regional education indicators without collapsing distinct geographic grains.
   - *No composite score:* the earlier exploratory SEF-Score has been removed. Decisions come from the published rulebook tracks, not from a weighted index.
 - **Decision rules and their check (model base):** one versioned rulebook ([backend/dss/rulebook_v1.json](backend/dss/rulebook_v1.json)) holds every threshold, trigger, track, option and legal basis. The triage is backtested out of sample: of the LGUs below 50% in FY2023, 37.0% were still below 50% in FY2024, against 8.8% of the rest (4.2× more likely). LGUs reporting ₱0 spend were 4.6× more likely, chronic LGUs 2.9×. This is a persistence check, not a causal evaluation.
-- **Clinic Planner:** a deterministic, capacity-constrained allocation over the Hold clinic track: urgent LGUs first (net unspent ≥ ₱50M or chronic), then by peso gap to the poverty-peer median, with an optional cap per region and an option to put chronic LGUs ahead. With 40 clinics the default covers about 90% of the Hold-clinic peso gap; chronic-first covers about 38% but reaches every chronic LGU it can. More capacity never removes an LGU from the list.
+- **Clinic Planner:** a deterministic, capacity-constrained allocation over the Hold clinic track: urgent LGUs first (net unspent ≥ ₱50M or chronic), then by peso gap to the poverty-peer median, with an optional cap per region and an option to put chronic LGUs ahead. With 40 clinics the default covers about 90% of the Hold-clinic peso gap; chronic-first covers about 38% but reaches every chronic LGU it can. More capacity never removes an LGU from the list. **Equity ordering** (`rule=peer_gap_pct`) ranks by the gap in percentage points instead of pesos, so budget size does not decide who is first (see *Limitations*).
 - **Official Six-Cluster Poverty Peer Benchmarking:** Uses PSA Table 15's six fixed 10-percentage-point poverty tiers (2023). Clusters 1 (≥50.0%) and 2 (40.0–49.9%) have zero observed provinces in 2023 and are preserved transparently empty; two verified province aliases (`Mt. Province` and `Cotabato`) yield 99.01% provincial coverage; 17 NCR LGUs are separated as *NCR District Context (Cluster 6)*; peer medians and P25–P75 IQRs require `n ≥ 10`.
 - **Verified Data-Integrity Safeguards:**
   - *Zero Double-Counting:* `Total Expenditures` equals the exact sum of the 12 office columns (max discrepancy `₱0.00`); blind summation doubles totals by `2.0×`.
@@ -201,10 +203,12 @@ SEF-Guard enforces a locked, auditable statistical methodology documented in ful
 - **FY2023 Benchmark & Preliminary FY2025:** Primary cross-sectional diagnostics use FY2023 (the latest complete audited benchmark); FY2025 is preliminary. All peso amounts are **nominal PHP** (not inflation-adjusted).
 - **Proxy Unspent Balances:** BLGF SEF sheets omit opening and closing cash balances; Net Unspent SEF Proxy (`Collections − Expenditures`) is a current-year flow proxy, not an audited year-end cash balance.
 - **Geographic Grain Separation:** NAT, 2024 FLEMMS, and NER are regional indicators (not LGU outcomes); PSA poverty clusters are provincial context (not municipal poverty); World Bank `P179209` is national context only.
+- **Peso ranking favours large LGUs (disclosed trade-off):** Peso-based clinic ordering covers the most money, but at 40 clinics it selects 34 cities and provinces and only 6 municipalities, although municipalities are 80% of the 300 Hold-clinic LGUs; LGUs in the poorer poverty clusters (3–4) get 4 clinics. The equity ordering raises this to 26 municipalities and 16 poorer-cluster LGUs while covering 42% of the peso gap (vs. 90%). BARMM's 8 Hold-clinic LGUs are not reached in the first 40 under either ordering; a cap per region or a BARMM scope plan is the lever for that. Officials choose the ordering; SEF-Guard shows both.
+- **Flag rates differ by poverty cluster:** 35% of Cluster 3 LGUs land on the clinic or filing-check track vs. 19% in Cluster 6, even after peer adjustment. This may reflect lower administrative capacity rather than worse stewardship, which is why the tracks lead to support clinics and desk checks, never penalties.
 - **Human Oversight Mandate:** All flags require human verification by authorized officials and never constitute evidence of corruption, waste, or legal non-compliance.
 
 ### Reproducibility and Data Governance
-- The deterministic pipeline (`backend/pipeline/build_artifacts.py`) reads external ICARE parquet files strictly **read-only** via `ICARE_REPO_PATH`, verifies SHA-256 source checksums (`data/manifests/source_manifest.json`), and produces six byte-identical JSON artifacts in `data/processed/` (gitignored).
+- The deterministic pipeline (`backend/pipeline/build_artifacts.py`) reads external ICARE parquet files strictly **read-only** via `ICARE_REPO_PATH`, verifies SHA-256 source checksums (`data/manifests/source_manifest.json`), and produces six byte-identical JSON artifacts in `data/processed/`. These artifacts are committed so the deployed API can serve them; rebuild and commit them to refresh the data.
 - Two independent pipeline runs were verified to produce identical SHA-256 artifact hashes (`IDENTICAL_HASHES: True`).
 
 ---
@@ -308,7 +312,7 @@ Open **`http://127.0.0.1:5173`** (or `http://localhost:5173`) in your browser.
 
 ### Step 7 — Run Automated Verification Checks
 ```powershell
-# From repository root (49 backend tests: pipeline integrity, provenance, API, rulebook, triage, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
+# From repository root (50 backend tests: pipeline integrity, provenance, API, rulebook, triage, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
 .\.venv\Scripts\pytest.exe -v tests\
 
 # From frontend/ (11 workflow tests + TypeScript production build):
@@ -369,6 +373,7 @@ All five primary parquet datasets are accessed strictly read-only via `ICARE_REP
 ### Supplemental External Reference (National Context Only)
 - **World Bank Group & UNESCO Institute for Statistics (UIS) (April 2024, Version 2):** *Philippines Learning Poverty Brief* (Document ID: `P179209`), stored read-only at [docs/sources/worldbank_philippines_learning_poverty_brief_apr2024_v2_P179209.pdf](docs/sources/worldbank_philippines_learning_poverty_brief_apr2024_v2_P179209.pdf).
 - **Strict Governance Boundary:** Used **solely as a separate national-level contextual reference**; never joined to LGU or regional records.
+- **Map layers (display only, not analysed):** LGU and province boundaries from [`faeldon/philippines-json-maps`](https://github.com/faeldon/philippines-json-maps) (MIT; derived from PSA/NAMRIA/UN OCHA); elevation from AWS Terrain Tiles (Terrarium; Mapzen/USGS and others); basemap and hillshade tiles from Esri (World Imagery, World Hillshade Dark, Dark Gray Canvas). Attribution is shown on the map itself.
 - **ICARE Supplemental-Data Disclosure Status:** **PENDING USER CONFIRMATION** *(disclosure to ICARE organizers/participants in the official Discord channel per Technical Guidelines §IV.4 must be completed by the team before final submission).*
 
 ---

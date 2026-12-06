@@ -627,7 +627,7 @@ export interface CaseAuditResponse {
   events: CaseAuditEvent[];
 }
 
-export type PlanRule = "peer_gap" | "threshold_gap" | "net_unspent";
+export type PlanRule = "peer_gap" | "threshold_gap" | "net_unspent" | "peer_gap_pct";
 
 export interface PlanItem {
   lgu_id: string;

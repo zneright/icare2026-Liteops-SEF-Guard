@@ -2,7 +2,8 @@
 
 A transparent greedy allocation over the Hold clinic track:
   1. urgent LGUs first (high backlog or chronic); optionally chronic ones before those,
-  2. then by the chosen peso measure (gap to poverty peers by default),
+  2. then by the chosen measure: a peso gap (default), or the gap in percentage
+     points, which does not favour LGUs with large budgets (equity ordering),
   3. skipping an LGU when its region already has `region_cap` clinics.
 LGUs on the Check filing track are listed separately: they need a desk check of
 their filing first, which uses no clinic capacity.
@@ -29,12 +30,33 @@ PRIORITY_RULES: dict[str, tuple[str, Callable[[dict[str, Any]], float]]] = {
         "Net unspent SEF balance",
         lambda t: float(t["net_unspent_php"] or 0.0),
     ),
+    "peer_gap_pct": (
+        "Percentage points below the poverty-peer median (equity: budget size does not count)",
+        lambda t: float(t["peer_gap_php"] if t["peer_gap_php"] is not None else (t["threshold_gap_php"] or 0.0)),
+    ),
+}
+
+
+def _gap_points(t: dict[str, Any], exec_threshold_pct: float) -> float:
+    """Gap in percentage points: to the peer median, or to the cutoff when peers are too few."""
+    if t["peer_gap_pp"] is not None:
+        return max(0.0, float(t["peer_gap_pp"]))
+    if t["execution_pct"] is not None:
+        return max(0.0, exec_threshold_pct - float(t["execution_pct"]))
+    return 0.0
+
+
+# How LGUs are ordered. The reported value (above) always stays in pesos, so coverage
+# figures remain comparable across rules; only the ordering changes.
+SORT_KEYS: dict[str, Callable[[dict[str, Any], float], float]] = {
+    "peer_gap_pct": _gap_points,
 }
 
 _SHORT = {
     "peer_gap": "below the poverty-peer median",
     "threshold_gap": "short of the cutoff",
     "net_unspent": "net unspent",
+    "peer_gap_pct": "below the poverty-peer median",
 }
 
 _ITEM_FIELDS = (
@@ -72,12 +94,15 @@ def build_plan(
     if region:
         items = [t for t in items if t["region"].lower() == region.lower()]
 
+    sort_of = SORT_KEYS.get(rule)
+    rank_of = (lambda t: sort_of(t, exec_threshold_pct)) if sort_of else value_of
+
     eligible = [t for t in items if t["track"] == "hold_clinic"]
     eligible.sort(
         key=lambda t: (
             1 if (chronic_first and t["chronic"]["is_chronic"]) else 0,
             1 if t["urgency"] == "urgent" else 0,
-            value_of(t),
+            rank_of(t),
             t["lgu_id"],
         ),
         reverse=True,
@@ -99,7 +124,10 @@ def build_plan(
                 why.append("chronic")
             if t["urgency"] == "urgent":
                 why.append("urgent")
-            why.append(f"{fmt_php(value_of(t))} {_SHORT[rule]}")
+            if sort_of:
+                why.append(f"{rank_of(t):.1f} pts {_SHORT[rule]} ({fmt_php(value_of(t))})")
+            else:
+                why.append(f"{fmt_php(value_of(t))} {_SHORT[rule]}")
             row["why_selected"] = ", ".join(why)
             selected.append(row)
         else:

@@ -31,7 +31,7 @@ Yet oversight remains fragmented and structurally blind. Raw utilization ranking
 - **Era-Specific SRE Unit Normalization:** 2009–2025 SRE values are empirically raw nominal PHP despite an "In Php Million" label (pre-2009 values are PHP millions).
 - **Official 6-Cluster Poverty Taxonomy:** PSA Table 15 defines six fixed 10-percentage-point tiers (Clusters 1–2 had zero observed provinces in 2023 and are preserved empty; two verified province aliases—Mt. Province and Cotabato—yield 99.01% provincial coverage, while 17 NCR LGUs are separated as NCR District Context).
 
-**Non-Aggregated Three-Pillar Diagnostic Profile:** Because 46.77% of spending LGUs book ≥95% under General Administration, a punitive composite score would artificially penalize lump-sum reporters. SEF-Guard therefore reports three separate pillars: (1) *Cash Execution & Zero-Execution Flag*; (2) *Reporting Disaggregation Status (General Admin ≥95% Flag)*; and (3) *Fiscal Scale & Regional Need Context*. An optional exploratory SEF-Score remains **disabled by default** inside the simulator only. All geographic grains remain strictly separated, and 2024 FLEMMS functional literacy is presented cross-sectionally only due to PSA's 2024 methodology revision.
+**Non-Aggregated Three-Pillar Diagnostic Profile:** Because 46.77% of spending LGUs book ≥95% under General Administration, a punitive composite score would artificially penalize lump-sum reporters. SEF-Guard therefore reports three separate pillars: (1) *Cash Execution & Zero-Execution Flag*; (2) *Reporting Disaggregation Status (General Admin ≥95% Flag)*; and (3) *Fiscal Scale & Regional Need Context*. There is no composite score: decisions come from the published rulebook tracks. All geographic grains remain strictly separated, and 2024 FLEMMS functional literacy is presented cross-sectionally only due to PSA's 2024 methodology revision.
 
 ---
 
@@ -68,12 +68,16 @@ Yet oversight remains fragmented and structurally blind. Raw utilization ranking
 
 ## 4. Decision Support System (DSS) Overview
 
-**SEF-Guard** is a reproducible FastAPI + React 19 policy decision-support prototype backed by a deterministic Python pipeline (21 passing backend tests; 3 passing frontend tests) exposing five integrated views:
-1. **Overview Dashboard:** National FY2023 KPIs separating aggregate vs. median execution, FY2018–FY2025* trend chart, Top 10 regional SEF concentration, and visually separated World Bank national context card.
-2. **SEF Execution Explorer & LGU Profile:** Server-paginated explorer across all 1,715 LGUs with slide-over LGU profiles showing exact formula transparency, 12-category expenditure breakdowns, 2018–2025 history, and Three-Pillar Diagnostic cards.
-3. **Poverty-Cluster Peer Benchmarking:** Official 6-cluster peer comparisons (preserving empty Clusters 1–2 and separating NCR) with LGU-type filters, P25–P75 IQR charts, and PSA CV reliability badges.
-4. **Education Need & Regional Context:** Strictly 17-region scatter and table views offering separate selectable indicators for NAT Grade 6/10, 2024 FLEMMS (cross-sectional only), and Elementary/SHS NER—never fabricating a composite need score.
-5. **Policy Threshold Simulator & Human-Review Diagnostics:** Interactive execution and General Administration threshold sliders operationalizing the Three-Pillar Diagnostic Profile with neutral review queues and an opt-in exploratory SEF-Score disabled by default.
+**SEF-Guard** is a reproducible FastAPI + React 19 decision-support system (50 backend and 11 frontend automated tests; live demo at [sef-guard.vercel.app](https://sef-guard.vercel.app)). It leads a reviewing office through five steps:
+1. **Situation Map:** a 3D terrain map with one column per LGU (1,712 of 1,715 placed): height is net unspent SEF or the peso gap to poverty peers, colour is the rulebook track; a 17-region view and 2D fallback remain.
+2. **Triage Queue:** every LGU is placed on exactly one of four tracks by a published, versioned rulebook. At the default 50% execution and 95% General Administration cutoffs: 127 *Check filing*, 300 *Hold clinic*, 611 *Fix reporting*, 677 *Monitor*. A sensitivity chart shows how the tracks shift as the cutoff moves.
+3. **Case File:** for one LGU: the verdict and what would change it, its FY2018–FY2025 execution against the poverty-peer typical range, where it sits among its peers, the options for its track, and a decision the reviewing office records in an append-only case register.
+4. **Clinic Planner:** fits the clinics an office can run to the Hold-clinic LGUs: urgent first, then by peso gap (most money) or by percentage-point gap (equity), with an optional cap per region. Forty clinics cover 90% of the peso gap under peso ordering; equity ordering covers 42% but reaches 26 municipalities instead of 6.
+5. **Evidence:** national statistics, poverty-peer benchmarks, regional education context, and data downloads, with the World Bank context kept separate.
+
+**Does the rule hold up?** The rulebook was checked out of sample: of the LGUs below the 50% cutoff in FY2023, 37.0% were still below it in FY2024, against 8.8% of the rest (4.2× more likely). LGUs reporting ₱0 spending were 4.6× more likely, chronic LGUs 2.9×. This is a persistence check, not a causal evaluation.
+
+**Reports:** each LGU, region and clinic plan exports as a PDF with the evidence, the options, and a human sign-off box.
 
 **Ethical & Institutional Boundaries:** SEF-Guard is explicitly *not* an automated corruption detector, a punitive LGU ranking system, a replacement for COA audit or LSB review, or a causal evaluation of learning outcomes. Every flag routes strictly to authorized human reviewers.
 

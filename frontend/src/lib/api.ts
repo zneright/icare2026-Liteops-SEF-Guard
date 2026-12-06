@@ -31,6 +31,9 @@ export const API_BASE_URL: string =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/+$/, "") ||
   "http://127.0.0.1:8000";
 
+/** True when the API runs on a hosted demo (e.g. Vercel), where saved cases are not kept. */
+export const IS_HOSTED_DEMO: boolean = !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(API_BASE_URL);
+
 export class ApiError extends Error {
   status: number;
   detail: string;

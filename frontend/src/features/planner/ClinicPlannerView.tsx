@@ -15,6 +15,7 @@ const RULE_LABELS: Record<PlanRule, string> = {
   peer_gap: "Gap to poverty peers (₱)",
   threshold_gap: "Gap to the cutoff (₱)",
   net_unspent: "Net unspent (₱)",
+  peer_gap_pct: "Equity: gap to peers (% points)",
 };
 
 function Metric({ label, value, note }: { label: string; value: string; note?: string }) {
@@ -239,6 +240,11 @@ export function ClinicPlannerView({
           Chronic LGUs ahead of other urgent ones
         </label>
         <span className="pb-1.5 text-[11px] text-ink-muted">Execution cutoff: {execThreshold}% (set in the Triage Queue)</span>
+        <p aria-label="Ranking trade-off" className="w-full text-[11px] leading-snug text-ink-muted">
+          {rule === "peer_gap_pct"
+            ? "Equity ordering: LGUs furthest below their peers in percentage points come first, whatever their budget. This reaches more small and poorer municipalities but covers fewer pesos."
+            : "Peso ordering puts the largest gaps first, which favours cities and provinces with large budgets. Use the equity ordering or a cap per region to reach more small municipalities."}
+        </p>
       </section>
 
       {error ? (

@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowLeft, Check, Download, History, Lock, Search, ShieldCheck } from "lucide-react";
-import { api } from "../../lib/api";
+import { IS_HOSTED_DEMO, api } from "../../lib/api";
 import { formatPct, formatPeerGroupShort, formatPhpCompact } from "../../lib/format";
 import type {
   CaseAuditEvent,
@@ -455,6 +455,12 @@ export function CaseFileView({
           {/* D. Decision */}
           <section aria-label="Decision" data-tour="case-decision" className="glass p-5">
             <SectionTitle letter="D" title="Your decision" hint="saved as a case record" />
+            {IS_HOSTED_DEMO && (
+              <p role="note" className="mb-3 rounded border border-earth/40 bg-earth-tint px-3 py-2 text-[11px] text-ink">
+                Demo deployment: you can try recording a case, but records here are temporary and are cleared when the
+                server restarts. Run SEF-Guard locally for a lasting case register.
+              </p>
+            )}
             {activeCase ? (
               <div className="mb-3 rounded border border-forest/30 bg-forest-tint px-3 py-2 text-xs text-ink">
                 <div className="font-semibold">{activeCase.case_id}</div>
