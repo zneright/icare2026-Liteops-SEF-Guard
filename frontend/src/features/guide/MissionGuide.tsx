@@ -8,29 +8,35 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Volume2, VolumeX, X } from "lucide-react";
 import type { WorkspaceTab } from "../../components/layout/ApplicationShell";
+import type { TourCameraTarget } from "../gis-workbench/mapCamera";
+import { GuideMock, type GuideMockKind } from "./GuideMocks";
 
 export interface GuideStop {
   tab: WorkspaceTab;
   anchor: string | null;
   title: string;
   body: string;
+  /** Where the 3D map camera flies while this stop is shown (map stops only). */
+  camera?: TourCameraTarget;
+  /** A small illustration of what the user will see, with example values. */
+  mock?: GuideMockKind;
 }
 
 export const GUIDE_STOPS: GuideStop[] = [
-  { tab: "map", anchor: null, title: "₱14.42B of school money went unspent in FY2023", body: "LGUs collected ₱48.37B in Special Education Fund taxes for public schools, and ₱14.42B of it was not spent. SEF-Guard helps DepEd, DILG, DBM and local school boards decide where to start helping, never to punish. Take the tour of the five steps, or skip it and explore." },
-  { tab: "map", anchor: "stepper", title: "Five steps, left to right", body: "See where money sits unspent, sort LGUs into tracks, decide one LGU's case, plan the clinics you can run, then check the evidence. The guide walks each one." },
-  { tab: "map", anchor: "map-canvas", title: "One column per LGU", body: "Each column is a city, municipality or province on the terrain. Height is the unspent SEF; colour is its rulebook track: violet check filing, red hold clinic, blue fix reporting, green monitor." },
-  { tab: "map", anchor: "map-layers", title: "Change the view", body: "Switch between terrain and satellite, raise the columns by peso gap instead of unspent money, or drop to a flat 2D map on slow machines." },
-  { tab: "map", anchor: "rules", title: "One rule setting for every step", body: "The spending and General Administration cutoffs live here. The map, the tracks, every case file, the clinic plan and the PDFs all use them, so the numbers always agree. Change them once; everything updates." },
-  { tab: "map", anchor: "map-queue", title: "Start from the biggest gaps", body: "The queue on the right lists LGUs below their poverty peers, largest peso gap first. Click a row to fly the camera there; press Case file to decide." },
-  { tab: "triage", anchor: "triage-tracks", title: "Four tracks, one rulebook", body: "Every LGU lands on exactly one track. Click a card to filter the queue. Urgent and chronic counts show where the backlog is oldest." },
+  { tab: "map", anchor: null, camera: { center: [122.4, 11.6], zoom: 4.85, pitch: 52, bearing: -12 }, mock: "welcome", title: "₱14.42B of school money went unspent in FY2023", body: "LGUs collected ₱48.37B in Special Education Fund taxes for public schools, and ₱14.42B of it was not spent. SEF-Guard helps DepEd, DILG, DBM and local school boards decide where to start helping, never to punish. Take the tour of the five steps, or skip it and explore." },
+  { tab: "map", anchor: "stepper", camera: { center: [121.6, 12.6], zoom: 5.35, pitch: 58, bearing: 18 }, mock: "steps", title: "Five steps, left to right", body: "See where money sits unspent, sort LGUs into tracks, decide one LGU's case, plan the clinics you can run, then check the evidence. The guide walks each one." },
+  { tab: "map", anchor: "map-canvas", camera: { center: [124.25, 7.75], zoom: 7.6, pitch: 68, bearing: -28 }, title: "One column per LGU", body: "Each column is a city, municipality or province on the terrain. Height is the unspent SEF; colour is its rulebook track: violet check filing, red hold clinic, blue fix reporting, green monitor." },
+  { tab: "map", anchor: "map-layers", camera: { center: [121.1, 15.6], zoom: 6.4, pitch: 60, bearing: 24 }, title: "Change the view", body: "Switch between terrain and satellite, raise the columns by peso gap instead of unspent money, or drop to a flat 2D map on slow machines." },
+  { tab: "map", anchor: "rules", camera: { center: [123.6, 10.6], zoom: 6.6, pitch: 62, bearing: -16 }, mock: "rules", title: "One rule setting for every step", body: "The spending and General Administration cutoffs live here. The map, the tracks, every case file, the clinic plan and the PDFs all use them, so the numbers always agree. Change them once; everything updates." },
+  { tab: "map", anchor: "map-queue", camera: { center: [121.02, 14.58], zoom: 8.6, pitch: 66, bearing: 32 }, title: "Start from the biggest gaps", body: "The queue on the right lists LGUs below their poverty peers, largest peso gap first. Click a row to fly the camera there; press Case file to decide." },
+  { tab: "triage", anchor: "triage-tracks", mock: "tracks", title: "Four tracks, one rulebook", body: "Every LGU lands on exactly one track. Click a card to filter the queue. Urgent and chronic counts show where the backlog is oldest." },
   { tab: "triage", anchor: "triage-cutoff", title: "How strict is the cutoff?", body: "The chart shows how many LGUs would need a clinic at every cutoff from 30% to 90%, so the choice is visible, not hidden. Changing the cutoff here changes the shared rule setting for every step." },
   { tab: "triage", anchor: "triage-table", title: "The queue", body: "Sorted by pesos below the poverty-peer median. Open any row's case file to see the evidence and record a decision." },
-  { tab: "case", anchor: "case-verdict", title: "The verdict and what would change it", body: "The track, why it fired, and the exact spending that would move the LGU to Monitor. It is a prompt to verify, never a finding of wrongdoing." },
-  { tab: "case", anchor: "case-evidence", title: "Evidence over time", body: "Execution from FY2018 to FY2025 against the cutoff and the poverty-peer band, plus where the LGU sits among its peers." },
-  { tab: "case", anchor: "case-decision", title: "Record the decision", body: "Choose an option, name the office responsible (an office, never a person) and open a case. Every change is kept in an append-only audit trail." },
+  { tab: "case", anchor: "case-verdict", mock: "verdict", title: "The verdict and what would change it", body: "The track, why it fired, and the exact spending that would move the LGU to Monitor. It is a prompt to verify, never a finding of wrongdoing." },
+  { tab: "case", anchor: "case-evidence", mock: "evidence", title: "Evidence over time", body: "Execution from FY2018 to FY2025 against the cutoff and the poverty-peer band, plus where the LGU sits among its peers." },
+  { tab: "case", anchor: "case-decision", mock: "decision", title: "Record the decision", body: "Choose an option, name the office responsible (an office, never a person) and open a case. Every change is kept in an append-only audit trail." },
   { tab: "planner", anchor: "planner-inputs", title: "How many clinics can you run?", body: "Set the clinics available and an optional cap per region. The planner fills them greedily: urgent LGUs first, then the largest peso gap." },
-  { tab: "planner", anchor: "planner-curve", title: "What each extra clinic buys", body: "The curve shows the share of the peso gap covered as clinics are added. The first few clinics cover most of the money; the tail is long." },
+  { tab: "planner", anchor: "planner-curve", mock: "curve", title: "What each extra clinic buys", body: "The curve shows the share of the peso gap covered as clinics are added. The first few clinics cover most of the money; the tail is long." },
   { tab: "planner", anchor: "planner-validation", title: "Does the rule hold up?", body: "The FY2023 rule is checked against FY2024: how many flagged LGUs were still low a year later, compared with the rest." },
   { tab: "lab", anchor: "lab-tabs", title: "Check the evidence", body: "National figures, fair poverty peers, regional education context and every data source with its download. Regional indicators are context only." },
   { tab: "lab", anchor: "cases", title: "Your cases", body: "Open cases are counted here on every step. The register downloads as CSV with the full audit trail on the server." },
@@ -76,10 +82,13 @@ export function MissionGuide({
   onGoToStep,
   onClose,
   startAt,
+  onCamera,
 }: {
   activeTab: WorkspaceTab;
   onGoToStep: (tab: WorkspaceTab) => void;
   onClose: () => void;
+  /** Receives the 3D camera for each map stop, and null when the stop has none. */
+  onCamera?: (camera: TourCameraTarget | null) => void;
   startAt?: number;
 }) {
   const [idx, setIdx] = useState(() => {
@@ -124,16 +133,22 @@ export function MissionGuide({
 
   useEffect(() => {
     cardRef.current?.focus();
+    onCamera?.(stop.camera ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx]);
 
+  useEffect(() => () => onCamera?.(null), [onCamera]);
+
   // Card placement: below the anchor if there is room, else above, else centred.
+  // The position sits on a wrapper so the card's own 3D entrance animation cannot override it.
+  const cardH = stop.mock ? 360 : 220;
   let cardStyle: CSSProperties = { left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
   if (rect) {
     const w = 360;
     const left = Math.max(12, Math.min(window.innerWidth - w - 12, rect.left + rect.width / 2 - w / 2));
     const below = rect.bottom + PAD + 12;
-    if (below + 220 < window.innerHeight) cardStyle = { left, top: below };
-    else if (rect.top - PAD - 232 > 0) cardStyle = { left, top: rect.top - PAD - 232 };
+    if (below + cardH < window.innerHeight) cardStyle = { left, top: below };
+    else if (rect.top - PAD - cardH - 12 > 0) cardStyle = { left, top: rect.top - PAD - cardH - 12 };
     else cardStyle = { left: Math.max(12, window.innerWidth - w - 24), bottom: 24 };
   }
 
@@ -160,14 +175,14 @@ export function MissionGuide({
         <div aria-hidden="true" className="fixed inset-0 bg-[#030812]/60" />
       )}
 
+      <div className="fixed w-[360px] transition-[left,top] duration-500 ease-out [perspective:1100px]" style={cardStyle}>
       <div
         ref={cardRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="false"
         aria-label="Guided tour"
-        className="glass-strong fixed w-[360px] p-4 text-ink outline-none animate-fade-up"
-        style={cardStyle}
+        className="glass-strong sef-guide-card-3d w-[360px] p-4 text-ink outline-none"
         key={idx}
       >
         <div className="flex items-start justify-between gap-2">
@@ -196,6 +211,7 @@ export function MissionGuide({
         </div>
         <h2 className="mt-1 text-base font-bold text-white">{stop.title}</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{stop.body}</p>
+        {stop.mock && <GuideMock kind={stop.mock} />}
 
         <div className="mt-3 flex items-center gap-1" aria-hidden="true">
           {GUIDE_STOPS.map((s, i) => (
@@ -246,6 +262,7 @@ export function MissionGuide({
             </button>
           )}
         </div>
+      </div>
       </div>
     </div>,
     document.body,

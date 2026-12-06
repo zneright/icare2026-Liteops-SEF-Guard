@@ -13,6 +13,7 @@ import type { TriagePreset } from "./features/triage/TriageQueueView";
 import type { LabSubTab } from "./features/lab/NationalPolicyLabView";
 import { STATUS_LABELS, TRACK_META, humanizeId, isActiveCase } from "./features/triage/trackMeta";
 import { MissionGuide } from "./features/guide/MissionGuide";
+import type { TourCameraTarget } from "./features/gis-workbench/mapCamera";
 
 // Each step is its own chunk: the 3D map (maplibre) and the charts (recharts) load only when needed.
 const GisDssWorkbenchView = lazy(() =>
@@ -75,6 +76,7 @@ export function App() {
   const [visited, setVisited] = useState<WorkspaceTab[]>(["map"]);
   // The guide opens on entry at its welcome card (the single onboarding path).
   const [guideOpen, setGuideOpen] = useState(true);
+  const [guideCamera, setGuideCamera] = useState<TourCameraTarget | null>(null);
   const [caseContext, setCaseContext] = useState<{ name: string; sub: string; track: TrackId } | null>(null);
 
   useEffect(() => {
@@ -232,8 +234,10 @@ export function App() {
       apiConnected={apiConnected}
     >
       <Suspense fallback={<StepFallback />}>
+      <div key={activeTab} className="sef-step-3d h-full">
       {activeTab === "map" && (
         <GisDssWorkbenchView
+          guideCamera={guideOpen ? guideCamera : null}
           onOpenLgu={openCaseFile}
           onAnalyzeInDss={openCaseFile}
           execThreshold={execThreshold}
@@ -295,7 +299,7 @@ export function App() {
           gaThreshold={gaThreshold}
         />
       )}
-
+      </div>
       </Suspense>
 
       {guideOpen && (
@@ -303,6 +307,7 @@ export function App() {
           activeTab={activeTab}
           onGoToStep={(tab) => (tab === "map" ? handleReturnHome() : pushTab(tab))}
           onClose={() => setGuideOpen(false)}
+          onCamera={setGuideCamera}
         />
       )}
 

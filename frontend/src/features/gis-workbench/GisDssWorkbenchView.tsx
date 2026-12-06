@@ -25,6 +25,7 @@ import { GIS_METRICS, type GisMetricId } from "./gisMetrics";
 import { Philippines3DMap, type MapColorScheme, type MapHeightMode } from "./Philippines3DMap";
 import { RegionalIntelligencePanel } from "./RegionalIntelligencePanel";
 import { TerrainLguMap, TRACK_HEX, type Basemap, type HeightBy } from "./TerrainLguMap";
+import type { TourCameraTarget } from "./mapCamera";
 
 const REGIONS = [
   "BARMM", "CAR", "NCR", "Region I", "Region II", "Region III", "Region IV-A",
@@ -150,7 +151,10 @@ export function GisDssWorkbenchView({
   gaThreshold,
   onChangeExecThreshold: setExecThreshold,
   onChangeGaThreshold: setGaThreshold,
+  guideCamera = null,
 }: {
+  /** Camera target from the guided tour; the map flies there while the stop is shown. */
+  guideCamera?: TourCameraTarget | null;
   /** Shared rule settings: the same cutoffs drive every step. */
   execThreshold: number;
   gaThreshold: number;
@@ -366,8 +370,10 @@ export function GisDssWorkbenchView({
         }
       `}</style>
 
+      <div key={useTerrain ? "lgu" : "region"} className="sef-level-3d absolute inset-0">
       {useTerrain && geo ? (
         <TerrainLguMap
+          tourCamera={guideCamera}
           points={geo.points}
           provinces={provinces}
           heightBy={heightBy}
@@ -398,8 +404,10 @@ export function GisDssWorkbenchView({
           heightMode={heightMode}
           selectedRegion={region}
           onSelectRegion={setRegion}
+          tourCamera={guideCamera}
         />
       )}
+      </div>
 
       {/* ================= LEFT PANEL ================= */}
       <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-start">
@@ -454,6 +462,16 @@ export function GisDssWorkbenchView({
                   { value: "region", label: "17 regions" },
                 ]}
               />
+              <div className="grid grid-cols-2 gap-1.5 text-[10px] leading-snug" aria-label="What each map level is for">
+                <div className={`rounded-lg border p-2 transition-colors ${mapLevel === "lgu" ? "border-teal-300/50 bg-teal-500/10 text-teal-50" : "border-white/10 bg-white/[0.03] text-slate-400"}`}>
+                  <div className="font-bold uppercase tracking-wider">Act</div>
+                  Who to help: each LGU's own SEF spending and its track.
+                </div>
+                <div className={`rounded-lg border p-2 transition-colors ${mapLevel === "region" ? "border-sky-300/50 bg-sky-500/10 text-sky-50" : "border-white/10 bg-white/[0.03] text-slate-400"}`}>
+                  <div className="font-bold uppercase tracking-wider">Context</div>
+                  Why it matters: learning results that exist only by region.
+                </div>
+              </div>
               {geoUnavailable && mapLevel === "lgu" && (
                 <div className="rounded-xl border border-amber-400/30 bg-amber-950/40 p-2.5 text-[11px] text-amber-200">
                   LGU positions are not built on this server. Run <code>python -m backend.pipeline.build_lgu_geo</code>.

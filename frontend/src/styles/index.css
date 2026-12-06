@@ -116,3 +116,37 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- 3D transitions: guide card, step changes, map level, guide mockups ---------- */
+@keyframes sef-card-3d {
+  0% { opacity: 0; transform: rotateX(16deg) rotateY(-18deg) translate3d(0, 18px, -80px) scale(0.94); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: none; }
+}
+.sef-guide-card-3d { transform-origin: 50% 0%; animation: sef-card-3d 620ms cubic-bezier(.16,1,.3,1) both; }
+
+@keyframes sef-step-3d {
+  0% { opacity: 0; transform: perspective(1600px) rotateY(-7deg) translate3d(40px, 0, -120px); }
+  100% { opacity: 1; transform: none; }
+}
+.sef-step-3d { transform-origin: 0% 50%; animation: sef-step-3d 560ms cubic-bezier(.16,1,.3,1) both; }
+
+@keyframes sef-level-3d {
+  0% { opacity: 0; transform: perspective(1400px) rotateX(10deg) scale(1.08); filter: blur(6px); }
+  100% { opacity: 1; transform: none; filter: none; }
+}
+.sef-level-3d { transform-origin: 50% 70%; animation: sef-level-3d 820ms cubic-bezier(.16,1,.3,1) both; }
+
+.guide-mock-inner { transform: perspective(700px) rotateX(7deg); transform-origin: 50% 100%; box-shadow: 0 18px 30px -18px rgba(45, 212, 191, 0.45); }
+@keyframes gm-rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.gm-rise { transform-box: fill-box; transform-origin: 50% 100%; animation: gm-rise 700ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes gm-pop { from { opacity: 0; transform: translateY(8px) rotateX(30deg); } to { opacity: 1; transform: none; } }
+.gm-pop { animation: gm-pop 520ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes gm-draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+.gm-draw { stroke-dasharray: 420; animation: gm-draw 1100ms ease-out both; }
+@keyframes gm-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.gm-grow { transform-origin: 0 50%; animation: gm-grow 900ms cubic-bezier(.16,1,.3,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sef-guide-card-3d, .sef-step-3d, .sef-level-3d, .gm-rise, .gm-pop, .gm-draw, .gm-grow { animation: none !important; }
+}
