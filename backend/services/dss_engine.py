@@ -9,7 +9,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from backend.dss.rulebook import load_rulebook
+from backend.dss.triage import counterfactuals, options_for, triage_record
 from backend.services.artifact_store import ArtifactStore
+
+
+def _d() -> dict[str, Any]:
+    return load_rulebook()["defaults"]
 
 
 NON_PUNITIVE_DISCLAIMER = (
@@ -57,7 +63,7 @@ def _classify_lgu(
     carryover = exec_pct is not None and exec_pct > 100.0
 
     # Priority 1: Severe backlog / zero spend
-    if low_exec and (zero_flag or exec_pct == 0.0 or unspent >= 50_000_000.0):
+    if low_exec and (zero_flag or exec_pct == 0.0 or unspent >= float(_d()["high_backlog_php"])):
         tier = "priority_1"
         label = "Priority 1 - Immediate Joint Diagnostic Clinic"
         severity = "high"
@@ -144,7 +150,13 @@ def _find_peer_mentors(
         ex = _safe_float(r.get("current_year_cash_execution_ratio_pct"))
         ga = _safe_float(r.get("general_administration_share_pct"))
         coll = _safe_float(r.get("reported_sef_collections_php")) or 0.0
-        if ex is not None and 80.0 <= ex <= 115.0 and (ga is None or ga < 70.0) and coll >= 5_000_000:
+        mc = load_rulebook()["mentor_criteria"]
+        if (
+            ex is not None
+            and mc["min_execution_pct"] <= ex <= mc["max_execution_pct"]
+            and (ga is None or ga < mc["max_ga_share_pct"])
+            and coll >= mc["min_collections_php"]
+        ):
             candidates.append(r)
 
     candidates.sort(
@@ -302,8 +314,10 @@ def build_lgu_dss(
     )
 
     verdict = _classify_lgu(lgu, exec_threshold_pct, ga_threshold_pct)
-    all_records = store._cache["sef_lgu_profiles.json"]["records"]
+    all_records = store.get_lgu_records()
     peer_group_id = lgu["poverty_peer_context"]["peer_group_id"]
+    record = store.get_lgu_record(lgu["lgu_id"]) or lgu
+    triage = triage_record(record, exec_threshold_pct, ga_threshold_pct)
 
     peer_mentors = _find_peer_mentors(
         records=all_records,
@@ -353,6 +367,10 @@ def build_lgu_dss(
         },
         "recommendations": recommendations,
         "peer_mentors": peer_mentors,
+        "rule_version": triage["rule_version"],
+        "triage": triage,
+        "counterfactuals": counterfactuals(record, triage, exec_threshold_pct, ga_threshold_pct),
+        "options": options_for(triage),
         "disclaimer": NON_PUNITIVE_DISCLAIMER,
     }
 
@@ -372,7 +390,7 @@ def build_region_dss(
         return None
 
     canonical_region = reg_item["region"]
-    all_records = store._cache["sef_lgu_profiles.json"]["records"]
+    all_records = store.get_lgu_records()
     reg_lgus = [r for r in all_records if r["region"] == canonical_region]
 
     p1_lgus: list[dict[str, Any]] = []
@@ -419,8 +437,8 @@ def build_region_dss(
     total_lgus = len(reg_lgus)
 
     agg_below = agg_exec is not None and agg_exec < exec_threshold_pct
-    high_unspent = unspent_php >= 1_000_000_000
-    many_p1 = len(p1_lgus) >= 5
+    high_unspent = unspent_php >= float(_d()["region_high_unspent_php"])
+    many_p1 = len(p1_lgus) >= int(_d()["region_min_clinic_lgus"])
     if agg_below or many_p1 or high_unspent:
         tier = "priority_1"
         label = "Priority 1 Region - Immediate Multi-LGU Clinic Wave"
@@ -534,5 +552,6 @@ def build_region_dss(
         "top_priority_lgus": priority_queue[:5],
         "peer_mentors": regional_mentors,
         "recommendations": recommendations,
+        "rule_version": load_rulebook()["rule_version"],
         "disclaimer": NON_PUNITIVE_DISCLAIMER,
     }

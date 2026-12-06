@@ -32,3 +32,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Local DSS case records (human decisions; never commit)
+data/cases/

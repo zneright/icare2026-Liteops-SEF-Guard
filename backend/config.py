@@ -29,12 +29,14 @@ class Settings:
     processed_dir: Path
     manifest_path: Path
     wb_extract_path: Path
+    cases_db_path: Path
     app_version: str = "1.0.0-stage1"
 
 
 def get_settings(
     processed_dir_override: Path | None = None,
     icare_repo_override: Path | None = None,
+    cases_db_override: Path | None = None,
 ) -> Settings:
     project_root = Path(__file__).resolve().parent.parent
     _load_dotenv_if_present(project_root / ".env")
@@ -48,10 +50,17 @@ def get_settings(
         env_proc = os.environ.get("SEF_GUARD_PROCESSED_DIR", "").strip()
         processed_dir = Path(env_proc) if env_proc else (project_root / "data" / "processed")
 
+    if cases_db_override is not None:
+        cases_db_path = Path(cases_db_override)
+    else:
+        env_db = os.environ.get("SEF_GUARD_CASES_DB", "").strip()
+        cases_db_path = Path(env_db) if env_db else (project_root / "data" / "cases" / "sef_guard_cases.db")
+
     return Settings(
         project_root=project_root,
         icare_repo_path=icare_path,
         processed_dir=processed_dir,
         manifest_path=project_root / "data" / "manifests" / "source_manifest.json",
         wb_extract_path=project_root / "docs" / "data-audit" / "phase1_worldbank_pdf_extract.json",
+        cases_db_path=cases_db_path,
     )

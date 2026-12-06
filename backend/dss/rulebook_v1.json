@@ -1,0 +1,122 @@
+{
+  "rule_version": "sef-guard-rulebook-1.0.0",
+  "effective_date": "2026-12-07",
+  "status": "Pilot rulebook - exploratory diagnostic reference values, not existing legal requirements",
+  "benchmark_fiscal_year": 2023,
+  "defaults": {
+    "exec_threshold_pct": 50.0,
+    "ga_threshold_pct": 95.0,
+    "high_backlog_php": 50000000.0,
+    "region_high_unspent_php": 1000000000.0,
+    "region_min_clinic_lgus": 5,
+    "chronic_years": [2021, 2022, 2023],
+    "chronic_min_years_below": 3,
+    "peer_median_min_n": 10,
+    "validation_base_year": 2023,
+    "validation_outcome_year": 2024
+  },
+  "mentor_criteria": {
+    "min_execution_pct": 80.0,
+    "max_execution_pct": 115.0,
+    "max_ga_share_pct": 70.0,
+    "min_collections_php": 5000000.0
+  },
+  "tracks": {
+    "check_filing": {
+      "order": 1,
+      "label": "Check filing",
+      "verb": "Confirm the FY2023 LIFT / FDP Form 11 filing before any clinic",
+      "severity": "high",
+      "description": "Expenditures are missing or reported as PHP 0 despite positive collections. A PHP 0 entry often reflects a late or partial filing, so records are reconciled first."
+    },
+    "hold_clinic": {
+      "order": 2,
+      "label": "Hold clinic",
+      "verb": "Convene a non-punitive Joint LSB Execution Diagnostic Clinic",
+      "severity": "high",
+      "description": "Reported cash execution is below the active cutoff. Urgent when the unspent proxy is large or execution has been below the cutoff in every recent year."
+    },
+    "fix_reporting": {
+      "order": 3,
+      "label": "Fix reporting",
+      "verb": "Reconcile the General Administration line into school-level categories",
+      "severity": "watch",
+      "description": "Execution is within range but most spending is booked under General Administration, which hides direct school spending. A reporting-granularity flag, not proven overhead."
+    },
+    "monitor": {
+      "order": 4,
+      "label": "Monitor",
+      "verb": "Continue quarterly FDP Form 11 monitoring",
+      "severity": "clear",
+      "description": "No trigger fired at the active cutoffs. Execution above 100% usually reflects legal prior-year carryover drawdowns."
+    }
+  },
+  "triggers": {
+    "missing_filing": {"label": "Missing or anomalous FY2023 filing", "track": "check_filing"},
+    "zero_reported_spend": {"label": "PHP 0 reported expenditure with positive collections", "track": "check_filing"},
+    "low_execution": {"label": "Cash execution below the active cutoff", "track": "hold_clinic"},
+    "high_backlog": {"label": "Net unspent proxy at or above the high-backlog amount", "track": "hold_clinic"},
+    "chronic_low_execution": {"label": "Below the cutoff in every year of the chronic window", "track": "hold_clinic"},
+    "ga_concentration": {"label": "General Administration share at or above the reporting cutoff", "track": "fix_reporting"},
+    "carryover_above_100": {"label": "Execution above 100% (likely carryover drawdown)", "track": "monitor"}
+  },
+  "options": {
+    "verify_filing": {
+      "title": "Reconcile the FY2023 LIFT / FDP Form 11 filing",
+      "lead_office": "BLGF Regional Office with the City/Municipal Treasurer and DILG Field Officer",
+      "legal_basis": "RA 7160 Sec. 272; DILG MC No. 2024-021 (Full Disclosure Policy)",
+      "duration_days": 15,
+      "effort_person_days": 2,
+      "verification_doc": "Signed FY2023 SRE and FDP Form 11 (SEF Utilization Report)",
+      "description": "Confirm whether expenditures were actually PHP 0 or simply not filed, then correct the record."
+    },
+    "joint_clinic": {
+      "title": "Joint DepEd-DILG-DBM LSB Execution Diagnostic Clinic (60-90 days)",
+      "lead_office": "DepEd Schools Division Office, DILG and the Local School Board",
+      "legal_basis": "RA 7160 Secs. 98-100; DepEd-DBM-DILG-DOF JC No. 01, s. 2025; RA 12009",
+      "duration_days": 90,
+      "effort_person_days": 10,
+      "verification_doc": "Approved LSB SEF budget, Annual Procurement Plan and clinic minutes",
+      "description": "Diagnose LSB budget approval timing, BAC procurement hurdles and planned multi-year accumulation, without presuming fault."
+    },
+    "peer_mentoring": {
+      "title": "Pair the LSB with a high-executing peer LGU",
+      "lead_office": "DILG Regional Office and DepEd Schools Division Superintendent",
+      "legal_basis": "RA 11292 (SGLG Act); DepEd-DBM-DILG-DOF JC No. 01, s. 2025",
+      "duration_days": 60,
+      "effort_person_days": 4,
+      "verification_doc": "Peer learning session notes and next-FY LSB budget calendar",
+      "description": "A lighter alternative to a full clinic: copy the budgeting and procurement calendar of a peer in the same poverty cluster."
+    },
+    "reporting_reconciliation": {
+      "title": "Disaggregate General Administration into school-level categories",
+      "lead_office": "Local Budget Officer and Accountant with the DILG Field Officer",
+      "legal_basis": "DepEd-DBM-DILG-DOF JC No. 01, s. 2025; BLGF SRE reporting guidelines",
+      "duration_days": 30,
+      "effort_person_days": 3,
+      "verification_doc": "Itemized FDP Form 11 and Statement of Appropriations, Allotments and Obligations",
+      "description": "Separate repairs, materials and allowances that were booked as lump-sum General Administration."
+    },
+    "routine_monitoring": {
+      "title": "Routine quarterly monitoring",
+      "lead_office": "Local School Board and DepEd Schools Division Office",
+      "legal_basis": "DILG MC No. 2024-021 (Full Disclosure Policy)",
+      "duration_days": 90,
+      "effort_person_days": 0.5,
+      "verification_doc": "Quarterly FDP Form 11",
+      "description": "No intervention now; review the next quarterly report."
+    }
+  },
+  "track_options": {
+    "check_filing": ["verify_filing", "joint_clinic", "routine_monitoring"],
+    "hold_clinic": ["joint_clinic", "peer_mentoring", "verify_filing"],
+    "fix_reporting": ["reporting_reconciliation", "routine_monitoring"],
+    "monitor": ["routine_monitoring", "verify_filing"]
+  },
+  "safeguards": [
+    "Every track is a prompt for human verification, never an automated verdict.",
+    "No track establishes corruption, waste, misconduct or SGLG non-compliance.",
+    "Regional education indicators are context only and are never attributed to a single LGU.",
+    "Provincial poverty clusters are context only, not municipality-specific poverty."
+  ]
+}

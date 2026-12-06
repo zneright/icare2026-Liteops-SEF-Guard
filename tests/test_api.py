@@ -90,7 +90,7 @@ def test_diagnostics_endpoint_and_validation(api_client: TestClient) -> None:
 
 
 def test_empty_artifact_dir_returns_clear_503(tmp_path: Path) -> None:
-    app = create_app(processed_dir=tmp_path)
+    app = create_app(processed_dir=tmp_path, cases_db=tmp_path / "cases.db")
     with TestClient(app) as client:
         h = client.get("/api/health")
         assert h.status_code == 200

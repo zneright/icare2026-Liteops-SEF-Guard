@@ -48,7 +48,8 @@ def loaded_artifacts(isolated_processed_dir: Path) -> dict:
 
 
 @pytest.fixture(scope="session")
-def api_client(isolated_processed_dir: Path) -> TestClient:
-    app = create_app(processed_dir=isolated_processed_dir)
+def api_client(isolated_processed_dir: Path, tmp_path_factory: pytest.TempPathFactory) -> TestClient:
+    cases_db = tmp_path_factory.mktemp("sef_guard_cases") / "cases.db"
+    app = create_app(processed_dir=isolated_processed_dir, cases_db=cases_db)
     with TestClient(app) as client:
         yield client

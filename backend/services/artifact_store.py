@@ -89,6 +89,15 @@ class ArtifactStore:
         self._require_loaded()
         return self._cache["sef_overview.json"]
 
+    def get_lgu_records(self) -> list[dict[str, Any]]:
+        """All FY2023 LGU profile records (read-only; do not mutate)."""
+        self._require_loaded()
+        return self._cache["sef_lgu_profiles.json"]["records"]
+
+    def get_lgu_record(self, lgu_id: str) -> dict[str, Any] | None:
+        self._require_loaded()
+        return next((r for r in self.get_lgu_records() if r["lgu_id"] == lgu_id), None)
+
     def list_lgus(
         self,
         search: str | None = None,

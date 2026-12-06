@@ -1,6 +1,7 @@
 """FastAPI entry point for SEF-Guard Stage 1 Backend.
 
-CORS is restricted strictly to local Vite development origins (GET-only, no wildcards).
+CORS is restricted strictly to local Vite development origins (GET for analytics,
+POST/PATCH only for human case records; no wildcards).
 """
 
 from __future__ import annotations
@@ -11,8 +12,10 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.api.dss_routes import router as dss_router
 from backend.api.routes import router
 from backend.config import get_settings
+from backend.dss.cases import CaseStore
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
 
 LOCAL_VITE_ORIGINS = [
@@ -21,8 +24,8 @@ LOCAL_VITE_ORIGINS = [
 ]
 
 
-def create_app(processed_dir: Path | None = None) -> FastAPI:
-    settings = get_settings(processed_dir_override=processed_dir)
+def create_app(processed_dir: Path | None = None, cases_db: Path | None = None) -> FastAPI:
+    settings = get_settings(processed_dir_override=processed_dir, cases_db_override=cases_db)
     store = ArtifactStore(settings.processed_dir)
 
     @asynccontextmanager
@@ -47,10 +50,12 @@ def create_app(processed_dir: Path | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=LOCAL_VITE_ORIGINS,
         allow_credentials=False,
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["*"],
     )
     application.state.store = store
+    application.state.cases = CaseStore(settings.cases_db_path)
+    application.include_router(dss_router)
     application.include_router(router)
     return application
 
