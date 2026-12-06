@@ -26,6 +26,7 @@ import { Philippines3DMap, type MapColorScheme, type MapHeightMode } from "./Phi
 import { RegionalIntelligencePanel } from "./RegionalIntelligencePanel";
 import { TerrainLguMap, TRACK_HEX, type Basemap, type HeightBy } from "./TerrainLguMap";
 import type { TourCameraTarget } from "./mapCamera";
+import { markBoot } from "../../lib/boot";
 
 const REGIONS = [
   "BARMM", "CAR", "NCR", "Region I", "Region II", "Region III", "Region IV-A",
@@ -210,6 +211,7 @@ export function GisDssWorkbenchView({
       setError(e instanceof Error ? e.message : "Failed to load regional GIS data.");
     } finally {
       setLoadingRegional(false);
+      markBoot("regional");
     }
   };
 
@@ -225,11 +227,13 @@ export function GisDssWorkbenchView({
         setGeo(pts);
         setProvinces(provs);
         setGeoUnavailable(false);
+        markBoot("geo");
       })
       .catch(() => {
         if (cancelled) return;
         setGeoUnavailable(true);
         setMapLevel("region");
+        markBoot("geo");
       });
     return () => {
       cancelled = true;
@@ -405,6 +409,10 @@ export function GisDssWorkbenchView({
           selectedRegion={region}
           onSelectRegion={setRegion}
           tourCamera={guideCamera}
+          basemap={basemap}
+          onChangeBasemap={setBasemap}
+          is3D={terrain3D}
+          onChange3D={setTerrain3D}
         />
       )}
       </div>

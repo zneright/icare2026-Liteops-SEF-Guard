@@ -12,14 +12,28 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { Box, Compass, Mountain, Pause, Play, RotateCcw, Satellite } from "lucide-react";
 import { formatPct, formatPhpCompact } from "../../lib/format";
 import type { GeoLguPoint, GeoProvincesResponse, TrackId } from "../../types/api";
 import { TRACK_META } from "../triage/trackMeta";
 import type { TourCameraTarget } from "./mapCamera";
+import { markBoot } from "../../lib/boot";
+import {
+  BASE_LAYERS,
+  BASE_SOURCES,
+  MAP_CREDITS,
+  MAP_PRESETS as PRESETS,
+  MapDock,
+  applyBasemap,
+  callMap as call,
+  enableTerrain,
+  TERRAIN,
+  mapEase as ease,
+  type Basemap,
+  type MapPresetId as PresetId,
+} from "./mapBase";
 
 export type HeightBy = "unspent" | "gap";
-export type Basemap = "terrain" | "satellite";
+export type { Basemap } from "./mapBase";
 
 export const TRACK_HEX: Record<TrackId, string> = {
   check_filing: "#A78BFA",
@@ -28,16 +42,7 @@ export const TRACK_HEX: Record<TrackId, string> = {
   monitor: "#2BB389",
 };
 
-const PRESETS = {
-  ph: { label: "All PH", center: [122.0, 12.2] as [number, number], zoom: 5.25, pitch: 55, bearing: -14 },
-  luzon: { label: "Luzon", center: [121.1, 15.6] as [number, number], zoom: 6.4, pitch: 60, bearing: -18 },
-  visayas: { label: "Visayas", center: [123.5, 10.7] as [number, number], zoom: 6.9, pitch: 60, bearing: -8 },
-  mindanao: { label: "Mindanao", center: [124.9, 7.7] as [number, number], zoom: 6.6, pitch: 60, bearing: -10 },
-  ncr: { label: "Metro Manila", center: [121.03, 14.58] as [number, number], zoom: 9.6, pitch: 62, bearing: -20 },
-};
-type PresetId = keyof typeof PRESETS;
 
-const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 const DEG = Math.PI / 180;
 
 function hexRing(lon: number, lat: number, r: number): number[][] {
@@ -50,17 +55,6 @@ function hexRing(lon: number, lat: number, r: number): number[][] {
   return ring;
 }
 
-type MapLike = maplibregl.Map & Record<string, unknown>;
-/** Calls a map method only if this MapLibre build (or the test mock) has it. */
-function call(map: maplibregl.Map | null, method: string, ...args: unknown[]): unknown {
-  const fn = map ? (map as MapLike)[method] : undefined;
-  if (typeof fn !== "function") return undefined;
-  try {
-    return (fn as (...a: unknown[]) => unknown).apply(map, args);
-  } catch {
-    return undefined;
-  }
-}
 
 interface HoverInfo {
   x: number;
@@ -171,60 +165,12 @@ export function TerrainLguMap({
           version: 8,
           light: { anchor: "viewport", color: "#F1F5F9", intensity: 0.55, position: [1.2, 200, 35] },
           sources: {
-            dark: {
-              type: "raster",
-              tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"],
-              tileSize: 256,
-              maxzoom: 16,
-              attribution: "© Esri, HERE, Garmin, © OpenStreetMap",
-            },
-            sat: {
-              type: "raster",
-              tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
-              tileSize: 256,
-              maxzoom: 18,
-              attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
-            },
-            hs: {
-              type: "raster",
-              tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade_Dark/MapServer/tile/{z}/{y}/{x}"],
-              tileSize: 256,
-              maxzoom: 16,
-              attribution: "Hillshade © Esri",
-            },
-            dem: {
-              type: "raster-dem",
-              tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-              encoding: "terrarium",
-              tileSize: 256,
-              maxzoom: 12,
-              attribution: "Elevation: Mapzen Terrarium (AWS Open Data)",
-            },
+            ...(BASE_SOURCES as unknown as Record<string, never>),
             provinces: { type: "geojson", data: (provRef.current ?? { type: "FeatureCollection", features: [] }) as never },
             lgus: { type: "geojson", data: lguRef.current as never },
           },
           layers: [
-            { id: "bg", type: "background", paint: { "background-color": "#040A14" } },
-            {
-              id: "dark-tiles",
-              type: "raster",
-              source: "dark",
-              paint: { "raster-opacity": 0.55, "raster-brightness-max": 0.7, "raster-saturation": -0.4 },
-            },
-            {
-              id: "sat-tiles",
-              type: "raster",
-              source: "sat",
-              layout: { visibility: "none" },
-              paint: { "raster-opacity": 0.92, "raster-brightness-max": 0.78, "raster-saturation": -0.15, "raster-contrast": 0.08 },
-            },
-            {
-              // Land-only shaded relief (the DEM also carries seafloor depth, which reads as noise at sea).
-              id: "hillshade",
-              type: "raster",
-              source: "hs",
-              paint: { "raster-opacity": 0.75, "raster-contrast": 0.15, "raster-brightness-max": 0.85 },
-            },
+            ...(BASE_LAYERS as unknown as never[]),
             {
               id: "prov-fill",
               type: "fill",
@@ -321,16 +267,9 @@ export function TerrainLguMap({
     map.on("load", () => {
       loadedRef.current = true;
       setLoaded(true);
-      call(map, "setTerrain", { source: "dem", exaggeration: 1.4 });
-      call(map, "setSky", {
-        "sky-color": "#0B1A2E",
-        "horizon-color": "#15324A",
-        "fog-color": "#06101E",
-        "sky-horizon-blend": 0.55,
-        "horizon-fog-blend": 0.6,
-        "fog-ground-blend": 0.35,
-        "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 4, 0.9, 9, 0.2],
-      });
+      enableTerrain(map);
+      markBoot("map-style");
+      call(map, "once", "idle", () => markBoot("map-tiles"));
     });
 
     let tileErrors = 0;
@@ -404,16 +343,14 @@ export function TerrainLguMap({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loaded) return;
-    call(map, "setLayoutProperty", "sat-tiles", "visibility", basemap === "satellite" ? "visible" : "none");
-    call(map, "setLayoutProperty", "dark-tiles", "visibility", basemap === "satellite" ? "none" : "visible");
+    applyBasemap(map, basemap);
     call(map, "setPaintProperty", "prov-fill", "fill-opacity", basemap === "satellite" ? 0.12 : 0.42);
-    call(map, "setPaintProperty", "hillshade", "raster-opacity", basemap === "satellite" ? 0.15 : 0.75);
   }, [basemap, loaded]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loaded) return;
-    call(map, "setTerrain", is3D ? { source: "dem", exaggeration: 1.4 } : null);
+    call(map, "setTerrain", is3D ? TERRAIN : null);
     call(map, "setLayoutProperty", "lgu-cols", "visibility", is3D ? "visible" : "none");
     call(map, "setLayoutProperty", "lgu-flat", "visibility", is3D ? "none" : "visible");
     if (!is3D) setOrbiting(false);
@@ -598,74 +535,22 @@ export function TerrainLguMap({
 
       {!hideControls && (
         <>
-          {/* camera + view controls, bottom centre */}
-          <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-[#070F1D]/85 p-1 text-[11px] shadow-glass backdrop-blur-xl">
-            {(Object.keys(PRESETS) as PresetId[]).map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => goPreset(id)}
-                aria-pressed={preset === id}
-                className={`rounded-full px-2.5 py-1 font-semibold transition-colors ${
-                  preset === id ? "bg-teal text-canvas" : "text-slate-300 hover:bg-white/10 hover:text-white"
-                }`}
-              >
-                {PRESETS[id].label}
-              </button>
-            ))}
-            <span className="mx-1 h-4 w-px bg-white/15" aria-hidden="true" />
-            <button
-              type="button"
-              onClick={() => onChange3D(!is3D)}
-              aria-pressed={is3D}
-              aria-label={is3D ? "Switch to flat 2D map" : "Switch to 3D terrain"}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold text-slate-200 hover:bg-white/10"
-            >
-              <Box className="h-3.5 w-3.5" aria-hidden="true" />
-              {is3D ? "3D" : "2D"}
-            </button>
-            <button
-              type="button"
-              onClick={() => onChangeBasemap(basemap === "terrain" ? "satellite" : "terrain")}
-              aria-label={basemap === "terrain" ? "Show satellite imagery" : "Show dark terrain"}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold text-slate-200 hover:bg-white/10"
-            >
-              {basemap === "terrain" ? <Satellite className="h-3.5 w-3.5" aria-hidden="true" /> : <Mountain className="h-3.5 w-3.5" aria-hidden="true" />}
-              {basemap === "terrain" ? "Satellite" : "Terrain"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setOrbiting((v) => !v)}
-              disabled={!is3D}
-              aria-label={orbiting ? "Stop orbit" : "Orbit the camera"}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-40"
-            >
-              {orbiting ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
-              Orbit
-            </button>
-            <button
-              type="button"
-              onClick={() => goPreset("ph")}
-              aria-label="Reset camera"
-              className="rounded-full p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => call(mapRef.current, "easeTo", { bearing: 0, duration: 600 })}
-              aria-label="Face north"
-              className="rounded-full p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-            >
-              <Compass className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          <MapDock
+            preset={preset}
+            onPreset={goPreset}
+            is3D={is3D}
+            onToggle3D={() => onChange3D(!is3D)}
+            basemap={basemap}
+            onToggleBasemap={() => onChangeBasemap(basemap === "terrain" ? "satellite" : "terrain")}
+            orbiting={orbiting}
+            onToggleOrbit={() => setOrbiting((v) => !v)}
+            onNorth={() => call(mapRef.current, "easeTo", { bearing: 0, duration: 600 })}
+          />
         </>
       )}
 
       <div className="pointer-events-none absolute bottom-1 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-[9px] text-slate-500">
-        Boundaries: NAMRIA / PSA / UN OCHA via faeldon/philippines-json-maps (MIT) · Elevation: Terrarium (AWS Open Data) ·
-        Tiles © Esri{tilesFailed ? " · tiles offline: showing SEF-Guard shapes only" : ""}
+        {MAP_CREDITS}{tilesFailed ? " · tiles offline: showing SEF-Guard shapes only" : ""}
       </div>
     </div>
   );

@@ -14,6 +14,8 @@ import type { LabSubTab } from "./features/lab/NationalPolicyLabView";
 import { STATUS_LABELS, TRACK_META, humanizeId, isActiveCase } from "./features/triage/trackMeta";
 import { MissionGuide } from "./features/guide/MissionGuide";
 import type { TourCameraTarget } from "./features/gis-workbench/mapCamera";
+import { BootLoader } from "./components/layout/BootLoader";
+import { markBoot } from "./lib/boot";
 
 // Each step is its own chunk: the 3D map (maplibre) and the charts (recharts) load only when needed.
 const GisDssWorkbenchView = lazy(() =>
@@ -77,6 +79,12 @@ export function App() {
   // The guide opens on entry at its welcome card (the single onboarding path).
   const [guideOpen, setGuideOpen] = useState(true);
   const [guideCamera, setGuideCamera] = useState<TourCameraTarget | null>(null);
+  // First visit: a loading screen with a percentage, then the welcome card.
+  const [booted, setBooted] = useState(import.meta.env.MODE === "test");
+  const handleBooted = useCallback(() => setBooted(true), []);
+  useEffect(() => {
+    if (apiConnected !== null) markBoot("api");
+  }, [apiConnected]);
   const [caseContext, setCaseContext] = useState<{ name: string; sub: string; track: TrackId } | null>(null);
 
   useEffect(() => {
@@ -302,7 +310,9 @@ export function App() {
       </div>
       </Suspense>
 
-      {guideOpen && (
+      {!booted && <BootLoader onDone={handleBooted} />}
+
+      {guideOpen && booted && (
         <MissionGuide
           activeTab={activeTab}
           onGoToStep={(tab) => (tab === "map" ? handleReturnHome() : pushTab(tab))}

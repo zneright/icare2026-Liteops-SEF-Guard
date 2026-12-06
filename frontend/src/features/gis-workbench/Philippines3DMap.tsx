@@ -3,9 +3,9 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
-import { Box, Compass, Globe2, Pause, Play, RotateCcw } from "lucide-react";
+import { Compass } from "lucide-react";
 import rawGeoJson from "../../data/ph_regions_17.geojson.json";
-import { GEOJSON_PROVENANCE, PSGC_TO_SEF_REGION } from "../../data/phRegions17Meta";
+import { PSGC_TO_SEF_REGION } from "../../data/phRegions17Meta";
 import { formatCount, formatPhpCompact } from "../../lib/format";
 import {
   POLICY_3STEP_HEX,
@@ -14,22 +14,25 @@ import {
 } from "../../lib/severityScale";
 import type { RegionalItem } from "../../types/api";
 import type { TourCameraTarget } from "./mapCamera";
+import { markBoot } from "../../lib/boot";
+import {
+  BASE_LAYERS,
+  BASE_SOURCES,
+  MAP_CREDITS,
+  MAP_PRESETS as CAMERA_PRESETS,
+  MapDock,
+  TERRAIN,
+  applyBasemap,
+  callMap,
+  enableTerrain,
+  type Basemap,
+  type MapPresetId as CameraPresetId,
+} from "./mapBase";
 import { GIS_METRICS, type GisMetricId } from "./gisMetrics";
 
 export type MapColorScheme = "policy_tiers" | "analytical_5step";
 export type MapHeightMode = "fiscal_scale" | "lag_count";
 
-type CameraPresetId = "ph" | "luzon" | "visayas" | "mindanao";
-
-const CAMERA_PRESETS: Record<
-  CameraPresetId,
-  { label: string; center: [number, number]; zoom: number; pitch: number; bearing: number }
-> = {
-  ph: { label: "All PH", center: [122.1, 12.4], zoom: 5.35, pitch: 48, bearing: -12 },
-  luzon: { label: "Luzon", center: [121.2, 15.8], zoom: 6.45, pitch: 52, bearing: -16 },
-  visayas: { label: "Visayas", center: [123.6, 10.8], zoom: 7.0, pitch: 52, bearing: -8 },
-  mindanao: { label: "Mindanao", center: [124.8, 7.7], zoom: 6.65, pitch: 52, bearing: -10 },
-};
 
 const easeOutCubic = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -58,16 +61,16 @@ function computeExtrusionHeight(
   is3D: boolean
 ): number {
   if (!is3D) return 0;
-  if (!rec) return 14000;
+  if (!rec) return 4000;
   if (heightMode === "lag_count") {
     const lagCount = rec.sef_fy2023.lgus_below_50pct ?? 0;
     const ratio = Math.min(1, lagCount / 60);
-    return Math.round(14000 + ratio * 170000);
+    return Math.round(4000 + ratio * 55000);
   }
   const coll = rec.sef_fy2023.reported_sef_collections_php;
-  if (!coll || coll <= 0) return 14000;
+  if (!coll || coll <= 0) return 4000;
   const ratio = Math.min(1, Math.sqrt(coll / 17_500_000_000));
-  return Math.round(14000 + ratio * 172000);
+  return Math.round(4000 + ratio * 55000);
 }
 
 function getGeometryCenter(geom: Geometry): [number, number] | null {
@@ -120,7 +123,16 @@ export function Philippines3DMap({
   tourCamera = null,
   tourOrbitNonce = 0,
   hideControls = false,
+  basemap,
+  onChangeBasemap,
+  is3D,
+  onChange3D,
 }: {
+  /** Shared with the LGU map so both levels keep the same view settings. */
+  basemap: Basemap;
+  onChangeBasemap: (b: Basemap) => void;
+  is3D: boolean;
+  onChange3D: (v: boolean) => void;
   regions: RegionalItem[];
   metricId: GisMetricId;
   execThreshold?: number;
@@ -143,9 +155,11 @@ export function Philippines3DMap({
   const selectedRef = useRef(selectedRegion);
   selectedRef.current = selectedRegion;
 
-  const [is3D, setIs3D] = useState(true);
+  const is3DRef = useRef(is3D);
+  is3DRef.current = is3D;
+  const [mapLoaded, setMapLoaded] = useState(false);
   const [isOrbiting, setIsOrbiting] = useState(false);
-  const [activePreset, setActivePreset] = useState<CameraPresetId>("ph");
+  const [activePreset, setActivePreset] = useState<CameraPresetId | null>("ph");
   const [activeBandFilter, setActiveBandFilter] = useState<number | null>(null);
   const [hoveredRegionName, setHoveredRegionName] = useState<string>("");
   const [hovered, setHovered] = useState<{
@@ -294,38 +308,21 @@ export function Philippines3DMap({
           position: [1.15, 210, 38],
         },
         sources: {
-          "esri-dark": {
-            type: "raster",
-            tiles: [
-              "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-            ],
-            tileSize: 256,
-            attribution: `© Esri, HERE, Garmin, © OpenStreetMap | Boundaries: ${GEOJSON_PROVENANCE.boundaryAttribution} (${GEOJSON_PROVENANCE.repository} ${GEOJSON_PROVENANCE.pinnedTag}, ${GEOJSON_PROVENANCE.repoLicense})`,
-          },
+          ...(BASE_SOURCES as unknown as Record<string, never>),
           "ph-regions": {
             type: "geojson",
             data: enrichedGeoJson,
           },
         },
         layers: [
-          { id: "ocean-bg", type: "background", paint: { "background-color": "#050B16" } },
-          {
-            id: "esri-dark-tiles",
-            type: "raster",
-            source: "esri-dark",
-            paint: {
-              "raster-opacity": 0.74,
-              "raster-contrast": 0.14,
-              "raster-brightness-max": 0.86,
-            },
-          },
+          ...(BASE_LAYERS as unknown as never[]),
           {
             id: "ph-regions-base-fill",
             type: "fill",
             source: "ph-regions",
             paint: {
               "fill-color": ["get", "fillColor"],
-              "fill-opacity": ["case", ["==", ["get", "isDimmed"], 1], 0.25, 0.8],
+              "fill-opacity": ["case", ["==", ["get", "isDimmed"], 1], 0.18, 0.5],
               "fill-color-transition": { duration: 450, delay: 0 },
               "fill-opacity-transition": { duration: 450, delay: 0 },
             },
@@ -338,7 +335,7 @@ export function Philippines3DMap({
               "fill-extrusion-color": ["get", "fillColor"],
               "fill-extrusion-height": ["get", "extrusionHeight"],
               "fill-extrusion-base": 0,
-              "fill-extrusion-opacity": ["case", ["==", ["get", "isDimmed"], 1], 0.34, 0.94],
+              "fill-extrusion-opacity": 0.55,
               "fill-extrusion-vertical-gradient": true,
               "fill-extrusion-height-transition": { duration: 600, delay: 0 },
               "fill-extrusion-color-transition": { duration: 450, delay: 0 },
@@ -424,8 +421,9 @@ export function Philippines3DMap({
       zoom: CAMERA_PRESETS.ph.zoom,
       pitch: CAMERA_PRESETS.ph.pitch,
       bearing: CAMERA_PRESETS.ph.bearing,
-      minZoom: 4.5,
-      maxZoom: 11.5,
+      minZoom: 4.3,
+      maxZoom: 13,
+      maxPitch: 75,
       attributionControl: false,
     });
 
@@ -433,6 +431,10 @@ export function Philippines3DMap({
 
     map.on("load", () => {
       mapLoadedRef.current = true;
+      setMapLoaded(true);
+      enableTerrain(map, is3DRef.current);
+      markBoot("map-style");
+      callMap(map, "once", "idle", () => markBoot("map-tiles"));
       const src = map.getSource("ph-regions") as maplibregl.GeoJSONSource | undefined;
       if (src && typeof src.setData === "function" && latestGeoJsonRef.current) {
         src.setData(latestGeoJsonRef.current);
@@ -610,7 +612,7 @@ export function Philippines3DMap({
         });
       }
     } else {
-      const preset = CAMERA_PRESETS[activePreset];
+      const preset = CAMERA_PRESETS[activePreset ?? "ph"];
       map.flyTo({
         center: preset.center,
         zoom: preset.zoom,
@@ -624,17 +626,19 @@ export function Philippines3DMap({
     }
   }, [selectedRegion, regionCenters, tourCamera]);
 
-  const handleToggle3D = () => {
-    const next3D = !is3D;
-    setIs3D(next3D);
-    if (!next3D) setIsOrbiting(false);
-    mapRef.current?.easeTo({
-      pitch: next3D ? CAMERA_PRESETS[activePreset].pitch : 0,
-      bearing: next3D ? CAMERA_PRESETS[activePreset].bearing : 0,
-      duration: 850,
-      easing: easeOutCubic,
-    });
-  };
+  useEffect(() => {
+    if (mapLoaded) applyBasemap(mapRef.current, basemap);
+  }, [basemap, mapLoaded]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapLoaded) return;
+    callMap(map, "setTerrain", is3D ? TERRAIN : null);
+    if (!is3D) setIsOrbiting(false);
+    const p = CAMERA_PRESETS[activePreset ?? "ph"];
+    callMap(map, "easeTo", { pitch: is3D ? p.pitch : 0, bearing: is3D ? p.bearing : 0, duration: 850, easing: easeOutCubic });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [is3D, mapLoaded]);
 
   const handleSelectPreset = (presetId: CameraPresetId) => {
     setIsOrbiting(false);
@@ -674,6 +678,7 @@ export function Philippines3DMap({
       <div
         ref={containerRef}
         data-testid="philippines-3d-map"
+        data-tour="map-canvas"
         aria-label="Interactive 3D Philippine 17-Region Geospatial Map"
         className="h-full w-full"
       />
@@ -728,68 +733,29 @@ export function Philippines3DMap({
         )}
       </div>
 
-      {/* Bottom-left dock: controls + legend */}
+      {!hideControls && (
+        <MapDock
+          preset={selectedRegion ? null : activePreset}
+          onPreset={(id) => (id === "ph" ? handleResetCamera() : handleSelectPreset(id))}
+          is3D={is3D}
+          onToggle3D={() => onChange3D(!is3D)}
+          basemap={basemap}
+          onToggleBasemap={() => onChangeBasemap(basemap === "terrain" ? "satellite" : "terrain")}
+          orbiting={isOrbiting}
+          onToggleOrbit={() => setIsOrbiting((v) => !v)}
+          onNorth={() => callMap(mapRef.current, "easeTo", { bearing: 0, duration: 600 })}
+        />
+      )}
+
+      <div className="pointer-events-none absolute bottom-1 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-[9px] text-slate-500">
+        {MAP_CREDITS}
+      </div>
+
+      {/* Legend, bottom-left above the dock */}
       <div
-        className={`absolute bottom-4 left-4 z-20 flex max-w-[calc(100%-6rem)] flex-col gap-2.5 transition-all duration-500 ease-out ${hideControls ? "pointer-events-none translate-y-6 opacity-0" : "translate-y-0 opacity-100"
+        className={`absolute bottom-20 left-[372px] z-20 flex max-w-[min(520px,calc(100%-800px))] min-w-[320px] flex-col gap-2.5 transition-all duration-500 ease-out ${hideControls ? "pointer-events-none translate-y-6 opacity-0" : "translate-y-0 opacity-100"
           }`}
       >
-        {/* Control dock */}
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center rounded-full border border-white/10 bg-[#070F1D]/85 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl">
-            <button
-              type="button"
-              onClick={handleToggle3D}
-              aria-pressed={is3D}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-400 ${is3D
-                ? "bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-[0_0_18px_rgba(45,212,191,0.5)]"
-                : "text-slate-300 hover:text-white"
-                }`}
-            >
-              <Box className="h-3.5 w-3.5" aria-hidden="true" />
-              {is3D ? "3D" : "2D"}
-            </button>
-
-            {is3D && (
-              <button
-                type="button"
-                onClick={() => setIsOrbiting((v) => !v)}
-                aria-pressed={isOrbiting}
-                className={`ml-0.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-teal-400 ${isOrbiting ? "bg-teal-400/25 text-teal-100" : "text-slate-300 hover:text-white"
-                  }`}
-              >
-                {isOrbiting ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                Orbit
-              </button>
-            )}
-          </div>
-
-          <div className="hidden items-center rounded-full border border-white/10 bg-[#070F1D]/85 p-1 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:flex">
-            <Globe2 className="mx-2 h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-            {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((id) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleSelectPreset(id)}
-                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 ${activePreset === id && !selectedRegion
-                  ? "bg-white/15 text-white shadow-inner"
-                  : "text-slate-400 hover:text-white"
-                  }`}
-              >
-                {CAMERA_PRESETS[id].label}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={handleResetCamera}
-            aria-label="Reset 3D map camera to full Philippines"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#070F1D]/85 text-slate-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-all duration-200 hover:border-teal-300/50 hover:text-white focus:outline-none focus:ring-2 focus:ring-teal-400"
-          >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
         {/* Legend */}
         <div
           aria-label="Interactive Map Color-Coding Legend"
@@ -859,8 +825,7 @@ export function Philippines3DMap({
                 {heightMode === "lag_count" ? "LGUs below 50% (clinic demand)" : "FY2023 SEF collections (₱)"}
               </strong>
             </span>{" "}
-            · Tap a band to isolate · Boundaries: {GEOJSON_PROVENANCE.boundaryAttribution} (
-            {GEOJSON_PROVENANCE.repository} {GEOJSON_PROVENANCE.pinnedTag}, {GEOJSON_PROVENANCE.repoLicense})
+            · Tap a band to isolate
           </div>
         </div>
       </div>

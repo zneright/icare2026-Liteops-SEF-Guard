@@ -150,3 +150,11 @@
 @media (prefers-reduced-motion: reduce) {
   .sef-guide-card-3d, .sef-step-3d, .sef-level-3d, .gm-rise, .gm-pop, .gm-draw, .gm-grow { animation: none !important; }
 }
+
+/* ---------- start-up loader ---------- */
+@keyframes boot-logo { 0%, 100% { transform: translate(-50%, -50%) rotateY(0deg); } 50% { transform: translate(-50%, -50%) rotateY(180deg); } }
+.boot-logo { animation: boot-logo 2.4s cubic-bezier(.45,0,.55,1) infinite; filter: drop-shadow(0 0 14px rgba(45,212,191,.55)); }
+.boot-ring circle:last-of-type { transition: stroke-dashoffset 120ms linear; filter: drop-shadow(0 0 6px rgba(45,212,191,.7)); }
+@keyframes boot-dot { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+.boot-dot { animation: boot-dot 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .boot-logo, .boot-dot { animation: none !important; } }
