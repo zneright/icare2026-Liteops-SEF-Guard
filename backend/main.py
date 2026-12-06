@@ -1,6 +1,6 @@
 """FastAPI entry point for SEF-Guard Stage 1 Backend.
 
-Note: CORS middleware is intentionally omitted until Phase 5 (React frontend integration).
+CORS is restricted strictly to local Vite development origins (GET-only, no wildcards).
 """
 
 from __future__ import annotations
@@ -9,10 +9,16 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.routes import router
 from backend.config import get_settings
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
+
+LOCAL_VITE_ORIGINS = [
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+]
 
 
 def create_app(processed_dir: Path | None = None) -> FastAPI:
@@ -36,6 +42,13 @@ def create_app(processed_dir: Path | None = None) -> FastAPI:
         ),
         version=settings.app_version,
         lifespan=lifespan,
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=LOCAL_VITE_ORIGINS,
+        allow_credentials=False,
+        allow_methods=["GET"],
+        allow_headers=["*"],
     )
     application.state.store = store
     application.include_router(router)

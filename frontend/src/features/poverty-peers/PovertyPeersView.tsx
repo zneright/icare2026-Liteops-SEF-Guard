@@ -1,0 +1,207 @@
+/** View 3 — Poverty-Cluster Peer Benchmarking.
+ * Consumes GET /api/poverty-peers. Shows all 6 official PSA clusters (1-2 empty in 2023)
+ * and keeps NCR separate as NCR District Context (Cluster 6).
+ */
+
+import { useEffect, useState } from "react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { api } from "../../lib/api";
+import { formatCount, formatPct, formatPhpCompact } from "../../lib/format";
+import type { PovertyPeersResponse } from "../../types/api";
+import {
+  ChartContainer,
+  ErrorState,
+  LoadingSkeleton,
+  PageHeader,
+  StatusBadge,
+  WarningBanner,
+} from "../../components/ui/Primitives";
+
+export function PovertyPeersView() {
+  const [lguType, setLguType] = useState("All");
+  const [data, setData] = useState<PovertyPeersResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadPeers = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      setData(await api.getPovertyPeers(lguType));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load poverty peer benchmarks.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadPeers();
+  }, [lguType]);
+
+  if (loading) return <LoadingSkeleton rows={5} />;
+  if (error || !data) return <ErrorState message={error ?? "Peer data unavailable."} onRetry={loadPeers} />;
+
+  const chartData = data.peer_groups
+    .filter((g) => g.active_metric.sufficient_sample && g.active_metric.median !== null)
+    .map((g) => ({
+      name: g.is_ncr_contextual ? "NCR (C6 Context)" : `Cluster ${g.cluster_number}`,
+      p25: g.active_metric.p25,
+      median: g.active_metric.median,
+      p75: g.active_metric.p75,
+      n: g.active_metric.n,
+    }));
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Poverty-Cluster Peer Benchmarking"
+        subtitle="Compare LGU SEF cash execution against structurally similar peers using PSA Table 15's six official poverty clusters (with NCR displayed separately)."
+        badge="PSA 2023 Official 6-Cluster Taxonomy"
+        actions={
+          <div className="flex items-center gap-2 text-xs">
+            <label htmlFor="peer-lgu-type" className="font-medium text-ink-muted">
+              LGU Type:
+            </label>
+            <select
+              id="peer-lgu-type"
+              value={lguType}
+              onChange={(e) => setLguType(e.target.value)}
+              className="rounded border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink"
+            >
+              <option value="All">All LGU Types</option>
+              <option value="Province">Province</option>
+              <option value="City">City</option>
+              <option value="Municipality">Municipality</option>
+            </select>
+          </div>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+        <WarningBanner
+          tone="caution"
+          title="Provincial Context Disclaimer"
+          message={data.warnings.provincial_context}
+        />
+        <WarningBanner
+          tone="info"
+          title="Empty 2023 Clusters & Minimum Peer Rule"
+          message={`${data.warnings.empty_clusters} ${data.warnings.minimum_peer_rule}`}
+        />
+      </div>
+
+      {/* Median & IQR Chart */}
+      <ChartContainer
+        title={`Peer Median & Quartiles (P25 / Median / P75) — Cash Execution Ratio (${lguType})`}
+        subtitle="Only peer groups with n >= 10 valid LGUs are plotted. Clusters 1 and 2 have zero observed provinces in 2023."
+        source="BLGF LIFT (FY2023 SEF) & PSA Official Poverty Statistics Tables 9 & 15 (2023)"
+        period="FY2023 SEF / 2023 PSA FIES"
+        grain="LGU cash execution grouped by Provincial Poverty Context (NCR separated)"
+        note="Contextual peer comparison only — does not establish misconduct or automatically rank LGUs."
+      >
+        {chartData.length === 0 ? (
+          <p className="py-8 text-center text-xs text-ink-muted">
+            No peer group meets the minimum n &gt;= 10 sample requirement for LGU Type: {lguType}.
+          </p>
+        ) : (
+          <div className="h-72 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E4DF" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#1C2421" }} />
+                <YAxis tick={{ fontSize: 11, fill: "#52605A" }} tickFormatter={(v) => `${v}%`} />
+                <Tooltip formatter={(val) => [`${Number(val).toFixed(2)}%`, undefined]} />
+                <Legend wrapperStyle={{ fontSize: 12 }} />
+                <Bar dataKey="p25" name="25th Percentile (%)" fill="#A3B9B0" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="median" name="Peer Median (%)" fill="#1B4D3E" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="p75" name="75th Percentile (%)" fill="#6B4E3D" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </ChartContainer>
+
+      {/* Complete 6-Cluster + NCR Table */}
+      <div className="rounded-lg border border-border bg-surface p-5">
+        <h2 className="text-base font-semibold text-ink">
+          All Six Official PSA Poverty Clusters &amp; NCR Contextual Group ({lguType})
+        </h2>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full min-w-[840px] text-left text-xs">
+            <thead>
+              <tr className="border-b border-border text-[11px] uppercase tracking-wide text-ink-muted">
+                <th className="py-2 pr-3">Peer Group</th>
+                <th className="py-2 pr-3 text-right">2023 Units</th>
+                <th className="py-2 pr-3 text-right">Valid Peers (n)</th>
+                <th className="py-2 pr-3 text-right">Total SEF Coll.</th>
+                <th className="py-2 pr-3 text-right">Median Exec %</th>
+                <th className="py-2 pr-3 text-right">IQR (P25–P75)</th>
+                <th className="py-2">CV Reliability / Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {data.peer_groups.map((g) => {
+                const m = g.active_metric;
+                const hasHighCv = Object.keys(g.cv_2023_reliability_distribution).some((k) =>
+                  k.includes("> 20")
+                );
+                return (
+                  <tr
+                    key={g.group_id}
+                    className={g.is_ncr_contextual ? "bg-earth-tint/40" : undefined}
+                  >
+                    <td className="py-2.5 pr-3">
+                      <div className="font-semibold text-ink">{g.label}</div>
+                      {g.status === "no_2023_provinces" && (
+                        <div className="text-[11px] text-ink-muted">Zero observed provinces in 2023</div>
+                      )}
+                    </td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">{g.observed_provinces_2023}</td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">{formatCount(m.n)}</td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">
+                      {formatPhpCompact(g.total_rpt_sef_php)}
+                    </td>
+                    <td className="py-2.5 pr-3 text-right font-semibold tabular-nums">
+                      {m.sufficient_sample ? formatPct(m.median) : "—"}
+                    </td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">
+                      {m.sufficient_sample
+                        ? `${formatPct(m.iqr)} (${formatPct(m.p25)}–${formatPct(m.p75)})`
+                        : m.note ?? "Insufficient sample"}
+                    </td>
+                    <td className="py-2.5">
+                      <div className="flex flex-wrap gap-1">
+                        {g.status === "no_2023_provinces" ? (
+                          <StatusBadge label="Empty in 2023" tone="neutral" />
+                        ) : hasHighCv ? (
+                          <StatusBadge
+                            label={`CV >20% Caution (${g.cv_2023_reliability_distribution["> 20"]} LGUs)`}
+                            tone="caution"
+                          />
+                        ) : g.is_ncr_contextual ? (
+                          <StatusBadge label="NCR Separate Context" tone="info" />
+                        ) : (
+                          <StatusBadge label="CV <= 20% Acceptable/High" tone="ok" />
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
