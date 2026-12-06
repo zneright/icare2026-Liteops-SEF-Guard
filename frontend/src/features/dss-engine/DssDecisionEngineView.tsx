@@ -14,6 +14,9 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
+  Legend,
+  Line,
+  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -30,10 +33,12 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { SessionReviewRecord } from "../../App";
+import { LiveDssPrescriptionBanner } from "./LiveDssPrescriptionBanner";
 import { api } from "../../lib/api";
 import { OFFICIAL_EVIDENCE_LINKS } from "../../lib/evidenceLinks";
 import { formatPct, formatPeerGroupShort, formatPhpCompact, formatPhpFull } from "../../lib/format";
 import { buildDssDecision } from "../../lib/dssDecision";
+import { buildDssTrajectory } from "../../lib/dssTrajectory";
 import { downloadVisualDssReportHtml } from "../../lib/reportExport";
 import { getExecutionSeverity } from "../../lib/severityScale";
 import type {
@@ -65,25 +70,32 @@ const VERIFICATION_CHECKS = [
 ];
 
 const ACTION_PLANS = [
-  "Schedule 60–90-Day Joint DepEd–DILG–DBM Diagnostic & Procurement Clinic",
-  "Request Disaggregated FDP Form 11 Verification from LGU Treasurer / LSB",
-  "Verify Zero / Missing BLGF LIFT FY2023 Submission Before Any Action",
-  "Recommend National DepEd Equity Augmentation & Technical Capacity Support",
-  "Validated — Within Reference Range (Document Peer Practices)",
+  "Verify BLGF LIFT and reconcile FDP Form 11 before any follow-up",
+  "Request object-of-expenditure detail for the flagged category",
+  "Review Local School Board plans, procurement milestones, and carryover records",
+  "After evidence review, consider a non-punitive technical clinic",
+  "Validated — retain documentation and continue routine monitoring",
 ];
 
 export function DssDecisionEngineView({
   sessionReviews,
   onSaveReview,
   initialLguId,
+  initialMode = "lgu",
+  initialRegion,
 }: {
   sessionReviews: Record<string, SessionReviewRecord>;
   onSaveReview: (record: SessionReviewRecord) => void;
   initialLguId?: string | null;
+  initialMode?: "lgu" | "region";
+  initialRegion?: string | null;
 }) {
+  const [dssMode, setDssMode] = useState<"lgu" | "region">(initialMode);
+  const [selectedDssRegion, setSelectedDssRegion] = useState<string>(initialRegion || "NCR");
   const [regionFilter, setRegionFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [execThreshold, setExecThreshold] = useState(50);
+  const [improvementAssumptionPp, setImprovementAssumptionPp] = useState(5);
   const gaThreshold = 95;
 
   const [lguOptions, setLguOptions] = useState<LGUSummaryItem[]>([]);
@@ -102,10 +114,33 @@ export function DssDecisionEngineView({
   const [disposition, setDisposition] = useState<string>(ACTION_PLANS[0]);
   const [note, setNote] = useState("");
   const [savedNotice, setSavedNotice] = useState(false);
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
 
   useEffect(() => {
-    if (initialLguId) setSelectedLguId(initialLguId);
+    if (initialLguId) {
+      setSelectedLguId(initialLguId);
+      setDssMode("lgu");
+    }
   }, [initialLguId]);
+
+  useEffect(() => {
+    if (initialRegion) {
+      setSelectedDssRegion(initialRegion);
+    }
+  }, [initialRegion]);
+
+  useEffect(() => {
+    setDssMode(initialMode);
+  }, [initialMode]);
+
+  useEffect(() => {
+    if (!exportMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExportMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [exportMenuOpen]);
 
   // Load regional context & national overview once
   useEffect(() => {
@@ -203,6 +238,20 @@ export function DssDecisionEngineView({
   const nationalExecPct = overview?.fy2023_summary?.aggregate_cash_execution_ratio_pct ?? 70.18;
 
   const execSev = getExecutionSeverity(lgu?.current_year_cash_execution_ratio_pct, execThreshold);
+  const executionBandBreaks = [
+    execThreshold,
+    Math.max(execThreshold + 10, 65),
+    Math.max(Math.max(execThreshold + 10, 65) + 10, 75),
+    Math.max(Math.max(Math.max(execThreshold + 10, 65) + 10, 75) + 10, 90),
+  ];
+  const executionRiskBands = [
+    { color: getExecutionSeverity(execThreshold - 0.01, execThreshold).hex, label: `< ${executionBandBreaks[0]}% — Priority` },
+    { color: getExecutionSeverity(executionBandBreaks[0], execThreshold).hex, label: `${executionBandBreaks[0]}–<${executionBandBreaks[1]}% — Watch` },
+    { color: getExecutionSeverity(executionBandBreaks[1], execThreshold).hex, label: `${executionBandBreaks[1]}–<${executionBandBreaks[2]}%` },
+    { color: getExecutionSeverity(executionBandBreaks[2], execThreshold).hex, label: `${executionBandBreaks[2]}–<${executionBandBreaks[3]}%` },
+    { color: getExecutionSeverity(executionBandBreaks[3], execThreshold).hex, label: `≥ ${executionBandBreaks[3]}% — Reference` },
+    { color: getExecutionSeverity(null, execThreshold).hex, label: "No data" },
+  ];
   const dssDecision = useMemo(
     () =>
       lgu
@@ -210,41 +259,51 @@ export function DssDecisionEngineView({
         : null,
     [lgu, regionalItem, regionalData, execThreshold, gaThreshold]
   );
+  const trajectory = useMemo(
+    () => (lgu ? buildDssTrajectory(lgu.history_2018_2025, improvementAssumptionPp) : null),
+    [lgu, improvementAssumptionPp]
+  );
 
   const benchmarkChartData = useMemo(() => {
     if (!lgu) return [];
     return [
       {
         label: lgu.lgu_name.length > 18 ? `${lgu.lgu_name.slice(0, 17)}…` : lgu.lgu_name,
-        value: lgu.current_year_cash_execution_ratio_pct ?? 0,
+        value: lgu.current_year_cash_execution_ratio_pct,
         fill: execSev.hex,
       },
       {
         label: "Poverty Peer Median",
-        value: lgu.poverty_peer_context.peer_median_execution_pct ?? 0,
+        value: lgu.poverty_peer_context.peer_median_execution_pct,
         fill: "#0D9488",
       },
       {
         label: `${lgu.region} Aggregate`,
-        value: regionalItem?.sef_fy2023.aggregate_cash_execution_ratio_pct ?? 0,
+        value: regionalItem?.sef_fy2023.aggregate_cash_execution_ratio_pct ?? null,
         fill: "#3B82F6",
       },
       {
         label: "National Aggregate",
-        value: nationalExecPct,
+        value: overview?.fy2023_summary?.aggregate_cash_execution_ratio_pct ?? null,
         fill: "#64748B",
       },
     ];
-  }, [lgu, regionalItem, nationalExecPct, execSev.hex]);
+  }, [lgu, regionalItem, overview, execSev.hex]);
 
   const historyChartData = useMemo(() => {
     if (!lgu) return [];
     return lgu.history_2018_2025.map((h) => ({
       year: h.is_preliminary ? `${h.fiscal_year}*` : String(h.fiscal_year),
-      execPct: h.cash_execution_ratio_pct ?? 0,
+      execPct: h.cash_execution_ratio_pct,
       fill: getExecutionSeverity(h.cash_execution_ratio_pct, execThreshold).hex,
     }));
   }, [lgu, execThreshold]);
+  const scenarioChartData = trajectory?.scenarios[0].points.map((point, index) => ({
+    period: index === 0 ? `FY${point.year} baseline` : `FY${point.year}`,
+    hold: trajectory.scenarios[0].points[index]?.executionPct ?? null,
+    recentChange: trajectory.scenarios[1].points[index]?.executionPct ?? null,
+    improvement: trajectory.scenarios[2].points[index]?.executionPct ?? null,
+  })) ?? [];
 
   // Determine which official evidence URLs are directly triggered for this LGU
   const triggeredEvidenceIds = useMemo(() => {
@@ -307,6 +366,7 @@ export function DssDecisionEngineView({
       execThreshold,
       gaThreshold,
       decision: dssDecision,
+      trajectory,
       reviewOutcome,
       disposition,
       checkedItems,
@@ -322,6 +382,12 @@ export function DssDecisionEngineView({
             ? "No data"
             : dssDecision.executionFlag ? "High" : "Clear",
           detail: `total_spending / rpt_sef = ${formatPct(lgu.current_year_cash_execution_ratio_pct)}`,
+          meaning: "Cash execution is reported SEF expenditure divided by reported SEF collections. It describes reported spending pace, not service quality or value for money.",
+          interpretation: dssDecision.executionFlag
+            ? `Below the active exploratory ${execThreshold}% threshold. Treat this as a prompt to reconcile quarterly records and discuss timing or procurement constraints.`
+            : `At or above the active exploratory ${execThreshold}% threshold. This is a reference signal only; it does not establish that spending was effective.`,
+          nextStep: "Request quarterly FDP Form 11 with object-of-expenditure detail and compare it with the approved SEF plan and procurement milestones.",
+          evidenceId: "dilg-fdpp",
         },
         {
           title: "2. General Admin Reporting Detail",
@@ -329,11 +395,27 @@ export function DssDecisionEngineView({
             ? "No data"
             : dssDecision.generalAdminFlag ? "Watch" : "Clear",
           detail: `exp_gen_admin / total_spending = ${formatPct(lgu.general_administration_share_pct)} (reporting-granularity flag only)`,
+          meaning: "Shows the share of reported expenditure booked under General Administration.",
+          interpretation: dssDecision.generalAdminFlag
+            ? `At or above ${gaThreshold}%. This is a reporting-granularity signal, not proof of actual overhead, waste, or misuse.`
+            : `Below the exploratory ${gaThreshold}% reporting-detail threshold; reported category detail may still need review.`,
+          nextStep: "Ask for an itemized object-of-expenditure schedule and supporting vouchers before drawing conclusions about the category.",
+          evidenceId: "dilg-fdpp",
         },
         {
           title: "3. Zero / Missing Reporting",
-          risk: dssDecision.zeroOrMissingFlag ? "High" : lgu.reported_sef_collections_php === null ? "No data" : "Clear",
+          risk: lgu.zero_execution_flag || lgu.current_year_cash_execution_ratio_pct === 0
+            ? "High"
+            : dssDecision.missingDataFlag ? "No data" : "Clear",
           detail: `FY23 Collections: ${formatPhpCompact(lgu.reported_sef_collections_php)} · Spent: ${formatPhpCompact(lgu.reported_sef_expenditures_php)}`,
+          meaning: "A zero-execution or missing-data signal can reflect a genuine zero, incomplete reporting, or delayed records.",
+          interpretation: lgu.zero_execution_flag || lgu.current_year_cash_execution_ratio_pct === 0
+            ? "Reported zero execution requires record validation; do not infer a cause from this flag."
+            : dssDecision.missingDataFlag
+              ? "Required data is missing or marked insufficient, so this indicator cannot support a conclusion yet."
+              : "The current record reports positive execution data.",
+          nextStep: "Validate the BLGF LIFT submission against the SRE schedule and obtain quarterly FDP Form 11 and cash balances.",
+          evidenceId: "blgf-lift",
         },
         {
           title: "4. High-CV Provincial Poverty (>20%)",
@@ -341,6 +423,12 @@ export function DssDecisionEngineView({
             ? "No data"
             : lgu.poverty_peer_context.cv_2023_reliability_bracket.includes("> 20") ? "Watch" : "Clear",
           detail: `PSA CV Bracket: ${lgu.poverty_peer_context.cv_2023_reliability_bracket ?? "N/A"} (provincial context only)`,
+          meaning: "The coefficient-of-variation bracket describes reliability of the provincial poverty estimate used for peer context.",
+          interpretation: lgu.poverty_peer_context.cv_2023_reliability_bracket?.includes("> 20")
+            ? "A CV above 20% calls for caution because the estimate is less precise; it does not mean the LGU has poor fiscal performance."
+            : "No high-CV caution is shown for the available bracket; peer context remains provincial, not municipality-specific.",
+          nextStep: "Use the peer comparison as context, disclose the CV bracket, and verify any decision with the LGU's fiscal records.",
+          evidenceId: "psa-poverty-flemms",
         },
         {
           title: "5. Multi-Year Carryover / Encumbrance",
@@ -348,6 +436,12 @@ export function DssDecisionEngineView({
           detail: lgu.exceeds_100pct_carryover_note
             ? ">100% reflects legal prior-year carryover drawdowns"
             : "No >100% carryover signal; verify cash balance on FDP 11",
+          meaning: "Execution over 100% can occur when current-year spending uses valid prior-year balances or carryovers.",
+          interpretation: lgu.exceeds_100pct_carryover_note
+            ? "This is a reconciliation prompt, not an automatic error or misconduct finding."
+            : "No carryover note is present in the current record; this alone does not confirm cash balances.",
+          nextStep: "Reconcile opening and closing cash, prior-year obligations, and approved carryover documents.",
+          evidenceId: "dilg-fdpp",
         },
         {
           title: "6. Regional Learning Context (Regional Only)",
@@ -355,11 +449,27 @@ export function DssDecisionEngineView({
             ? "No data"
             : regionalItem.learning_and_literacy.nat_g6_overall_mps < 44 ? "Watch" : "Clear",
           detail: `${lgu.region} NAT G6: ${regionalItem?.learning_and_literacy.nat_g6_overall_mps?.toFixed(1) ?? "N/A"} MPS · 2024 FLEMMS*: ${formatPct(regionalItem?.learning_and_literacy.func_lit_2024_pct ?? null, 1)}`,
+          meaning: "NAT and FLEMMS values are aggregated regional context; they are not results for this LGU.",
+          interpretation: regionalItem?.learning_and_literacy.nat_g6_overall_mps === null || !regionalItem
+            ? "Regional value is unavailable; do not treat missing values as a low result."
+            : regionalItem.learning_and_literacy.nat_g6_overall_mps < 44
+              ? "The regional NAT reference is below the exploratory 44 MPS marker. This does not identify an LGU-specific learning outcome."
+              : "The regional NAT reference is at or above the exploratory marker; it is context, not a local service-quality rating.",
+          nextStep: "Use regional indicators only to frame context; request LGU- and school-level records from the appropriate DepEd office for local verification.",
+          evidenceId: "deped-portal",
         },
         {
           title: "7. Human Verification Outcome",
           risk: reviewOutcome === "Review Required" ? "High" : reviewOutcome === "Pending" ? "Watch" : "Clear",
           detail: `${reviewOutcome} · ${checkedItems.length}/${VERIFICATION_CHECKS.length} verification checks completed`,
+          meaning: "This status is the human reviewer's session-only disposition, not an automated fiscal conclusion.",
+          interpretation: reviewOutcome === "Pending"
+            ? "No reviewer disposition has been recorded yet."
+            : reviewOutcome === "Review Required"
+              ? "The reviewer has requested additional verification; no finding is implied."
+              : "The reviewer marked the current checklist as validated; this is not an official audit or SGLG result.",
+          nextStep: "Record the source documents checked, unresolved questions, and a dated follow-up in the session-only notes.",
+          evidenceId: "blgf-lift",
         },
       ]
     : [];
@@ -373,31 +483,90 @@ export function DssDecisionEngineView({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="SEF-Guard DSS Decision Engine"
-        subtitle="Run an interactive, evidence-backed decision analysis for any Philippine LGU: inspect visual benchmarks, audit all 7 separate non-punitive flags, verify primary government evidence URLs, record your human decision, and export a Visual Executive Decision Report."
-        badge="4-Stage Visual Decision Support System"
+        title="LGU Action Plan (DSS)"
+        subtitle="Pick any city, municipality, or province to see why it was flagged, who should act next, confirm official records, and export a 1-page PDF report. Flags are non-punitive signals requiring human review."
+        badge="Step 2 · LGU Action Plan"
         actions={
           detail && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="relative">
               <button
                 type="button"
-                onClick={handleDownloadVisualReport}
-                className="inline-flex items-center gap-1.5 rounded-md bg-forest px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-forest/90"
+                aria-label="Export DSS analysis"
+                aria-expanded={exportMenuOpen}
+                aria-controls="dss-export-menu"
+                onClick={() => setExportMenuOpen((open) => !open)}
+                className="inline-flex items-center gap-2 rounded-md bg-forest px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-forest/90 focus:outline-none focus:ring-2 focus:ring-forest focus:ring-offset-2"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                Download Visual Decision Report
+                Export / Print
+                <span aria-hidden="true" className="text-[10px]">▼</span>
               </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-xs font-medium text-ink hover:bg-surface-muted"
-              >
-                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-                Print
-              </button>
+              {exportMenuOpen && (
+                <div id="dss-export-menu" className="absolute right-0 z-30 mt-2 w-64 rounded-lg border border-border bg-surface p-2 shadow-xl">
+                <a
+                  href={
+                    dssMode === "region"
+                      ? api.getRegionPdfUrl(selectedDssRegion, execThreshold, gaThreshold)
+                      : api.getLguPdfUrl(selectedLguId, execThreshold, gaThreshold)
+                  }
+                  download
+                  onClick={() => setExportMenuOpen(false)}
+                  className="flex w-full items-start gap-2 rounded-md bg-forest/10 px-3 py-2 text-left text-xs text-forest hover:bg-forest/15 focus:outline-none focus:ring-2 focus:ring-forest"
+                >
+                  <Download className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" aria-hidden="true" />
+                  <span>
+                    <strong className="block">Download Real PDF (.pdf)</strong>
+                    <span className="text-[10px] text-ink-muted">Server-generated executive PDF with vector charts</span>
+                  </span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleDownloadVisualReport();
+                    setExportMenuOpen(false);
+                  }}
+                  className="flex w-full items-start gap-2 rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-surface-muted focus:outline-none focus:ring-2 focus:ring-forest"
+                >
+                  <Download className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" aria-hidden="true" />
+                  <span>
+                    <strong className="block">Download visual report</strong>
+                    <span className="text-[10px] text-ink-muted">HTML report; open it to print/save as PDF</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportMenuOpen(false);
+                    window.print();
+                  }}
+                  className="flex w-full items-start gap-2 rounded-md px-3 py-2 text-left text-xs text-ink hover:bg-surface-muted focus:outline-none focus:ring-2 focus:ring-forest"
+                >
+                  <Printer className="mt-0.5 h-3.5 w-3.5 shrink-0 text-forest" aria-hidden="true" />
+                  <span>
+                    <strong className="block">Print this DSS page</strong>
+                    <span className="text-[10px] text-ink-muted">Use the browser's Save as PDF option</span>
+                  </span>
+                </button>
+                </div>
+              )}
             </div>
           )
         }
+      />
+
+      {/* LIVE SERVER-COMPUTED DSS PRESCRIPTIONS (REGION OR CITY MODE) ABOVE THE FOLD */}
+      <LiveDssPrescriptionBanner
+        mode={dssMode}
+        onChangeMode={setDssMode}
+        selectedLguId={selectedLguId}
+        selectedRegion={selectedDssRegion}
+        onChangeRegion={setSelectedDssRegion}
+        onSelectLgu={(id) => {
+          setSelectedLguId(id);
+          setDssMode("lgu");
+        }}
+        execThreshold={execThreshold}
+        gaThreshold={gaThreshold}
       />
 
       {/* STAGE 1: Target & Policy Rule Selector */}
@@ -525,6 +694,12 @@ export function DssDecisionEngineView({
                   <p className="mt-1 text-[10px] leading-relaxed text-ink-muted">
                     Transparent pilot decision rule showing which flags fired. Not a weighted composite score, misconduct finding, or SGLG penalty.
                   </p>
+                  <details className="mt-2 rounded-md border border-border bg-white/80 p-2 text-[11px]">
+                    <summary className="cursor-pointer font-semibold text-forest">How to use this verdict</summary>
+                    <p className="mt-1 leading-relaxed text-ink-muted">
+                      Start by checking the linked official records below. Confirm the reported figures and the applicable context before discussing any follow-up. A red/amber tier prioritizes verification; it does not prescribe a penalty or establish why a figure occurred.
+                    </p>
+                  </details>
                 </div>
                 <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-lg border border-border bg-white/80 p-3">
@@ -554,20 +729,20 @@ export function DssDecisionEngineView({
                     <table className="w-full min-w-[760px] border-collapse text-left text-[11px]">
                       <thead>
                         <tr className="border-b border-border text-ink-muted">
-                          <th className="p-2">Action</th>
-                          <th className="p-2">Lead Agency</th>
-                          <th className="p-2">Timeline</th>
                           <th className="p-2">Evidence to Request</th>
+                          <th className="p-2">Who Should Verify</th>
+                          <th className="p-2">Suggested Follow-up</th>
+                          <th className="p-2">Timeline</th>
                           <th className="p-2">Official Link</th>
                         </tr>
                       </thead>
                       <tbody>
                         {dssDecision.actions.map((action, index) => (
                           <tr key={`${action.url}-${index}`} className="border-b border-border/70 align-top">
-                            <td className="p-2 font-medium text-ink">{index + 1}. {action.action}</td>
+                            <td className="p-2 font-medium text-ink">{action.evidence}</td>
                             <td className="p-2 text-ink">{action.leadAgency}</td>
+                            <td className="p-2 text-ink">{index + 1}. {action.action}</td>
                             <td className="p-2 text-ink">{action.timeline}</td>
-                            <td className="p-2 text-ink">{action.evidence}</td>
                             <td className="p-2">
                               <a href={action.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium text-forest underline">
                                 Official source <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -597,6 +772,10 @@ export function DssDecisionEngineView({
                   {formatPhpCompact(lgu.reported_sef_collections_php)}
                 </div>
                 <div className="text-[10px] text-ink-muted">{formatPhpFull(lgu.reported_sef_collections_php)}</div>
+                <details className="mt-2 text-[10px] text-ink-muted">
+                  <summary className="cursor-pointer font-semibold text-forest">How to interpret</summary>
+                  <p className="mt-1">Reported FY2023 SEF receipts used as the denominator for execution. Check the source SRE/LIFT records; this is a nominal fiscal flow, not an available cash balance.</p>
+                </details>
               </div>
               <div className="rounded-lg border border-border bg-surface p-3.5">
                 <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">FY2023 Expenditures</div>
@@ -606,6 +785,10 @@ export function DssDecisionEngineView({
                 <div className="text-[10px] text-ink-muted">
                   Direct School: {formatPct(lgu.direct_school_spending_share_pct)} · GA: {formatPct(lgu.general_administration_share_pct)}
                 </div>
+                <details className="mt-2 text-[10px] text-ink-muted">
+                  <summary className="cursor-pointer font-semibold text-forest">How to interpret</summary>
+                  <p className="mt-1">Reported expenses are annual flows. Compare object-level details with the approved SEF plan and quarterly disclosures before interpreting category shares.</p>
+                </details>
               </div>
               <div className="rounded-lg border border-amber-300 bg-amber-50/70 p-3.5">
                 <div className="text-[10px] font-semibold uppercase tracking-wide text-amber-800">Net Unspent SEF Proxy</div>
@@ -613,6 +796,10 @@ export function DssDecisionEngineView({
                   {formatPhpCompact(lgu.net_unspent_sef_proxy_php)}
                 </div>
                 <div className="text-[10px] text-amber-800">Annual flow proxy (verify cash balance on FDP 11)</div>
+                <details className="mt-2 text-[10px] text-amber-900">
+                  <summary className="cursor-pointer font-semibold">Why only a proxy?</summary>
+                  <p className="mt-1">Collections minus expenditures is not an audited closing balance and may omit opening balances, carryovers, or timing. Request FDP Form 11 cash schedules.</p>
+                </details>
               </div>
               <div className="rounded-lg border-2 bg-surface p-3.5" style={{ borderColor: execSev.hex }}>
                 <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
@@ -625,6 +812,10 @@ export function DssDecisionEngineView({
                   {formatPeerGroupShort(lgu.poverty_peer_context.peer_group_id)} Median:{" "}
                   {formatPct(lgu.poverty_peer_context.peer_median_execution_pct)}
                 </div>
+                <details className="mt-2 text-[10px] text-ink-muted">
+                  <summary className="cursor-pointer font-semibold text-forest">How to interpret</summary>
+                  <p className="mt-1">Peer median is a descriptive provincial poverty-cluster reference, not a required target. Check the peer count and CV reliability bracket before comparing.</p>
+                </details>
               </div>
             </div>
 
@@ -643,7 +834,7 @@ export function DssDecisionEngineView({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E4DF" />
                       <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#1C2421" }} />
                       <YAxis tick={{ fontSize: 11, fill: "#52605A" }} tickFormatter={(v) => `${v}%`} />
-                      <Tooltip formatter={(val) => [`${Number(val).toFixed(2)}%`, "Cash Execution"]} />
+                      <Tooltip formatter={(val) => [val == null ? "No data" : `${Number(val).toFixed(2)}%`, "Cash Execution"]} />
                       <Bar dataKey="value" radius={[4, 4, 0, 0]}>
                         {benchmarkChartData.map((entry) => (
                           <Cell key={entry.label} fill={entry.fill} />
@@ -652,6 +843,18 @@ export function DssDecisionEngineView({
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 px-2 text-[10px] text-ink-muted">
+                  <span><span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: execSev.hex }} />Selected LGU</span>
+                  <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-teal-600" />Provincial poverty peer median</span>
+                  <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-blue-500" />Regional aggregate</span>
+                  <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-slate-500" />National aggregate</span>
+                </div>
+                <details className="mt-2 rounded-md border border-border bg-canvas px-3 py-2 text-[11px]">
+                  <summary className="cursor-pointer font-semibold text-forest">How to read this comparison</summary>
+                  <p className="mt-1 leading-relaxed text-ink-muted">
+                    Hover or focus a bar to see its reported execution value. The LGU bar uses the active pilot threshold color; peer, regional, and national bars are context, not pass/fail ratings. Higher execution means more reported collections were spent during the period, not necessarily better outcomes. A peer gap is descriptive and should be checked against the peer sample and underlying records.
+                  </p>
+                </details>
               </ChartContainer>
 
               <ChartContainer
@@ -667,7 +870,7 @@ export function DssDecisionEngineView({
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E4DF" />
                       <XAxis dataKey="year" tick={{ fontSize: 11, fill: "#1C2421" }} />
                       <YAxis tick={{ fontSize: 11, fill: "#52605A" }} tickFormatter={(v) => `${v}%`} />
-                      <Tooltip formatter={(val) => [`${Number(val).toFixed(2)}%`, "Cash Execution"]} />
+                      <Tooltip formatter={(val) => [val == null ? "No data" : `${Number(val).toFixed(2)}%`, "Cash Execution"]} />
                       <Bar dataKey="execPct" radius={[4, 4, 0, 0]}>
                         {historyChartData.map((entry) => (
                           <Cell key={entry.year} fill={entry.fill} />
@@ -676,8 +879,86 @@ export function DssDecisionEngineView({
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 px-2 text-[10px] text-ink-muted">
+                  {executionRiskBands.map((band) => (
+                    <span key={band.label}>
+                      <span className="mr-1 inline-block h-2 w-2 rounded-full" style={{ backgroundColor: band.color }} />
+                      {band.label}
+                    </span>
+                  ))}
+                  <span>* Preliminary; missing years are unavailable, not zero.</span>
+                </div>
+                <details className="mt-2 rounded-md border border-border bg-canvas px-3 py-2 text-[11px]">
+                  <summary className="cursor-pointer font-semibold text-forest">What does good or low execution mean?</summary>
+                  <p className="mt-1 leading-relaxed text-ink-muted">
+                    Each bar is a reported annual cash-execution ratio colored against the selected pilot threshold. Below-threshold values warrant checking timing, plans, carryovers, and disclosure detail; higher values indicate a larger reported spending share but do not by themselves prove good outcomes. FY2025 values are preliminary where marked. Missing observations are not treated as zero.
+                  </p>
+                </details>
               </ChartContainer>
             </div>
+
+            <ChartContainer
+              title="Illustrative Execution Trajectories (Scenario Explorer)"
+              subtitle="Compare what-if paths from the latest reported historical value. These are assumptions, not predictions."
+              source="User-selected assumptions applied to BLGF LIFT history"
+              period={trajectory?.baselineYear ? `Baseline FY${trajectory.baselineYear}` : "No baseline"}
+              grain="Individual LGU · illustrative arithmetic only"
+            >
+              {trajectory?.baselineExecutionPct === null || !trajectory ? (
+                <p className="rounded-md border border-slate-300 bg-slate-50 p-4 text-xs text-slate-700">
+                  No valid historical execution observation is available for a scenario baseline. Verify the source records before using a trajectory.
+                </p>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-3">
+                    <div className="max-w-3xl text-[11px] leading-relaxed text-amber-950">
+                      <strong>Illustrative only — not a forecast.</strong> The blue path repeats the average annual change between valid historical observations
+                      {trajectory.observedAnnualChangePp === null
+                        ? "; it is unavailable because fewer than two valid years were found."
+                        : ` (${trajectory.observedAnnualChangePp >= 0 ? "+" : ""}${trajectory.observedAnnualChangePp.toFixed(2)} pp/year from FY${trajectory.observedFromYear} to FY${trajectory.observedToYear}).`}
+                      {" "}The blue-path rate is (last valid execution − first valid execution) ÷ elapsed years. The green path assumes a constant annual improvement selected here. None of these paths accounts for policy, budget, or implementation changes; execution may exceed 100% when carryovers apply.
+                    </div>
+                    <label className="flex items-center gap-2 text-xs font-semibold text-amber-950">
+                      Improvement assumption
+                      <select
+                        aria-label="Illustrative annual improvement assumption"
+                        value={improvementAssumptionPp}
+                        onChange={(event) => setImprovementAssumptionPp(Number(event.target.value))}
+                        className="rounded border border-amber-400 bg-white px-2 py-1 text-xs"
+                      >
+                        {[2, 5, 10].map((value) => (
+                          <option key={value} value={value}>+{value} pp/year</option>
+                        ))}
+                      </select>
+                    </label>
+                    <span aria-live="polite" className="text-[10px] font-semibold text-amber-950">
+                      Selected scenario: +{improvementAssumptionPp} pp/year
+                    </span>
+                  </div>
+                  {trajectory.observationsUsed < 2 && (
+                    <p className="mt-2 text-[11px] text-slate-700">
+                      Only {trajectory.observationsUsed} valid historical observation is available. The historical-change path is omitted; verify source data before interpreting any scenario.
+                    </p>
+                  )}
+                  <div className="mt-3 h-64 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <LineChart data={scenarioChartData} margin={{ top: 10, right: 20, left: 4, bottom: 8 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E4DF" />
+                        <XAxis dataKey="period" tick={{ fontSize: 10, fill: "#1C2421" }} />
+                        <YAxis tick={{ fontSize: 11, fill: "#52605A" }} tickFormatter={(value) => `${value}%`} />
+                        <Tooltip formatter={(value) => [value == null ? "Unavailable" : `${Number(value).toFixed(2)}%`, "Illustrative execution"]} />
+                        <Legend />
+                        <Line type="linear" dataKey="hold" name="Hold latest level" stroke="#64748B" strokeWidth={2} dot={{ r: 3 }} connectNulls={false} />
+                        {trajectory.observedAnnualChangePp !== null && (
+                          <Line type="linear" dataKey="recentChange" name="Continue historical average change" stroke="#2563EB" strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3 }} connectNulls={false} />
+                        )}
+                        <Line type="linear" dataKey="improvement" name={`Assumed +${improvementAssumptionPp} pp/year`} stroke="#10B981" strokeWidth={2} strokeDasharray="2 3" dot={{ r: 3 }} connectNulls={false} />
+                      </LineChart>
+                    </ResponsiveContainer>
+                  </div>
+                </>
+              )}
+            </ChartContainer>
 
             {/* 7 Separate Auditable Diagnostic Flags + Exact Formulas */}
             <div className="rounded-xl border border-border bg-surface p-4">
@@ -704,6 +985,23 @@ export function DssDecisionEngineView({
                       </span>
                     </div>
                     <p className="mt-1 font-mono text-[10px] text-ink-muted">{f.detail}</p>
+                    <details className="mt-2 border-t border-current/15 pt-2">
+                      <summary className="cursor-pointer font-semibold">What this means · how to verify</summary>
+                      <div className="mt-2 space-y-1.5 leading-relaxed text-ink-muted">
+                        <p><strong className="text-ink">Meaning:</strong> {f.meaning}</p>
+                        <p><strong className="text-ink">Interpretation:</strong> {f.interpretation}</p>
+                        <p><strong className="text-ink">Evidence-first next step:</strong> {f.nextStep}</p>
+                        <a
+                          href={OFFICIAL_EVIDENCE_LINKS.find((item) => item.id === f.evidenceId)?.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-forest underline"
+                        >
+                          Open relevant official source
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      </div>
+                    </details>
                   </div>
                 ))}
               </div>
@@ -765,9 +1063,9 @@ export function DssDecisionEngineView({
             </div>
           </section>
 
-          {/* STAGE 4: Structured Human Decision & Visual Report Export */}
+          {/* STAGE 4: Structured Human Verification */}
           <section
-            aria-label="Stage 4: Human Verification and Visual Executive Report"
+            aria-label="Stage 4: Human Verification and Session Review"
             className="rounded-xl border-2 border-forest/30 bg-surface p-5 shadow-sm"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -777,7 +1075,7 @@ export function DssDecisionEngineView({
                 </span>
                 <ShieldCheck className="h-4 w-4 text-forest" aria-hidden="true" />
                 <h2 className="text-sm font-semibold text-ink">
-                  Human Verification Decision &amp; Visual Executive Report Generator
+                  Human Verification &amp; Session-Only Review
                 </h2>
               </div>
               {savedNotice && (
@@ -787,6 +1085,9 @@ export function DssDecisionEngineView({
                 </span>
               )}
             </div>
+            <p className="mt-2 rounded-lg border border-forest/20 bg-canvas px-3 py-2 text-[11px] leading-relaxed text-ink-muted">
+              <strong className="text-ink">Why manual review?</strong> Automated fiscal flags are early warning signals, never proof of fault. A DepEd/DILG officer verifies official FDP Form 11 and Local School Board records before marking <strong>Review Required</strong> or <strong>Validated</strong>.
+            </p>
 
             <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-2">
               {/* Verification Checklist */}
@@ -812,7 +1113,7 @@ export function DssDecisionEngineView({
                 </div>
               </div>
 
-              {/* Outcome, Disposition, Notes & Visual Report Button */}
+              {/* Outcome, Disposition, and Notes */}
               <div className="space-y-3">
                 <div>
                   <div className="text-xs font-semibold text-ink">7th Flag — Human Review Outcome</div>
@@ -879,16 +1180,6 @@ export function DssDecisionEngineView({
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleDownloadVisualReport}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-forest px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-forest/90"
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    Download Visual Executive Decision Report (HTML / Save-as-PDF)
-                  </button>
-                </div>
               </div>
             </div>
 

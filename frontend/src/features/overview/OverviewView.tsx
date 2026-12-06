@@ -30,6 +30,7 @@ import {
   CollapsibleMethodology,
   ErrorState,
   LoadingSkeleton,
+  PolicyActionBox,
   SourceCitation,
 } from "../../components/ui/Primitives";
 
@@ -38,14 +39,14 @@ export function OverviewView({
   onNavigateToGis,
   onNavigateToPeers,
   onNavigateToRegional,
-  onNavigateToDiagnostics,
+  onOpenDss,
   onNavigateToLibrary,
 }: {
   onNavigateToExplorer?: (preset: Omit<ExplorerFilterPreset, "nonce">) => void;
   onNavigateToGis?: (region?: string) => void;
   onNavigateToPeers?: () => void;
   onNavigateToRegional?: () => void;
-  onNavigateToDiagnostics?: () => void;
+  onOpenDss?: () => void;
   onNavigateToLibrary?: () => void;
 }) {
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
@@ -136,13 +137,13 @@ export function OverviewView({
                 Open GIS Explorer
               </button>
             )}
-            {onNavigateToDiagnostics && (
+            {onOpenDss && (
               <button
                 type="button"
-                onClick={onNavigateToDiagnostics}
+                onClick={onOpenDss}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-teal/40 bg-teal-tint px-3.5 py-2 text-xs font-semibold text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
               >
-                Policy Review &amp; Simulation
+                Open LGU Action Plan
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
@@ -509,6 +510,31 @@ export function OverviewView({
           note={wb.limitations.join(" ")}
         />
       </section>
+
+      <PolicyActionBox
+        title="What Agencies Can Do From These National FY2023 Statistics"
+        subtitle="Translating ₱14.42B in net unspent SEF proxy, 413 sub-50% LGUs, and 745 General Admin ≥95% records into non-punitive operational action."
+        items={[
+          {
+            agency: "DepEd · DILG · DBM Joint Clinic Teams",
+            trigger: `413 LGUs < 50% Execution (₱${(s.net_unspent_sef_proxy_php / 1e9).toFixed(2)}B Net Unspent Proxy)`,
+            action: "Prioritize 60–90-day Joint Diagnostic & Procurement Clinics for LGUs with both <50% execution and ≥₱50M net unspent proxy to resolve LSB planning, APP, and carryover bottlenecks.",
+            legalBasis: "RA 7160 (Secs. 98–100, 272) · RA 12009 (NGPA 2024)",
+          },
+          {
+            agency: "DILG Provincial / City Field Offices",
+            trigger: `745 LGUs with General Admin ≥ 95% (₱22.94B Lump-Sum Coding)`,
+            action: "Require machine-readable quarterly FDP Form 11 object-of-expenditure schedules before assuming overhead — verify actual classroom, teacher, and learning-material spending.",
+            legalBasis: "DILG MC No. 2024-021 (FDP Form 11) · JC No. 01, s. 2025",
+          },
+          {
+            agency: "BLGF Regional Offices & LGU Treasurers",
+            trigger: `112 LGUs with ₱0 Reported Spending Despite Positive Collections`,
+            action: "Reconcile LIFT FY2023 submissions against COA Trial Balances and opening/closing cash balances within 15 days to separate delayed reporting from true zero disbursement.",
+            legalBasis: "BLGF LIFT / eSRE Reporting Standards · RA 11292 (SGLG)",
+          },
+        ]}
+      />
     </div>
   );
 }

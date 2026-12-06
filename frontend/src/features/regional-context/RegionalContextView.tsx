@@ -25,6 +25,7 @@ import {
   ErrorState,
   LoadingSkeleton,
   PageHeader,
+  PolicyActionBox,
   WarningBanner,
 } from "../../components/ui/Primitives";
 
@@ -354,6 +355,31 @@ export function RegionalContextView({
           </table>
         </div>
       </div>
+
+      <PolicyActionBox
+        title="Dual-Track Regional Policy Actions (Strictly Regional Grain)"
+        subtitle="Combining FY2023 regional SEF scale with separate DepEd NAT, NER, and cross-sectional 2024 FLEMMS indicators without fabricating an LGU need score."
+        items={[
+          {
+            agency: "Regional DepEd–DILG–DBM Clinic Teams",
+            trigger: "Track A: Large Unspent SEF + Lagging Regional Execution",
+            action: "Focus 60–90-day execution & procurement clinics on high-collection regions (e.g., NCR, Region IV-A, Region VII) where unlocking unspent SEF yields the largest immediate peso impact.",
+            legalBasis: "BLGF LIFT FY2023 · RA 12009 Procurement Modernization",
+          },
+          {
+            agency: "DepEd National & DBM Equity Desk",
+            trigger: "Track B: Small SEF Base + Lower Regional NAT / SHS NER",
+            action: "Prioritize national DepEd budget augmentation and teacher/classroom support in structurally low-SEF regions (e.g., BARMM, Region IX, Region XII) — never punitive SGLG penalties.",
+            legalBasis: "PSA PSY Ch. 10 (NAT / NER) · JC No. 01, s. 2025",
+          },
+          {
+            agency: "Regional Research & Planning Units",
+            trigger: "2024 FLEMMS Revised Methodology & Multi-Year Alignment",
+            action: "Use 2024 FLEMMS strictly for cross-sectional regional targeting (never as a 2019–2024 decline claim) and align regional education diagnostics with division-level SIPs.",
+            legalBasis: "PSA 2024 FLEMMS Methodology Notice",
+          },
+        ]}
+      />
     </div>
   );
 }

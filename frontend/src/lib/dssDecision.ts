@@ -36,6 +36,7 @@ export interface DssDecision {
   lightColor: string;
   executionFlag: boolean;
   generalAdminFlag: boolean;
+  missingDataFlag: boolean;
   zeroOrMissingFlag: boolean;
   peerGapPp: number | null;
   pesoGapPhp: number | null;
@@ -61,8 +62,8 @@ export function buildDssDecision(
   const generalAdminFlag =
     lgu.general_administration_share_pct !== null &&
     lgu.general_administration_share_pct >= gaThreshold;
-  const zeroOrMissingFlag =
-    lgu.zero_execution_flag || lgu.insufficient_data_flag || execution === null;
+  const missingDataFlag = lgu.insufficient_data_flag || execution === null;
+  const zeroOrMissingFlag = lgu.zero_execution_flag || missingDataFlag;
   const p1Unspent = netUnspent !== null && netUnspent >= 50_000_000;
   const zeroExecution = lgu.zero_execution_flag || execution === 0;
   const p1 = executionFlag && (p1Unspent || zeroExecution);
@@ -230,6 +231,7 @@ export function buildDssDecision(
     rule,
     executionFlag,
     generalAdminFlag,
+    missingDataFlag,
     zeroOrMissingFlag,
     peerGapPp,
     pesoGapPhp,

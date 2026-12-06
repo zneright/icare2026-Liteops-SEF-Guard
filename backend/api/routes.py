@@ -5,9 +5,11 @@ Note: CSV export is intentionally deferred until essential backend and tests pas
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.responses import Response
 
 from backend.schemas.models import (
     DiagnosticsSimulationResponse,
@@ -19,6 +21,8 @@ from backend.schemas.models import (
     RegionalContextResponse,
 )
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
+from backend.services.dss_engine import build_lgu_dss, build_region_dss
+from backend.services.pdf_generator import render_lgu_action_plan_pdf, render_region_action_plan_pdf
 
 
 router = APIRouter(prefix="/api", tags=["SEF-Guard"])
@@ -129,3 +133,83 @@ def get_diagnostics(
         return DiagnosticsSimulationResponse(**data)
     except ArtifactsNotReadyError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+def _safe_filename(name: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_-]+", "_", name).strip("_") or "SEF_Guard_Report"
+
+
+@router.get("/dss/region/{region}/report.pdf")
+def download_region_dss_pdf(
+    request: Request,
+    region: str,
+    exec_threshold_pct: float = Query(default=50.0, ge=0.0, le=200.0),
+    ga_threshold_pct: float = Query(default=95.0, ge=0.0, le=100.0),
+) -> Response:
+    try:
+        dss = build_region_dss(_store(request), region, exec_threshold_pct, ga_threshold_pct)
+    except ArtifactsNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if dss is None:
+        raise HTTPException(status_code=404, detail=f"Region not found: {region}")
+    pdf_bytes = render_region_action_plan_pdf(dss)
+    fname = f"SEF-Guard_Regional_Action_Plan_{_safe_filename(dss['target_name'])}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
+@router.get("/dss/region/{region}")
+def get_region_dss(
+    request: Request,
+    region: str,
+    exec_threshold_pct: float = Query(default=50.0, ge=0.0, le=200.0),
+    ga_threshold_pct: float = Query(default=95.0, ge=0.0, le=100.0),
+) -> dict:
+    try:
+        dss = build_region_dss(_store(request), region, exec_threshold_pct, ga_threshold_pct)
+    except ArtifactsNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if dss is None:
+        raise HTTPException(status_code=404, detail=f"Region not found: {region}")
+    return dss
+
+
+@router.get("/dss/lgu-pdf/{lgu_id:path}")
+def download_lgu_dss_pdf(
+    request: Request,
+    lgu_id: str,
+    exec_threshold_pct: float = Query(default=50.0, ge=0.0, le=200.0),
+    ga_threshold_pct: float = Query(default=95.0, ge=0.0, le=100.0),
+) -> Response:
+    try:
+        dss = build_lgu_dss(_store(request), lgu_id, exec_threshold_pct, ga_threshold_pct)
+    except ArtifactsNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if dss is None:
+        raise HTTPException(status_code=404, detail=f"LGU identifier not found: {lgu_id}")
+    pdf_bytes = render_lgu_action_plan_pdf(dss)
+    fname = f"SEF-Guard_LGU_Action_Plan_{_safe_filename(dss['target_name'])}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{fname}"'},
+    )
+
+
+@router.get("/dss/lgu/{lgu_id:path}")
+def get_lgu_dss(
+    request: Request,
+    lgu_id: str,
+    exec_threshold_pct: float = Query(default=50.0, ge=0.0, le=200.0),
+    ga_threshold_pct: float = Query(default=95.0, ge=0.0, le=100.0),
+) -> dict:
+    try:
+        dss = build_lgu_dss(_store(request), lgu_id, exec_threshold_pct, ga_threshold_pct)
+    except ArtifactsNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if dss is None:
+        raise HTTPException(status_code=404, detail=f"LGU identifier not found: {lgu_id}")
+    return dss

@@ -8,6 +8,7 @@ import { OFFICIAL_EVIDENCE_LINKS } from "./evidenceLinks";
 import { formatCount, formatPct, formatPeerGroupShort, formatPhpCompact, formatPhpFull } from "./format";
 import { getExecutionSeverity } from "./severityScale";
 import type { DssDecision } from "./dssDecision";
+import type { DssTrajectory } from "./dssTrajectory";
 
 export function triggerFileDownload(filename: string, content: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
@@ -288,6 +289,7 @@ export interface VisualDssReportInput {
   execThreshold: number;
   gaThreshold: number;
   decision: DssDecision;
+  trajectory: DssTrajectory | null;
   reviewOutcome: "Pending" | "Review Required" | "Validated";
   disposition: string;
   checkedItems: string[];
@@ -298,8 +300,8 @@ export interface VisualDssReportInput {
  * with embedded SVG Benchmark & Expenditure Composition charts, color-coded 7-flag matrix,
  * clickable official evidence URLs, and human verification sign-off (not plain text).
  */
-export function downloadVisualDssReportHtml(input: VisualDssReportInput) {
-  const { detail, regionalItem, nationalExecPct, execThreshold, gaThreshold, decision, reviewOutcome, disposition, checkedItems, note } = input;
+export function buildVisualDssReportHtml(input: VisualDssReportInput): string {
+  const { detail, regionalItem, nationalExecPct, execThreshold, gaThreshold, decision, trajectory, reviewOutcome, disposition, checkedItems, note } = input;
   const lgu = detail.lgu;
   const execPct = lgu.current_year_cash_execution_ratio_pct ?? 0;
   const peerMedian = lgu.poverty_peer_context.peer_median_execution_pct ?? 0;
@@ -364,11 +366,19 @@ export function downloadVisualDssReportHtml(input: VisualDssReportInput) {
     },
     {
       name: "3. Zero / Missing SEF Record",
-      status: decision.zeroOrMissingFlag ? "FLAGGED — Verify BLGF Submission" : "Positive Reporting",
+      status: lgu.zero_execution_flag || lgu.current_year_cash_execution_ratio_pct === 0
+        ? "ZERO EXECUTION — Verify BLGF Submission"
+        : decision.missingDataFlag ? "Missing data — Verify BLGF Submission" : "Positive Reporting",
       proof: `Collections = ${formatPhpCompact(lgu.reported_sef_collections_php)}`,
-      risk: decision.zeroOrMissingFlag ? "High" : "Clear",
-      color: decision.zeroOrMissingFlag ? "#DC2626" : "#10B981",
-      background: decision.zeroOrMissingFlag ? "#FEF2F2" : "#ECFDF5",
+      risk: lgu.zero_execution_flag || lgu.current_year_cash_execution_ratio_pct === 0
+        ? "High"
+        : decision.missingDataFlag ? "No data" : "Clear",
+      color: lgu.zero_execution_flag || lgu.current_year_cash_execution_ratio_pct === 0
+        ? "#DC2626"
+        : decision.missingDataFlag ? "#64748B" : "#10B981",
+      background: lgu.zero_execution_flag || lgu.current_year_cash_execution_ratio_pct === 0
+        ? "#FEF2F2"
+        : decision.missingDataFlag ? "#F1F5F9" : "#ECFDF5",
     },
     {
       name: "4. Provincial Poverty CV Reliability",
@@ -418,8 +428,43 @@ export function downloadVisualDssReportHtml(input: VisualDssReportInput) {
     return `<rect x="${x}" y="${108 - barHeight}" width="34" height="${barHeight}" rx="3" fill="${decision.color}" opacity="${value === null ? 0.25 : 1}"/><text x="${x + 17}" y="128" text-anchor="middle" font-size="9" fill="#334155">${point.fiscal_year}${point.is_preliminary ? "*" : ""}</text><text x="${x + 17}" y="${Math.max(14, 102 - barHeight)}" text-anchor="middle" font-size="8" fill="#334155">${value === null ? "N/A" : `${value.toFixed(0)}%`}</text>`;
   }).join("");
   const trendSvg = `<svg role="img" aria-label="Eight-year execution trend, bars in DSS tier color" width="100%" viewBox="0 0 560 140" xmlns="http://www.w3.org/2000/svg" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;"><line x1="20" y1="108" x2="540" y2="108" stroke="#CBD5E1"/>${trendBars}</svg>`;
+  const scenarioValues = trajectory?.scenarios.flatMap((scenario) => scenario.points.map((point) => point.executionPct)) ?? [];
+  const scenarioMax = Math.max(100, ...scenarioValues);
+  const scenarioPaths = trajectory?.scenarios
+    .map((scenario, scenarioIndex) => {
+      if (scenario.points.length === 0) return "";
+      const points = scenario.points
+        .map((point, index) => {
+          const x = 70 + index * (440 / Math.max(1, scenario.points.length - 1));
+          const y = 160 - (point.executionPct / scenarioMax) * 125;
+          return `${x},${y}`;
+        })
+        .join(" ");
+      const colors = ["#64748B", "#2563EB", "#10B981"];
+      const circles = scenario.points
+        .map((point, index) => {
+          const x = 70 + index * (440 / Math.max(1, scenario.points.length - 1));
+          const y = 160 - (point.executionPct / scenarioMax) * 125;
+          return `<circle cx="${x}" cy="${y}" r="3" fill="${colors[scenarioIndex]}"/>`;
+        })
+        .join("");
+      return `<polyline points="${points}" fill="none" stroke="${colors[scenarioIndex]}" stroke-width="2" stroke-dasharray="${scenarioIndex === 0 ? "" : "5 4"}"/>${circles}`;
+    })
+    .join("") ?? "";
+  const scenarioLabels = trajectory?.scenarios[0]?.points
+    .map((point, index) => {
+      const x = 70 + index * (440 / Math.max(1, (trajectory.scenarios[0]?.points.length ?? 1) - 1));
+      return `<text x="${x}" y="178" text-anchor="middle" font-size="9" fill="#334155">FY${point.year}</text>`;
+    })
+    .join("") ?? "";
+  const scenarioSvg = trajectory?.baselineExecutionPct === null || !trajectory
+    ? `<p>No valid historical execution baseline is available for illustrative scenarios.</p>`
+    : `<svg width="100%" viewBox="0 0 560 195" xmlns="http://www.w3.org/2000/svg" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:8px;"><line x1="45" y1="160" x2="530" y2="160" stroke="#CBD5E1"/><line x1="45" y1="35" x2="45" y2="160" stroke="#CBD5E1"/>${scenarioPaths}${scenarioLabels}</svg>`;
+  const scenarioRows = trajectory?.scenarios
+    .map((scenario) => `<tr><td>${scenario.label}</td><td>${scenario.annualChangePp === null ? "Unavailable — fewer than two valid observations" : `${scenario.annualChangePp >= 0 ? "+" : ""}${scenario.annualChangePp.toFixed(2)} pp/year`}</td><td>${scenario.points.map((point) => `FY${point.year}: ${formatPct(point.executionPct)}`).join(" · ") || "No valid baseline"}</td></tr>`)
+    .join("") ?? "";
   const actionRows = decision.actions
-    .map((item, index) => `<tr><td>${index + 1}. ${item.action}</td><td>${item.leadAgency}</td><td>${item.timeline}</td><td>${item.evidence}</td><td><a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.url}</a></td></tr>`)
+    .map((item, index) => `<tr><td>${item.evidence}</td><td>${item.leadAgency}</td><td>${index + 1}. ${item.action}</td><td>${item.timeline}</td><td><a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.url}</a></td></tr>`)
     .join("");
 
   const html = wrapPrintableHtml(
@@ -465,6 +510,10 @@ export function downloadVisualDssReportHtml(input: VisualDssReportInput) {
     </table>
     <h3 style="font-size:13px;margin:12px 0 6px;">Eight-Year Execution Trend (FY2018–FY2025*) — ${decision.tierLabel}</h3>
     ${trendSvg}
+    <h3 style="font-size:13px;margin:12px 0 6px;">Illustrative Trajectory Scenarios — Not a Forecast</h3>
+    <p style="font-size:11px;">Baseline: ${trajectory?.baselineYear ? `FY${trajectory.baselineYear} at ${formatPct(trajectory.baselineExecutionPct)}` : "Unavailable"} · Valid historical observations used: ${trajectory?.observationsUsed ?? 0}. The blue scenario uses (last valid execution − first valid execution) ÷ elapsed years; it is unavailable with fewer than two observations. The green scenario assumes +${trajectory?.improvementAssumptionPp ?? 5} percentage points per year. Paths do not account for policy, budget, or implementation changes and are not predictions. Execution may exceed 100% where carryovers apply.</p>
+    ${scenarioSvg}
+    <table><tr><th>Scenario</th><th>Annual change assumption</th><th>Illustrative values</th></tr>${scenarioRows}</table>
 
     <h2>1. Visual Diagnostic Benchmarks &amp; Expenditure Mix</h2>
     <div style="margin-bottom:10px;">${benchmarkSvg}</div>
@@ -477,8 +526,9 @@ export function downloadVisualDssReportHtml(input: VisualDssReportInput) {
     </table>
 
     <h2>3. Human Verification &amp; Recommended Non-Binding Action Plan</h2>
+    <p>Evidence first: request and reconcile the records below before deciding on any follow-up. These suggested steps do not establish fault or require a penalty.</p>
     <table>
-      <tr><th>Action</th><th>Lead agency</th><th>Timeline</th><th>Evidence to request</th><th>Official URL</th></tr>
+      <tr><th>Evidence to request</th><th>Who should verify</th><th>Suggested follow-up</th><th>Timeline</th><th>Official URL</th></tr>
       ${actionRows}
     </table>
     <table>
@@ -496,8 +546,13 @@ export function downloadVisualDssReportHtml(input: VisualDssReportInput) {
     `
   );
 
+  return html;
+}
+
+export function downloadVisualDssReportHtml(input: VisualDssReportInput) {
+  const html = buildVisualDssReportHtml(input);
   triggerFileDownload(
-    `SEF-Guard_Visual_Decision_Report_${lgu.lgu_name.replace(/[^a-zA-Z0-9]+/g, "_")}.html`,
+    `SEF-Guard_Visual_Decision_Report_${input.detail.lgu.lgu_name.replace(/[^a-zA-Z0-9]+/g, "_")}.html`,
     html,
     "text/html;charset=utf-8"
   );

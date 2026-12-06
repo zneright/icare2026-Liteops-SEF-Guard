@@ -5,8 +5,10 @@ import type {
   HealthResponse,
   LGUDetailResponse,
   LGUListResponse,
+  LguDssResponse,
   OverviewResponse,
   PovertyPeersResponse,
+  RegionDssResponse,
   RegionalContextResponse,
 } from "../types/api";
 
@@ -103,5 +105,33 @@ export const api = {
       limit_sample: String(params.limit_sample ?? 25),
     });
     return fetchJson<DiagnosticsSimulationResponse>(`/api/diagnostics?${qs.toString()}`);
+  },
+  getLguDss: (lguId: string, execThresholdPct = 50, gaThresholdPct = 95) => {
+    const qs = new URLSearchParams({
+      exec_threshold_pct: String(execThresholdPct),
+      ga_threshold_pct: String(gaThresholdPct),
+    });
+    return fetchJson<LguDssResponse>(`/api/dss/lgu/${encodeURIComponent(lguId)}?${qs.toString()}`);
+  },
+  getRegionDss: (region: string, execThresholdPct = 50, gaThresholdPct = 95) => {
+    const qs = new URLSearchParams({
+      exec_threshold_pct: String(execThresholdPct),
+      ga_threshold_pct: String(gaThresholdPct),
+    });
+    return fetchJson<RegionDssResponse>(`/api/dss/region/${encodeURIComponent(region)}?${qs.toString()}`);
+  },
+  getLguPdfUrl: (lguId: string, execThresholdPct = 50, gaThresholdPct = 95) => {
+    const qs = new URLSearchParams({
+      exec_threshold_pct: String(execThresholdPct),
+      ga_threshold_pct: String(gaThresholdPct),
+    });
+    return `${API_BASE_URL}/api/dss/lgu-pdf/${encodeURIComponent(lguId)}?${qs.toString()}`;
+  },
+  getRegionPdfUrl: (region: string, execThresholdPct = 50, gaThresholdPct = 95) => {
+    const qs = new URLSearchParams({
+      exec_threshold_pct: String(execThresholdPct),
+      ga_threshold_pct: String(gaThresholdPct),
+    });
+    return `${API_BASE_URL}/api/dss/region/${encodeURIComponent(region)}/report.pdf?${qs.toString()}`;
   },
 };

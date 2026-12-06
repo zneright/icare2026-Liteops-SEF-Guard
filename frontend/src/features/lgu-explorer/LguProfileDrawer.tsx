@@ -233,35 +233,20 @@ export function LguProfileDrawer({
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DrawerTab>("decision");
 
-  const [checkedItems, setCheckedItems] = useState<string[]>(existingReview?.checkedItems ?? []);
-  const [reviewOutcome, setReviewOutcome] = useState<"Pending" | "Review Required" | "Validated">(
+  const checkedItems = existingReview?.checkedItems ?? [];
+  const reviewOutcome: "Pending" | "Review Required" | "Validated" =
     existingReview?.disposition.startsWith("[Validated]")
       ? "Validated"
       : existingReview?.disposition.startsWith("[Review Required]")
       ? "Review Required"
-      : "Pending"
-  );
-  const [disposition, setDisposition] = useState<string>(
+      : "Pending";
+  const disposition =
     existingReview?.disposition.replace(/^\[(Pending|Review Required|Validated)\]\s*/i, "") ??
-      DISPOSITION_OPTIONS[0]
-  );
-  const [note, setNote] = useState<string>(existingReview?.note ?? "");
+    DISPOSITION_OPTIONS[0];
+  const note = existingReview?.note ?? "";
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setCheckedItems(existingReview?.checkedItems ?? []);
-    setReviewOutcome(
-      existingReview?.disposition.startsWith("[Validated]")
-        ? "Validated"
-        : existingReview?.disposition.startsWith("[Review Required]")
-        ? "Review Required"
-        : "Pending"
-    );
-    setDisposition(
-      existingReview?.disposition.replace(/^\[(Pending|Review Required|Validated)\]\s*/i, "") ??
-        DISPOSITION_OPTIONS[0]
-    );
-    setNote(existingReview?.note ?? "");
     setActiveTab("decision");
     setCopied(false);
   }, [lguId]);
@@ -299,53 +284,6 @@ export function LguProfileDrawer({
   const p = detail?.three_pillar_diagnostic;
   const guidance = lgu ? buildDiagnosticGuidance(lgu) : null;
 
-  const persistToSession = (
-    nextChecked: string[],
-    nextOutcome: "Pending" | "Review Required" | "Validated",
-    nextDisposition: string,
-    nextNote: string
-  ) => {
-    if (!lgu || !onSaveReview) return;
-    onSaveReview({
-      lguId: lgu.lgu_id,
-      lguName: lgu.lgu_name,
-      lguType: lgu.lgu_type,
-      province: lgu.province,
-      region: lgu.region,
-      peerGroupLabel: formatPeerGroupShort(lgu.poverty_peer_context.peer_group_id),
-      fiscalYear: lgu.fiscal_year,
-      executionRatioPct: lgu.current_year_cash_execution_ratio_pct,
-      generalAdminSharePct: lgu.general_administration_share_pct,
-      directSchoolSharePct: lgu.direct_school_spending_share_pct,
-      checkedItems: nextChecked,
-      disposition: `[${nextOutcome}] ${nextDisposition}`,
-      note: nextNote,
-    });
-  };
-
-  const toggleCheck = (item: string) => {
-    const next = checkedItems.includes(item)
-      ? checkedItems.filter((x) => x !== item)
-      : [...checkedItems, item];
-    setCheckedItems(next);
-    persistToSession(next, reviewOutcome, disposition, note);
-  };
-
-  const handleOutcomeChange = (nextOutcome: "Pending" | "Review Required" | "Validated") => {
-    setReviewOutcome(nextOutcome);
-    persistToSession(checkedItems, nextOutcome, disposition, note);
-  };
-
-  const handleDispositionChange = (nextDisp: string) => {
-    setDisposition(nextDisp);
-    persistToSession(checkedItems, reviewOutcome, nextDisp, note);
-  };
-
-  const handleNoteChange = (nextNote: string) => {
-    setNote(nextNote);
-    persistToSession(checkedItems, reviewOutcome, disposition, nextNote);
-  };
-
   const handleCopyBrief = async () => {
     if (!lgu) return;
     const text = buildSingleDecisionBrief(lgu, checkedItems, `[${reviewOutcome}] ${disposition}`, note);
@@ -356,7 +294,23 @@ export function LguProfileDrawer({
     } catch {
       // Clipboard may be unavailable in restricted contexts; still confirm action cleanly
     }
-    persistToSession(checkedItems, reviewOutcome, disposition, note);
+    if (onSaveReview) {
+      onSaveReview({
+        lguId: lgu.lgu_id,
+        lguName: lgu.lgu_name,
+        lguType: lgu.lgu_type,
+        province: lgu.province,
+        region: lgu.region,
+        peerGroupLabel: formatPeerGroupShort(lgu.poverty_peer_context.peer_group_id),
+        fiscalYear: lgu.fiscal_year,
+        executionRatioPct: lgu.current_year_cash_execution_ratio_pct,
+        generalAdminSharePct: lgu.general_administration_share_pct,
+        directSchoolSharePct: lgu.direct_school_spending_share_pct,
+        checkedItems,
+        disposition: `[${reviewOutcome}] ${disposition}`,
+        note,
+      });
+    }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   };
@@ -643,104 +597,48 @@ export function LguProfileDrawer({
                 </ul>
               </section>
 
-              {/* Interactive Human Verification Checklist + Non-Binding Disposition */}
+              {/* DSS Decision Handoff Card (All Human Verification & Visual Reports Live in DSS Engine) */}
               <section
-                aria-label="Human Verification and Decision"
-                className="rounded-lg border border-forest/30 bg-surface p-4 space-y-3.5"
+                aria-label="DSS Decision Engine Handoff"
+                className="rounded-lg border border-forest/30 bg-forest-tint/20 p-4 space-y-3"
               >
-                <div>
-                  <h3 className="text-sm font-semibold text-forest">Human Verification Checklist</h3>
-                  <p className="mt-0.5 text-[11px] text-ink-muted">
-                    Checklist selections track reviewer activity only — not verified government compliance.
-                  </p>
-                  <div className="mt-2 space-y-1.5">
-                    {guidance.verificationChecklist.map((item) => {
-                      const isChecked = checkedItems.includes(item);
-                      return (
-                        <label
-                          key={item}
-                          className="flex cursor-pointer items-start gap-2 rounded bg-canvas px-2.5 py-1.5 text-xs text-ink hover:bg-forest-tint/20"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={isChecked}
-                            onChange={() => toggleCheck(item)}
-                            className="mt-0.5 h-3.5 w-3.5 accent-forest"
-                          />
-                          <span className={isChecked ? "line-through text-ink-muted" : undefined}>{item}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="border-t border-border pt-3">
-                  <div className="text-xs font-semibold text-ink">Human Review Outcome (Session-Only)</div>
-                  <div className="mt-1.5 flex flex-wrap gap-2">
-                    {(["Pending", "Review Required", "Validated"] as const).map((status) => (
-                      <button
-                        key={status}
-                        type="button"
-                        aria-pressed={reviewOutcome === status}
-                        onClick={() => handleOutcomeChange(status)}
-                        className={`rounded border px-3 py-1 text-xs font-medium transition-colors ${
-                          reviewOutcome === status
-                            ? status === "Validated"
-                              ? "border-emerald-600 bg-emerald-600 text-white"
-                              : status === "Review Required"
-                              ? "border-amber-600 bg-amber-600 text-white"
-                              : "border-forest bg-forest text-white"
-                            : "border-border bg-canvas text-ink hover:bg-surface-muted"
-                        }`}
-                      >
-                        {status}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 border-t border-border pt-3 sm:grid-cols-2">
+                <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <label htmlFor="reviewer-disposition" className="block text-xs font-semibold text-ink">
-                      Non-Binding Human Disposition
-                    </label>
-                    <select
-                      id="reviewer-disposition"
-                      value={disposition}
-                      onChange={(e) => handleDispositionChange(e.target.value)}
-                      className="mt-1 w-full rounded border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink focus:border-forest focus:outline-none"
-                    >
-                      {DISPOSITION_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
+                    <h3 className="text-sm font-semibold text-forest">
+                      Run Structured DSS Analysis &amp; Human Verification
+                    </h3>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      Complete the full Priority Verdict, Action Plan, official evidence checks, and color-coded Visual Decision Report inside the dedicated <strong>DSS Decision Engine</strong>.
+                    </p>
                   </div>
-                  <div>
-                    <label htmlFor="reviewer-note" className="block text-xs font-semibold text-ink">
-                      Optional Reviewer Note
-                    </label>
-                    <input
-                      id="reviewer-note"
-                      type="text"
-                      value={note}
-                      onChange={(e) => handleNoteChange(e.target.value)}
-                      placeholder="e.g., Check Q4 FDP Form 11 with Treasurer"
-                      className="mt-1 w-full rounded border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink focus:border-forest focus:outline-none"
-                    />
-                  </div>
+                  <StatusBadge
+                    label={`DSS Review: ${reviewOutcome}`}
+                    tone={
+                      reviewOutcome === "Validated"
+                        ? "ok"
+                        : reviewOutcome === "Review Required"
+                        ? "caution"
+                        : "neutral"
+                    }
+                  />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
-                  <p className="text-[11px] text-ink-muted">
-                    Session-only human review notes — not an official SGLG rating or government record.
-                  </p>
+                  {onOpenDss && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenDss(lgu.lgu_id)}
+                      className="inline-flex items-center gap-1.5 rounded bg-forest px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-forest/90 focus:outline-none focus:ring-2 focus:ring-forest"
+                    >
+                      Continue in DSS Decision Engine
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => window.print()}
-                      className="inline-flex items-center gap-1.5 rounded border border-border bg-canvas px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted focus:outline-none focus:ring-2 focus:ring-forest"
+                      className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted focus:outline-none focus:ring-2 focus:ring-forest"
                     >
                       <Printer className="h-3.5 w-3.5" aria-hidden="true" />
                       Print Brief
@@ -748,7 +646,7 @@ export function LguProfileDrawer({
                     <button
                       type="button"
                       onClick={() => void handleCopyBrief()}
-                      className="inline-flex items-center gap-1.5 rounded bg-forest px-3.5 py-1.5 text-xs font-medium text-white hover:bg-forest/90 focus:outline-none focus:ring-2 focus:ring-forest"
+                      className="inline-flex items-center gap-1.5 rounded border border-forest/40 bg-surface px-3 py-1.5 text-xs font-medium text-forest hover:bg-forest-tint/40 focus:outline-none focus:ring-2 focus:ring-forest"
                     >
                       {copied ? (
                         <>

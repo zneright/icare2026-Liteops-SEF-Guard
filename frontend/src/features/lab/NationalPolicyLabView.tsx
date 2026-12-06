@@ -1,21 +1,24 @@
-/** Workspace 3 — National & Policy Lab.
- * Clean segmented switcher unifying National Summary, Poverty Peers, Regional Education,
- * and Policy Simulator without cluttering top-level navigation.
+/** Workspace 4 — Proof & Sources.
+ * Unifies all big-picture macro evidence and auditable data sources in one place:
+ * 1. National Summary (₱48.37B / ₱14.42B)
+ * 2. Fair Poverty Peers (6 PSA 2023 Clusters)
+ * 3. Regional Education (17 Regions: NAT, NER, 2024 FLEMMS)
+ * 4. Data & Downloads (FastAPI Integrity Console, SHA-256 hashes, Official Links & Brief Exports)
  */
 
-import type { ExplorerFilterPreset } from "../../App";
+import type { ExplorerFilterPreset, SessionReviewRecord } from "../../App";
 import { OverviewView } from "../overview/OverviewView";
 import { PovertyPeersView } from "../poverty-peers/PovertyPeersView";
 import { RegionalContextView } from "../regional-context/RegionalContextView";
-import { DiagnosticsView } from "../diagnostics/DiagnosticsView";
+import { DataPolicyLibraryView } from "../library/DataPolicyLibraryView";
 
-export type LabSubTab = "summary" | "peers" | "education" | "simulator";
+export type LabSubTab = "summary" | "peers" | "education" | "sources";
 
 const SUB_TABS: Array<{ id: LabSubTab; label: string }> = [
   { id: "summary", label: "National Summary" },
-  { id: "peers", label: "Poverty Peers (6 Clusters)" },
-  { id: "education", label: "Regional Education (17 Regions)" },
-  { id: "simulator", label: "Policy Simulator" },
+  { id: "peers", label: "Fair Poverty Peers" },
+  { id: "education", label: "Regional Education" },
+  { id: "sources", label: "Data & Downloads" },
 ];
 
 export function NationalPolicyLabView({
@@ -23,28 +26,38 @@ export function NationalPolicyLabView({
   onSelectSubTab,
   highlightedPeerGroup,
   highlightedRegion,
-  reviewedLguIds,
-  onOpenLgu,
+  sessionReviews = [],
   onNavigateToExplorer,
   onOpenMap,
+  onOpenDss,
   onOpenLibrary,
 }: {
   activeSubTab: LabSubTab;
   onSelectSubTab: (sub: LabSubTab) => void;
   highlightedPeerGroup?: string | null;
   highlightedRegion?: string | null;
-  reviewedLguIds: Set<string>;
-  onOpenLgu: (lguId: string) => void;
+  sessionReviews?: SessionReviewRecord[];
   onNavigateToExplorer: (preset: Omit<ExplorerFilterPreset, "nonce">) => void;
   onOpenMap: () => void;
+  onOpenDss: () => void;
   onOpenLibrary: () => void;
 }) {
   return (
     <div className="space-y-5">
-      {/* Clean Segmented Sub-Navigation */}
+      {/* Clear 1-Line Purpose Header */}
+      <div className="rounded-xl border border-border bg-surface px-4 py-3">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-forest">
+          Step 4 · Proof &amp; Sources
+        </div>
+        <p className="mt-0.5 text-xs text-ink-muted">
+          Big-picture evidence behind every LGU Action Plan: national FY2023 SEF totals, fair poverty-peer comparisons, 17-region education context, and auditable government data downloads.
+        </p>
+      </div>
+
+      {/* Clean 4-Tab Evidence & Sources Switcher */}
       <div
         role="tablist"
-        aria-label="National and Policy Lab sections"
+        aria-label="Proof and Sources sections"
         className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3"
       >
         {SUB_TABS.map((t) => {
@@ -74,7 +87,7 @@ export function NationalPolicyLabView({
           onNavigateToGis={onOpenMap}
           onNavigateToPeers={() => onSelectSubTab("peers")}
           onNavigateToRegional={() => onSelectSubTab("education")}
-          onNavigateToDiagnostics={() => onSelectSubTab("simulator")}
+          onOpenDss={onOpenDss}
           onNavigateToLibrary={onOpenLibrary}
         />
       )}
@@ -85,7 +98,7 @@ export function NationalPolicyLabView({
           onInspectClusterLgus={(peerGroup, label) =>
             onNavigateToExplorer({
               peerGroup,
-              originLabel: `Poverty Peers (${label})`,
+              originLabel: `Fair Poverty Peers (${label})`,
               originView: "lab",
             })
           }
@@ -105,8 +118,8 @@ export function NationalPolicyLabView({
         />
       )}
 
-      {activeSubTab === "simulator" && (
-        <DiagnosticsView onOpenLgu={onOpenLgu} reviewedLguIds={reviewedLguIds} />
+      {activeSubTab === "sources" && (
+        <DataPolicyLibraryView sessionReviews={sessionReviews} />
       )}
     </div>
   );

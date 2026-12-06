@@ -23,11 +23,20 @@ def icare_repo_path() -> Path:
 
 
 @pytest.fixture(scope="session")
-def isolated_processed_dir(tmp_path_factory: pytest.TempPathFactory, icare_repo_path: Path) -> Path:
-    """Runs the deterministic pipeline into an isolated temp directory (never touches data/processed/)."""
-    out_dir = tmp_path_factory.mktemp("sef_guard_processed")
-    run_pipeline(icare_repo_path=icare_repo_path, processed_dir=out_dir)
-    return out_dir
+def isolated_processed_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Runs the deterministic pipeline into an isolated temp directory (never touches data/processed/).
+
+    Without ICARE_REPO_PATH, falls back to the existing processed artifacts in data/processed/
+    (read-only) so API and DSS tests still run on a machine that has only the generated JSON.
+    """
+    settings = get_settings()
+    if settings.icare_repo_path is not None and settings.icare_repo_path.exists():
+        out_dir = tmp_path_factory.mktemp("sef_guard_processed")
+        run_pipeline(icare_repo_path=settings.icare_repo_path, processed_dir=out_dir)
+        return out_dir
+    if len(list(settings.processed_dir.glob("*.json"))) >= 6:
+        return settings.processed_dir
+    pytest.skip("Neither ICARE_REPO_PATH nor pre-built data/processed/ artifacts are available.")
 
 
 @pytest.fixture(scope="session")

@@ -58,6 +58,7 @@ function lgu(overrides: Partial<Parameters<typeof buildDssDecision>[0]> = {}) {
     insufficient_data_flag: false,
     general_administration_share_pct: 20,
     reported_sef_collections_php: 100_000_000,
+    reported_sef_expenditures_php: 40_000_000,
     exceeds_100pct_carryover_note: false,
     poverty_peer_context: {
       peer_median_execution_pct: 60,

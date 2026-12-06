@@ -4,32 +4,28 @@
  */
 
 import React, { useState } from "react";
-import { ArrowLeft, Menu, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Menu, X } from "lucide-react";
 
-export type WorkspaceTab = "map" | "dss" | "directory" | "lab" | "library";
+export type WorkspaceTab = "map" | "dss" | "directory" | "lab";
 export type ViewId =
   | WorkspaceTab
-  | "welcome"
   | "overview"
   | "lgu-explorer"
   | "poverty-peers"
-  | "regional-context"
-  | "diagnostics";
+  | "regional-context";
 
 export const WORKSPACE_LABELS: Record<WorkspaceTab, string> = {
-  map: "3D Priority Map",
-  dss: "DSS Decision Engine",
-  directory: "LGU Directory",
-  lab: "Evidence & Policy",
-  library: "Data & Reports",
+  map: "Explore Map",
+  dss: "LGU Action Plan",
+  directory: "All 1,715 LGUs",
+  lab: "Proof & Sources",
 };
 
-const NAV_TABS: Array<{ id: WorkspaceTab; label: string }> = [
-  { id: "map", label: "3D Priority Map" },
-  { id: "dss", label: "DSS Decision Engine" },
-  { id: "directory", label: "LGU Directory" },
-  { id: "lab", label: "Evidence & Policy" },
-  { id: "library", label: "Data & Reports" },
+const NAV_TABS: Array<{ id: WorkspaceTab; step: number; label: string; hint: string }> = [
+  { id: "map", step: 1, label: "Explore Map", hint: "Spot lagging regions in 3D & pick a top unspent city/town" },
+  { id: "dss", step: 2, label: "LGU Action Plan", hint: "Get Priority 1/2/3 verdict, verify records & download PDF report" },
+  { id: "directory", step: 3, label: "All 1,715 LGUs", hint: "Search, filter & compare every city, municipality & province" },
+  { id: "lab", step: 4, label: "Proof & Sources", hint: "National stats, fair poverty peers, regional education & data downloads" },
 ];
 
 export function ApplicationShell({
@@ -105,12 +101,19 @@ export function ApplicationShell({
                     type="button"
                     onClick={() => onSelectTab(tab.id)}
                     aria-current={active ? "page" : undefined}
-                    className={`inline-flex items-center border-b-2 text-xs font-medium tracking-wide transition-colors focus:outline-none ${
+                    className={`inline-flex items-center gap-1.5 border-b-2 text-xs font-medium tracking-wide transition-colors focus:outline-none ${
                       active
                         ? "border-teal-400 font-semibold text-white"
                         : "border-transparent text-slate-400 hover:border-slate-600 hover:text-slate-100"
                     }`}
                   >
+                    <span
+                      className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${
+                        active ? "bg-teal-500 text-slate-950" : "bg-slate-800 text-slate-400"
+                      }`}
+                    >
+                      {tab.step}
+                    </span>
                     {tab.label}
                   </button>
                 );
@@ -119,7 +122,10 @@ export function ApplicationShell({
           </div>
 
           {/* Right Utilities */}
-          <div className="flex items-center gap-4 text-xs">
+          <div className="flex items-center gap-3 text-xs">
+            <span className="hidden rounded-full border border-teal-500/40 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300 lg:inline-flex">
+              Step {NAV_TABS.find((t) => t.id === activeTab)?.step ?? 1} of {NAV_TABS.length}: {WORKSPACE_LABELS[activeTab]}
+            </span>
             {onOpenSessionTray && (
               <button
                 type="button"
@@ -222,7 +228,53 @@ export function ApplicationShell({
           )}
           {children}
 
-          <footer className="mt-10 border-t border-border pt-4 text-[11px] text-ink-muted">
+          {/* Standardized 5-Step Workflow Next-Step Handoff Bar */}
+          {(() => {
+            const currIdx = NAV_TABS.findIndex((t) => t.id === activeTab);
+            const curr = NAV_TABS[currIdx];
+            const prev = currIdx > 0 ? NAV_TABS[currIdx - 1] : null;
+            const next = currIdx >= 0 && currIdx < NAV_TABS.length - 1 ? NAV_TABS[currIdx + 1] : null;
+            if (!curr) return null;
+            return (
+              <section
+                aria-label="Standardized Workflow Navigation"
+                className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-forest/25 bg-surface p-4 text-xs shadow-sm"
+              >
+                <div>
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-forest">
+                    Standardized SEF-Guard Workflow · Step {curr.step} of {NAV_TABS.length}
+                  </div>
+                  <div className="mt-0.5 font-medium text-ink">
+                    {curr.label}: <span className="font-normal text-ink-muted">{curr.hint}</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {prev && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectTab(prev.id)}
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-canvas px-3 py-1.5 font-medium text-ink hover:bg-surface-muted"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      Step {prev.step}: {prev.label}
+                    </button>
+                  )}
+                  {next && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectTab(next.id)}
+                      className="inline-flex items-center gap-1.5 rounded-md bg-forest px-3.5 py-1.5 font-semibold text-white hover:bg-forest/90"
+                    >
+                      Next — Step {next.step}: {next.label}
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </section>
+            );
+          })()}
+
+          <footer className="mt-8 border-t border-border pt-4 text-[11px] text-ink-muted">
             SEF-Guard · Evidence-based Special Education Fund decision support (BLGF LIFT, PSA 2023 Poverty Tables, DepEd PSY Ch. 10).
             Diagnostic flags are non-punitive signals requiring human verification and never establish corruption, waste, or official SGLG compliance.
           </footer>

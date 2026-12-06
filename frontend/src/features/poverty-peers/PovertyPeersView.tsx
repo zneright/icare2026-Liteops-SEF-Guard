@@ -24,6 +24,7 @@ import {
   ErrorState,
   LoadingSkeleton,
   PageHeader,
+  PolicyActionBox,
   StatusBadge,
   WarningBanner,
 } from "../../components/ui/Primitives";
@@ -246,6 +247,31 @@ export function PovertyPeersView({
           </table>
         </div>
       </div>
+
+      <PolicyActionBox
+        title="Cluster-Adjusted Policy Actions (Why Peer Benchmarking Matters)"
+        subtitle="Prevent unfair comparisons between high-poverty rural provinces and wealthy NCR cities by matching interventions to each PSA 2023 cluster."
+        items={[
+          {
+            agency: "DepEd Central & Regional Offices",
+            trigger: "High-Poverty Clusters (Clusters 3 & 4 · 20–39.9% Poverty)",
+            action: "Pair technical budgeting assistance with national DepEd equity transfers — small local RPT bases cannot close classroom and learning gaps on SEF alone.",
+            legalBasis: "PSA 2023 Table 15 · DepEd–DBM–DILG–DOF JC No. 01, s. 2025",
+          },
+          {
+            agency: "DILG · DBM · Local School Boards",
+            trigger: "Low-Poverty, High-Collection Peers (Cluster 6 & NCR Context)",
+            action: "Target LGUs executing far below their own cluster median (e.g., <50% vs. ~79–82% peer median) with procurement and multi-year capital execution clinics.",
+            legalBasis: "RA 7160 · RA 12009 · RA 11292 (Non-Punitive Pilot)",
+          },
+          {
+            agency: "SGLG Field Validators",
+            trigger: "High-CV (>20%) Reliability Caution (96 Cluster 6 LGUs)",
+            action: "Never use provincial poverty clusters as municipal poverty proof or automatic compliance verdicts — verify local Division School Improvement Plans directly.",
+            legalBasis: "PSA 2023 CV Reliability Rules · ICARE Ethical Standards",
+          },
+        ]}
+      />
     </div>
   );
 }

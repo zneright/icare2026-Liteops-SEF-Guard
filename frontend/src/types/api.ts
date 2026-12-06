@@ -311,3 +311,116 @@ export interface DiagnosticsSimulationResponse {
   human_review_guidance: string[];
   warnings: Record<string, string>;
 }
+
+export interface DssRecommendationItem {
+  priority: string;
+  title: string;
+  lead_agency: string;
+  legal_basis: string;
+  action_step: string;
+  verification_doc: string;
+}
+
+export interface DssPeerMentorItem {
+  lgu_id: string;
+  lgu_name: string;
+  lgu_type: string;
+  province: string;
+  region: string;
+  peer_group_id: string;
+  execution_ratio_pct: number | null;
+  direct_school_share_pct: number | null;
+  general_admin_share_pct: number | null;
+  reported_sef_collections_php: number | null;
+}
+
+export interface LguDssResponse {
+  mode: "lgu";
+  target_id: string;
+  target_name: string;
+  lgu_type: string;
+  province: string;
+  region: string;
+  peer_group_id: string;
+  peer_group_label: string;
+  fiscal_year: number;
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  verdict: {
+    tier: "priority_1" | "priority_2" | "priority_3";
+    label: string;
+    severity: "high" | "watch" | "clear";
+    root_cause: string;
+    rule_trace: string;
+    flags: {
+      low_execution: boolean;
+      zero_execution: boolean;
+      ga_granularity: boolean;
+      missing_data: boolean;
+      carryover_above_100: boolean;
+    };
+  };
+  kpis: {
+    reported_sef_collections_php: number | null;
+    reported_sef_expenditures_php: number | null;
+    net_unspent_sef_proxy_php: number | null;
+    execution_ratio_pct: number | null;
+    direct_school_share_pct: number | null;
+    general_admin_share_pct: number | null;
+    peer_median_execution_pct: number | null;
+    national_aggregate_execution_pct: number;
+    pesos_to_threshold_php: number | null;
+    pesos_to_peer_median_php: number | null;
+  };
+  recommendations: DssRecommendationItem[];
+  peer_mentors: DssPeerMentorItem[];
+  disclaimer: string;
+}
+
+export interface RegionDssResponse {
+  mode: "region";
+  target_id: string;
+  target_name: string;
+  fiscal_year: number;
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  verdict: {
+    tier: "priority_1" | "priority_2" | "priority_3";
+    label: string;
+    severity: "high" | "watch" | "clear";
+    root_cause: string;
+    rule_trace: string;
+  };
+  kpis: {
+    reporting_lgus: number;
+    reported_sef_collections_php: number | null;
+    reported_sef_expenditures_php: number | null;
+    net_unspent_sef_proxy_php: number | null;
+    aggregate_execution_ratio_pct: number | null;
+    median_lgu_execution_ratio_pct: number | null;
+    lgus_below_exec_threshold: number;
+    zero_spend_lgus: number;
+    ga_flagged_lgus: number;
+    priority_1_lgus: number;
+  };
+  regional_education_context: {
+    grain_warning: string;
+    nat_g6_overall_mps: number | null;
+    ner_shs_total_pct: number | null;
+    func_lit_2024_pct: number | null;
+    flemms_notice: string;
+  };
+  top_priority_lgus: Array<{
+    lgu_id: string;
+    lgu_name: string;
+    lgu_type: string;
+    province: string;
+    peer_group_id: string;
+    execution_ratio_pct: number | null;
+    net_unspent_sef_proxy_php: number | null;
+    reported_sef_collections_php: number | null;
+    priority_tier: string;
+    root_cause: string;
+  }>;
+  peer_mentors: DssPeerMentorItem[];
+  recommendations: DssRecommendationItem[];
+  disclaimer: string;
+}

@@ -5,10 +5,10 @@
  * Strictly non-punitive and regional-grain safe.
  */
 
-import { Download, ExternalLink, ShieldCheck } from "lucide-react";
+import { Download, ExternalLink, Globe2, ShieldCheck } from "lucide-react";
+import { api } from "../../lib/api";
 import { formatCount, formatPct, formatPhpCompact } from "../../lib/format";
-import { downloadRegionalActionBrief } from "../../lib/reportExport";
-import { getSeverity5Step, METRIC_BREAKS } from "../../lib/severityScale";
+import { getExecutionSeverity, getSeverity5Step, METRIC_BREAKS } from "../../lib/severityScale";
 import type { LGUSummaryItem, RegionalItem } from "../../types/api";
 
 export interface RegionalRecommendation {
@@ -64,21 +64,22 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
 
 export function RegionalIntelligencePanel({
   region,
-  topLgus,
+  topLgus: _topLgus,
   execThreshold,
   onClearRegion,
-  onAnalyzeInDss,
+  onOpenRegionalDss,
   onViewAllRegionLgus,
 }: {
   region: RegionalItem;
   topLgus: LGUSummaryItem[];
   execThreshold: number;
   onClearRegion: () => void;
-  onAnalyzeInDss: (lguId: string) => void;
+  onAnalyzeInDss?: (lguId: string) => void;
+  onOpenRegionalDss?: (regionName: string) => void;
   onViewAllRegionLgus: () => void;
 }) {
   const rec = buildRegionalRecommendation(region);
-  const execSev = getSeverity5Step(region.sef_fy2023.aggregate_cash_execution_ratio_pct, METRIC_BREAKS.exec_pct);
+  const execSev = getExecutionSeverity(region.sef_fy2023.aggregate_cash_execution_ratio_pct, execThreshold);
   const natG6Sev = getSeverity5Step(region.learning_and_literacy.nat_g6_overall_mps, METRIC_BREAKS.nat_g6);
   const flemmsSev = getSeverity5Step(region.learning_and_literacy.func_lit_2024_pct, METRIC_BREAKS.flemms_2024);
   const shsSev = getSeverity5Step(region.basic_education.ner_shs_total_pct, METRIC_BREAKS.ner_shs);
@@ -86,7 +87,7 @@ export function RegionalIntelligencePanel({
   return (
     <section
       aria-label="Selected Region Intelligence"
-      className="border-b border-slate-800 bg-slate-900/90 px-4 py-3 text-xs text-slate-100"
+      className="border-b border-slate-700 bg-slate-900 px-4 py-3 text-xs text-slate-100"
     >
       {/* Region Header */}
       <div className="flex items-start justify-between gap-2">
@@ -97,7 +98,7 @@ export function RegionalIntelligencePanel({
               {rec.badge}
             </span>
           </div>
-          <div className="mt-0.5 text-[10px] text-slate-400">
+          <div className="mt-0.5 text-[11px] text-slate-300">
             {formatCount(region.sef_fy2023.reporting_lgus)} reporting LGUs · FY2023 SEF &amp; Regional Context
           </div>
         </div>
@@ -176,7 +177,7 @@ export function RegionalIntelligencePanel({
           <span>Elem Schools: <strong className="text-slate-200">{formatCount(region.basic_education.schools_elem_public_sy2023_24)}</strong></span>
           <span>Teachers: <strong className="text-slate-200">{formatCount(region.basic_education.teachers_public_elem_sy2022_23)}</strong></span>
         </div>
-        <div className="mt-1 text-[9px] text-slate-500">
+        <div className="mt-1 text-[10px] text-slate-300">
           *2024 FLEMMS uses revised methodology (cross-sectional only; not comparable to 2019).
         </div>
       </div>
@@ -193,31 +194,30 @@ export function RegionalIntelligencePanel({
         </p>
       </div>
 
-      {/* Action Buttons */}
-      <div className="mt-2.5 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => downloadRegionalActionBrief(region, topLgus, execThreshold)}
-          className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-teal-500/50 bg-teal-600/90 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-teal-500"
-        >
-          <Download className="h-3 w-3" aria-hidden="true" />
-          Export Regional Brief
-        </button>
-        {topLgus[0] && (
+      {/* Action Buttons: Direct Regional DSS + Real Binary PDF */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+        {onOpenRegionalDss && (
           <button
             type="button"
-            onClick={() => onAnalyzeInDss(topLgus[0].lgu_id)}
-            aria-label={`Analyze in DSS for ${topLgus[0].lgu_name}`}
-            title={`Open full DSS analysis for ${topLgus[0].lgu_name}`}
-            className="inline-flex items-center justify-center gap-1 rounded border border-amber-500/50 bg-amber-500/10 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/20"
+            onClick={() => onOpenRegionalDss(region.region)}
+            className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-teal-400/60 bg-teal-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-teal-500"
           >
-            Analyze in DSS
+            <Globe2 className="h-3 w-3" aria-hidden="true" />
+            Open Regional DSS
           </button>
         )}
+        <a
+          href={api.getRegionPdfUrl(region.region, execThreshold)}
+          download
+          className="inline-flex items-center justify-center gap-1 rounded border border-amber-400/60 bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/25"
+        >
+          <Download className="h-3 w-3" aria-hidden="true" />
+          PDF Report
+        </a>
         <button
           type="button"
           onClick={onViewAllRegionLgus}
-          className="inline-flex items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[10px] font-medium text-slate-200 hover:bg-slate-700"
+          className="inline-flex items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1.5 text-[10px] font-medium text-slate-200 hover:bg-slate-700"
         >
           All LGUs
           <ExternalLink className="h-3 w-3" aria-hidden="true" />

@@ -13,7 +13,6 @@ import { DssDecisionEngineView } from "./features/dss-engine/DssDecisionEngineVi
 import { LguExplorerView } from "./features/lgu-explorer/LguExplorerView";
 import { LguProfileDrawer } from "./features/lgu-explorer/LguProfileDrawer";
 import { NationalPolicyLabView, type LabSubTab } from "./features/lab/NationalPolicyLabView";
-import { DataPolicyLibraryView } from "./features/library/DataPolicyLibraryView";
 
 export interface ExplorerFilterPreset {
   search?: string;
@@ -76,6 +75,8 @@ export function App() {
   const [apiConnected, setApiConnected] = useState<boolean | null>(null);
   const [selectedLguId, setSelectedLguId] = useState<string | null>(null);
   const [selectedDssLguId, setSelectedDssLguId] = useState<string | null>(null);
+  const [dssMode, setDssMode] = useState<"lgu" | "region">("lgu");
+  const [selectedDssRegion, setSelectedDssRegion] = useState<string>("NCR");
   const [explorerPreset, setExplorerPreset] = useState<ExplorerFilterPreset | null>(null);
   const [highlightedPeerGroup, setHighlightedPeerGroup] = useState<string | null>(null);
   const [highlightedRegion, setHighlightedRegion] = useState<string | null>(null);
@@ -179,6 +180,16 @@ export function App() {
     setSessionTrayOpen(false);
     setSelectedLguId(null);
     setSelectedDssLguId(lguId);
+    setDssMode("lgu");
+    pushTab("dss");
+  };
+
+  const openDssForRegion = (regionName: string) => {
+    if (!regionName) return;
+    setSessionTrayOpen(false);
+    setSelectedLguId(null);
+    setSelectedDssRegion(regionName);
+    setDssMode("region");
     pushTab("dss");
   };
 
@@ -223,6 +234,8 @@ export function App() {
           reviewedLguIds={new Set(Object.keys(sessionReviews))}
           onOpenLgu={handleOpenLgu}
           onAnalyzeInDss={openDssForLgu}
+          onOpenRegionalDss={openDssForRegion}
+          onOpenDssEngine={() => pushTab("dss")}
           onOpenFullExplorer={handleNavigateToExplorer}
           onOpenNationalBrief={() => {
             setLabSubTab("summary");
@@ -236,6 +249,8 @@ export function App() {
           sessionReviews={sessionReviews}
           onSaveReview={handleSaveSessionReview}
           initialLguId={selectedDssLguId}
+          initialMode={dssMode}
+          initialRegion={selectedDssRegion}
         />
       )}
 
@@ -245,6 +260,7 @@ export function App() {
           onClearPreset={() => setExplorerPreset(null)}
           onReturnToOrigin={(tab) => handleSelectTab(tab)}
           onOpenLgu={handleOpenLgu}
+          onAnalyzeInDss={openDssForLgu}
         />
       )}
 
@@ -254,15 +270,16 @@ export function App() {
           onSelectSubTab={setLabSubTab}
           highlightedPeerGroup={highlightedPeerGroup}
           highlightedRegion={highlightedRegion}
-          reviewedLguIds={new Set(Object.keys(sessionReviews))}
-          onOpenLgu={handleOpenLgu}
+          sessionReviews={reviewedList}
           onNavigateToExplorer={handleNavigateToExplorer}
           onOpenMap={handleReturnHome}
-          onOpenLibrary={() => pushTab("library")}
+          onOpenDss={() => pushTab("dss")}
+          onOpenLibrary={() => {
+            setLabSubTab("sources");
+            pushTab("lab");
+          }}
         />
       )}
-
-      {activeTab === "library" && <DataPolicyLibraryView sessionReviews={reviewedList} />}
 
       {selectedLguId && (
         <LguProfileDrawer

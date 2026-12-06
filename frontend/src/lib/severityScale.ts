@@ -99,7 +99,7 @@ export function getExecutionSeverity(
 
 /** Shared verified metric breakpoints for regional tables & scatter charts (matches 3D map). */
 export const METRIC_BREAKS = {
-  exec_pct: [60, 70, 80, 90] as const,
+  exec_pct: [50, 65, 75, 90] as const,
   coll_php: [5e8, 1.5e9, 3e9, 6e9] as const,
   nat_g6: [40, 44, 47, 50] as const,
   nat_g10: [38, 42, 46, 50] as const,

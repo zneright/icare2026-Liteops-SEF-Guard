@@ -307,3 +307,62 @@ export function Pagination({
     </div>
   );
 }
+
+export interface PolicyActionItem {
+  agency: string;
+  trigger: string;
+  action: string;
+  legalBasis: string;
+}
+
+export function PolicyActionBox({
+  title,
+  subtitle,
+  items,
+  ctaLabel,
+  onCtaClick,
+}: {
+  title: string;
+  subtitle: string;
+  items: PolicyActionItem[];
+  ctaLabel?: string;
+  onCtaClick?: () => void;
+}) {
+  return (
+    <section
+      aria-label={title}
+      className="rounded-xl border border-forest/30 bg-forest-tint/20 p-5 shadow-sm"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="text-[10px] font-bold uppercase tracking-widest text-forest">
+            Evidence-to-Action Policy Recommendations (Non-Punitive)
+          </div>
+          <h2 className="mt-0.5 text-base font-semibold text-ink">{title}</h2>
+          <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>
+        </div>
+        {ctaLabel && onCtaClick && (
+          <button
+            type="button"
+            onClick={onCtaClick}
+            className="shrink-0 rounded-md bg-forest px-3.5 py-2 text-xs font-semibold text-white hover:bg-forest/90"
+          >
+            {ctaLabel}
+          </button>
+        )}
+      </div>
+      <div className="mt-3.5 grid grid-cols-1 gap-3 md:grid-cols-3">
+        {items.map((item) => (
+          <div key={item.trigger} className="rounded-lg border border-border bg-surface p-3.5 text-xs">
+            <div className="text-[10px] font-bold uppercase tracking-wide text-forest">{item.agency}</div>
+            <div className="mt-1 font-semibold text-ink">{item.trigger}</div>
+            <p className="mt-1 leading-relaxed text-ink-muted">{item.action}</p>
+            <div className="mt-2 border-t border-border pt-1.5 text-[10px] font-medium text-ink-muted">
+              Basis: {item.legalBasis}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

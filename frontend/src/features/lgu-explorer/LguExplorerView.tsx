@@ -31,11 +31,13 @@ export function LguExplorerView({
   onClearPreset,
   onReturnToOrigin,
   onOpenLgu,
+  onAnalyzeInDss,
 }: {
   preset?: ExplorerFilterPreset | null;
   onClearPreset?: () => void;
   onReturnToOrigin?: (view: WorkspaceTab) => void;
   onOpenLgu: (lguId: string) => void;
+  onAnalyzeInDss?: (lguId: string) => void;
 }) {
   const [search, setSearch] = useState(preset?.search ?? "");
   const [region, setRegion] = useState(preset?.region ?? "");
@@ -318,18 +320,33 @@ export function LguExplorerView({
                         }
                       />
                     </td>
-                    <td className="py-2.5 text-right">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onOpenLgu(item.lgu_id);
-                        }}
-                        aria-label={`Inspect ${item.lgu_name} profile`}
-                        className="rounded border border-forest/30 bg-forest-tint/40 px-2.5 py-1 text-[11px] font-medium text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
-                      >
-                        Inspect
-                      </button>
+                    <td className="py-2.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center gap-1.5">
+                        {onAnalyzeInDss && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onAnalyzeInDss(item.lgu_id);
+                            }}
+                            aria-label={`Analyze ${item.lgu_name} in DSS`}
+                            className="rounded bg-forest px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-forest/90 focus:outline-none focus:ring-2 focus:ring-forest"
+                          >
+                            Analyze in DSS
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenLgu(item.lgu_id);
+                          }}
+                          aria-label={`Inspect ${item.lgu_name} profile`}
+                          className="rounded border border-forest/30 bg-forest-tint/40 px-2.5 py-1 text-[11px] font-medium text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
+                        >
+                          Inspect
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
