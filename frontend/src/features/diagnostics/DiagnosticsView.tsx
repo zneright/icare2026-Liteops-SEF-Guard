@@ -3,6 +3,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import { api } from "../../lib/api";
 import { formatCount, formatPct, formatPeerGroupShort } from "../../lib/format";
 import type { DiagnosticsSimulationResponse } from "../../types/api";
@@ -10,13 +11,19 @@ import {
   DiagnosticPillarCard,
   ErrorState,
   LoadingSkeleton,
-  MetricCard,
   PageHeader,
   SourceCitation,
+  StatusBadge,
   WarningBanner,
 } from "../../components/ui/Primitives";
 
-export function DiagnosticsView() {
+export function DiagnosticsView({
+  onOpenLgu,
+  reviewedLguIds,
+}: {
+  onOpenLgu: (lguId: string) => void;
+  reviewedLguIds?: Set<string>;
+}) {
   const [execThreshold, setExecThreshold] = useState(50);
   const [gaThreshold, setGaThreshold] = useState(95);
   const [includeExploratoryScore, setIncludeExploratoryScore] = useState(false);
@@ -50,7 +57,7 @@ export function DiagnosticsView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Policy Threshold Simulator & Human-Review Diagnostics"
+        title="Policy Review & Simulation"
         subtitle="Test exploratory SGLG and Local School Board review thresholds using the non-aggregated Three-Pillar Diagnostic Profile. All parameters are proposed policy simulations — not legal standards."
         badge="Exploratory Policy Simulation · Human Oversight Mandatory"
       />
@@ -132,61 +139,34 @@ export function DiagnosticsView() {
 
       {!loading && !error && data && (
         <>
-          {/* Simulation KPIs */}
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-            <MetricCard
-              label="Below Exec. Threshold"
-              value={formatCount(data.summary_counts.below_exec_threshold)}
-              subtext={`LGUs < ${execThreshold}% (contextual review)`}
-              accent
-            />
-            <MetricCard
-              label="Zero Reported Exp."
-              value={formatCount(data.summary_counts.zero_execution)}
-              subtext="Collections > ₱0, Exp = ₱0"
-            />
-            <MetricCard
-              label="GA Concentration Flag"
-              value={formatCount(data.summary_counts.ga_concentration_flagged)}
-              subtext={`LGUs >= ${gaThreshold}% General Admin`}
-            />
-            <MetricCard
-              label="Insufficient / Anomalous"
-              value={formatCount(data.summary_counts.insufficient_data)}
-              subtext="Zero coll. or neg. adjustment"
-            />
-            <MetricCard
-              label="Within Reference Range"
-              value={formatCount(data.summary_counts.within_selected_reference_range)}
-              subtext={`Out of ${formatCount(data.summary_counts.total_lgus)} LGUs`}
-            />
-          </div>
-
-          {/* Three Separate Pillars */}
+          {/* Compact Three-Pillar Impact Strip (Consolidates KPIs & Pillars) */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <DiagnosticPillarCard
-              pillarNumber="Pillar 1 — Separate"
-              title="Cash Execution & Zero-Execution Flag"
+              pillarNumber="Pillar 1 — Cash Execution"
+              title="Execution & Zero-Execution Signals"
               metrics={[
                 { label: `Below ${execThreshold}% Reference`, value: formatCount(data.summary_counts.below_exec_threshold) },
-                { label: "Zero-Execution LGUs", value: formatCount(data.summary_counts.zero_execution) },
+                { label: "Zero-Execution (Coll > ₱0)", value: formatCount(data.summary_counts.zero_execution) },
+                { label: "Within Reference Range", value: `${formatCount(data.summary_counts.within_selected_reference_range)} / ${formatCount(data.summary_counts.total_lgus)}` },
               ]}
               note="Benchmarked within PSA 2023 poverty clusters; >100% carryovers retained."
             />
             <DiagnosticPillarCard
-              pillarNumber="Pillar 2 — Separate"
-              title="Reporting Disaggregation Status"
+              pillarNumber="Pillar 2 — Disaggregation"
+              title="Reporting Granularity Status"
               metrics={[
                 { label: `General Admin >= ${gaThreshold}%`, value: formatCount(data.summary_counts.ga_concentration_flagged) },
+                { label: "Insufficient / Anomalous", value: formatCount(data.summary_counts.insufficient_data) },
                 { label: "Verification Source", value: "DILG FDP Form 11" },
               ]}
               note="Triggers reporting-granularity review — never labeled proven administrative waste."
             />
             <DiagnosticPillarCard
-              pillarNumber="Pillar 3 — Separate"
-              title="Fiscal Scale & Regional Need Context"
+              pillarNumber="Pillar 3 — Structural Context"
+              title="Fiscal Scale & Regional Grain"
               metrics={[
                 { label: "Fiscal Capacity", value: "BLGF SRE (2009–2025)" },
+                { label: "Poverty Context", value: "6 PSA Clusters + NCR" },
                 { label: "Learning Grain", value: "17 Regions / National WB" },
               ]}
               note="Separates resource-constrained LGUs from execution-lag LGUs without ecological fallacy."
@@ -208,14 +188,24 @@ export function DiagnosticsView() {
                     <th className="py-2 pr-3 text-right">Gen. Admin %</th>
                     {includeExploratoryScore && <th className="py-2 pr-3 text-right">Exploratory Score*</th>}
                     <th className="py-2 pr-3">Diagnostic Signal(s)</th>
-                    <th className="py-2">Suggested Human Review</th>
+                    <th className="py-2 pr-3">Suggested Human Review</th>
+                    <th className="py-2 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {data.sample_flagged_lgus.map((item) => (
-                    <tr key={item.lgu_id}>
+                    <tr
+                      key={item.lgu_id}
+                      onClick={() => onOpenLgu(item.lgu_id)}
+                      className="cursor-pointer transition-colors hover:bg-forest-tint/40"
+                    >
                       <td className="py-2.5 pr-3">
-                        <div className="font-semibold text-ink">{item.lgu_name}</div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-semibold text-forest">{item.lgu_name}</span>
+                          {reviewedLguIds?.has(item.lgu_id) && (
+                            <StatusBadge label="Reviewed" tone="ok" />
+                          )}
+                        </div>
                         <div className="text-[11px] text-ink-muted">
                           {item.province} · {item.region} · {formatPeerGroupShort(item.peer_group_id)}
                         </div>
@@ -242,7 +232,20 @@ export function DiagnosticsView() {
                       <td className="py-2.5 pr-3 text-[11px] text-ink">
                         {item.triggers.join("; ")}
                       </td>
-                      <td className="py-2.5 text-[11px] text-ink-muted">{item.suggested_human_review}</td>
+                      <td className="py-2.5 pr-3 text-[11px] text-ink-muted">{item.suggested_human_review}</td>
+                      <td className="py-2.5 text-right">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onOpenLgu(item.lgu_id);
+                          }}
+                          aria-label={`Inspect ${item.lgu_name} profile`}
+                          className="rounded border border-forest/30 bg-forest-tint/40 px-2.5 py-1 text-[11px] font-medium text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
+                        >
+                          Inspect
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -256,16 +259,17 @@ export function DiagnosticsView() {
             />
           </div>
 
-          {/* Policy Recommendation Connection */}
-          <section className="rounded-lg border border-border bg-surface p-5">
-            <h2 className="text-base font-semibold text-ink">
-              Proposed Policy Recommendations Operationalized by SEF-Guard
-            </h2>
-            <p className="mt-0.5 text-xs text-ink-muted">
+          {/* Secondary Expandable Policy Reform Background */}
+          <details className="rounded-lg border border-border bg-surface p-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-ink">
+              <span>Proposed Policy Recommendations Operationalized by SEF-Guard (3 Reforms)</span>
+              <ChevronDown className="h-4 w-4 text-ink-muted" aria-hidden="true" />
+            </summary>
+            <p className="mt-2 text-xs text-ink-muted">
               These are proposed ICARE 2026 policy reforms grounded in RA 7160, RA 11292, RA 12009,
               DepEd–DBM–DILG–DOF JC No. 01, s. 2025, and DILG MC No. 2024-021 — not yet adopted government policy.
             </p>
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
               <div className="rounded border border-border bg-canvas p-3.5 text-xs">
                 <div className="font-semibold text-forest">1. Phased DILG SGLG Diagnostic Pilot</div>
                 <p className="mt-1 text-ink-muted">
@@ -291,7 +295,7 @@ export function DiagnosticsView() {
                 </p>
               </div>
             </div>
-          </section>
+          </details>
         </>
       )}
     </div>

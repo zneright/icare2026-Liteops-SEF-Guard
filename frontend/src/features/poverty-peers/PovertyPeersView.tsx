@@ -16,9 +16,11 @@ import {
 } from "recharts";
 import { api } from "../../lib/api";
 import { formatCount, formatPct, formatPhpCompact } from "../../lib/format";
+import { getExecutionSeverity } from "../../lib/severityScale";
 import type { PovertyPeersResponse } from "../../types/api";
 import {
   ChartContainer,
+  CollapsibleMethodology,
   ErrorState,
   LoadingSkeleton,
   PageHeader,
@@ -26,7 +28,13 @@ import {
   WarningBanner,
 } from "../../components/ui/Primitives";
 
-export function PovertyPeersView() {
+export function PovertyPeersView({
+  highlightedGroupId = null,
+  onInspectClusterLgus,
+}: {
+  highlightedGroupId?: string | null;
+  onInspectClusterLgus?: (peerGroupId: string, label: string) => void;
+}) {
   const [lguType, setLguType] = useState("All");
   const [data, setData] = useState<PovertyPeersResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -64,8 +72,8 @@ export function PovertyPeersView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Poverty-Cluster Peer Benchmarking"
-        subtitle="Compare LGU SEF cash execution against structurally similar peers using PSA Table 15's six official poverty clusters (with NCR displayed separately)."
+        title="Compare Similar LGUs"
+        subtitle="Compare LGU SEF cash execution and fiscal scale against structurally similar peers using PSA Table 15's six official poverty clusters (with NCR displayed separately)."
         badge="PSA 2023 Official 6-Cluster Taxonomy"
         actions={
           <div className="flex items-center gap-2 text-xs">
@@ -87,18 +95,20 @@ export function PovertyPeersView() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-        <WarningBanner
-          tone="caution"
-          title="Provincial Context Disclaimer"
-          message={data.warnings.provincial_context}
-        />
-        <WarningBanner
-          tone="info"
-          title="Empty 2023 Clusters & Minimum Peer Rule"
-          message={`${data.warnings.empty_clusters} ${data.warnings.minimum_peer_rule}`}
-        />
-      </div>
+      <WarningBanner
+        tone="caution"
+        title="Provincial Poverty Context Safeguard"
+        message={data.warnings.provincial_context}
+      />
+
+      <CollapsibleMethodology
+        title="Cluster Taxonomy & Sample Rules"
+        summary="All 6 official PSA 2023 clusters are preserved (Clusters 1–2 empty in 2023); NCR is separated; medians require n >= 10 peers."
+        items={[
+          { label: "Empty 2023 Clusters", text: data.warnings.empty_clusters },
+          { label: "Minimum Peer Rule", text: data.warnings.minimum_peer_rule },
+        ]}
+      />
 
       {/* Median & IQR Chart */}
       <ChartContainer
@@ -146,7 +156,8 @@ export function PovertyPeersView() {
                 <th className="py-2 pr-3 text-right">Total SEF Coll.</th>
                 <th className="py-2 pr-3 text-right">Median Exec %</th>
                 <th className="py-2 pr-3 text-right">IQR (P25–P75)</th>
-                <th className="py-2">CV Reliability / Status</th>
+                <th className="py-2 pr-3">CV Reliability / Status</th>
+                <th className="py-2 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -155,14 +166,23 @@ export function PovertyPeersView() {
                 const hasHighCv = Object.keys(g.cv_2023_reliability_distribution).some((k) =>
                   k.includes("> 20")
                 );
+                const isEmpty = g.status === "no_2023_provinces";
+                const isHighlighted = highlightedGroupId === g.group_id;
+                const shortLabel = g.is_ncr_contextual ? "NCR District Context" : `Cluster ${g.cluster_number}`;
                 return (
                   <tr
                     key={g.group_id}
-                    className={g.is_ncr_contextual ? "bg-earth-tint/40" : undefined}
+                    className={
+                      isHighlighted
+                        ? "bg-forest-tint/60 ring-1 ring-inset ring-forest/40"
+                        : g.is_ncr_contextual
+                        ? "bg-earth-tint/40"
+                        : undefined
+                    }
                   >
                     <td className="py-2.5 pr-3">
                       <div className="font-semibold text-ink">{g.label}</div>
-                      {g.status === "no_2023_provinces" && (
+                      {isEmpty && (
                         <div className="text-[11px] text-ink-muted">Zero observed provinces in 2023</div>
                       )}
                     </td>
@@ -172,16 +192,26 @@ export function PovertyPeersView() {
                       {formatPhpCompact(g.total_rpt_sef_php)}
                     </td>
                     <td className="py-2.5 pr-3 text-right font-semibold tabular-nums">
-                      {m.sufficient_sample ? formatPct(m.median) : "—"}
+                      {m.sufficient_sample ? (
+                        <span
+                          className={`inline-block rounded border px-2 py-0.5 text-[11px] font-semibold ${
+                            getExecutionSeverity(m.median, 50).lightBadgeClass
+                          }`}
+                        >
+                          {formatPct(m.median)}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="py-2.5 pr-3 text-right tabular-nums">
                       {m.sufficient_sample
                         ? `${formatPct(m.iqr)} (${formatPct(m.p25)}–${formatPct(m.p75)})`
                         : m.note ?? "Insufficient sample"}
                     </td>
-                    <td className="py-2.5">
+                    <td className="py-2.5 pr-3">
                       <div className="flex flex-wrap gap-1">
-                        {g.status === "no_2023_provinces" ? (
+                        {isEmpty ? (
                           <StatusBadge label="Empty in 2023" tone="neutral" />
                         ) : hasHighCv ? (
                           <StatusBadge
@@ -194,6 +224,20 @@ export function PovertyPeersView() {
                           <StatusBadge label="CV <= 20% Acceptable/High" tone="ok" />
                         )}
                       </div>
+                    </td>
+                    <td className="py-2.5 text-right">
+                      {!isEmpty && onInspectClusterLgus ? (
+                        <button
+                          type="button"
+                          onClick={() => onInspectClusterLgus(g.group_id, shortLabel)}
+                          aria-label={`Inspect LGUs in ${shortLabel}`}
+                          className="rounded border border-forest/30 bg-forest-tint/40 px-2.5 py-1 text-[11px] font-medium text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
+                        >
+                          Inspect LGUs
+                        </button>
+                      ) : (
+                        <span className="text-[11px] text-ink-muted">—</span>
+                      )}
                     </td>
                   </tr>
                 );

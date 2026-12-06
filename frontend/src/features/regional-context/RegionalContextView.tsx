@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import {
   CartesianGrid,
+  Cell,
   LabelList,
   ResponsiveContainer,
   Scatter,
@@ -17,6 +18,7 @@ import {
 } from "recharts";
 import { api } from "../../lib/api";
 import { formatCount, formatPct, formatPhpCompact } from "../../lib/format";
+import { getSeverity5Step, METRIC_BREAKS } from "../../lib/severityScale";
 import type { RegionalContextResponse } from "../../types/api";
 import {
   ChartContainer,
@@ -69,7 +71,13 @@ const INDICATOR_META: Record<
   },
 };
 
-export function RegionalContextView() {
+export function RegionalContextView({
+  highlightedRegion = null,
+  onInspectRegionLgus,
+}: {
+  highlightedRegion?: string | null;
+  onInspectRegionLgus?: (region: string) => void;
+}) {
   const [indicator, setIndicator] = useState<IndicatorOption>("nat_g6_overall_mps");
   const [data, setData] = useState<RegionalContextResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,7 +129,7 @@ export function RegionalContextView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Education Need & Regional Context"
+        title="Explore Regional Education"
         subtitle="Compare regional SEF execution alongside separate DepEd NAT, 2024 FLEMMS functional literacy, and Net Enrolment Rate indicators across the 17 standard administrative regions."
         badge={`${data.region_count} Standard Regions (PHL & NIR Excluded)`}
       />
@@ -216,7 +224,15 @@ export function RegionalContextView() {
                   );
                 }}
               />
-              <Scatter name="Regions" data={scatterPoints} fill="#1B4D3E" fillOpacity={0.82}>
+              <Scatter name="Regions" data={scatterPoints} fill="#1B4D3E" fillOpacity={0.9}>
+                {scatterPoints.map((pt) => (
+                  <Cell
+                    key={pt.region}
+                    fill={getSeverity5Step(pt.execPct, METRIC_BREAKS.exec_pct).hex}
+                    stroke="#0F172A"
+                    strokeWidth={1}
+                  />
+                ))}
                 <LabelList dataKey="region" position="top" style={{ fontSize: 10, fill: "#1C2421" }} />
               </Scatter>
             </ScatterChart>
@@ -242,23 +258,98 @@ export function RegionalContextView() {
                 <th className="py-2 pr-3 text-right">SHS NER (SY22-23)</th>
                 <th className="py-2 pr-3 text-right">NAT G6 (SY21-22)</th>
                 <th className="py-2 pr-3 text-right">NAT G10 (SY22-23)</th>
-                <th className="py-2 text-right">Func Lit (2024*)</th>
+                <th className="py-2 pr-3 text-right">Func Lit (2024*)</th>
+                <th className="py-2 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border tabular-nums">
-              {data.regions.map((r) => (
-                <tr key={r.region} className="hover:bg-surface-muted/50">
-                  <td className="py-2 pr-3 font-semibold text-ink">{r.region}</td>
-                  <td className="py-2 pr-3 text-right">{formatPhpCompact(r.sef_fy2023.reported_sef_collections_php)}</td>
-                  <td className="py-2 pr-3 text-right font-medium">{formatPct(r.sef_fy2023.aggregate_cash_execution_ratio_pct)}</td>
-                  <td className="py-2 pr-3 text-right">{formatCount(r.basic_education.schools_elem_public_sy2023_24)}</td>
-                  <td className="py-2 pr-3 text-right">{formatPct(r.basic_education.ner_elem_total_pct)}</td>
-                  <td className="py-2 pr-3 text-right">{formatPct(r.basic_education.ner_shs_total_pct)}</td>
-                  <td className="py-2 pr-3 text-right">{r.learning_and_literacy.nat_g6_overall_mps?.toFixed(2) ?? "N/A"}</td>
-                  <td className="py-2 pr-3 text-right">{r.learning_and_literacy.nat_g10_overall_mps?.toFixed(2) ?? "N/A"}</td>
-                  <td className="py-2 text-right">{formatPct(r.learning_and_literacy.func_lit_2024_pct, 1)}</td>
-                </tr>
-              ))}
+              {data.regions.map((r) => {
+                const isHighlighted = highlightedRegion === r.region;
+                return (
+                  <tr
+                    key={r.region}
+                    className={
+                      isHighlighted
+                        ? "bg-forest-tint/60 ring-1 ring-inset ring-forest/40"
+                        : "hover:bg-surface-muted/50"
+                    }
+                  >
+                    <td className="py-2 pr-3 font-semibold text-ink">{r.region}</td>
+                    <td className="py-2 pr-3 text-right">{formatPhpCompact(r.sef_fy2023.reported_sef_collections_php)}</td>
+                    <td className="py-2 pr-3 text-right font-medium">
+                      <span
+                        className={`inline-block rounded border px-1.5 py-0.5 text-[11px] font-semibold ${
+                          getSeverity5Step(r.sef_fy2023.aggregate_cash_execution_ratio_pct, METRIC_BREAKS.exec_pct)
+                            .lightBadgeClass
+                        }`}
+                      >
+                        {formatPct(r.sef_fy2023.aggregate_cash_execution_ratio_pct)}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-3 text-right">{formatCount(r.basic_education.schools_elem_public_sy2023_24)}</td>
+                    <td className="py-2 pr-3 text-right">
+                      <span
+                        className={`inline-block rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                          getSeverity5Step(r.basic_education.ner_elem_total_pct, METRIC_BREAKS.ner_elem).lightBadgeClass
+                        }`}
+                      >
+                        {formatPct(r.basic_education.ner_elem_total_pct)}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-3 text-right">
+                      <span
+                        className={`inline-block rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                          getSeverity5Step(r.basic_education.ner_shs_total_pct, METRIC_BREAKS.ner_shs).lightBadgeClass
+                        }`}
+                      >
+                        {formatPct(r.basic_education.ner_shs_total_pct)}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-3 text-right">
+                      <span
+                        className={`inline-block rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                          getSeverity5Step(r.learning_and_literacy.nat_g6_overall_mps, METRIC_BREAKS.nat_g6)
+                            .lightBadgeClass
+                        }`}
+                      >
+                        {r.learning_and_literacy.nat_g6_overall_mps?.toFixed(2) ?? "N/A"}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-3 text-right">
+                      <span
+                        className={`inline-block rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                          getSeverity5Step(r.learning_and_literacy.nat_g10_overall_mps, METRIC_BREAKS.nat_g10)
+                            .lightBadgeClass
+                        }`}
+                      >
+                        {r.learning_and_literacy.nat_g10_overall_mps?.toFixed(2) ?? "N/A"}
+                      </span>
+                    </td>
+                    <td className="py-2 pr-3 text-right">
+                      <span
+                        className={`inline-block rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                          getSeverity5Step(r.learning_and_literacy.func_lit_2024_pct, METRIC_BREAKS.flemms_2024)
+                            .lightBadgeClass
+                        }`}
+                      >
+                        {formatPct(r.learning_and_literacy.func_lit_2024_pct, 1)}
+                      </span>
+                    </td>
+                    <td className="py-2 text-right">
+                      {onInspectRegionLgus && (
+                        <button
+                          type="button"
+                          onClick={() => onInspectRegionLgus(r.region)}
+                          aria-label={`View Region LGUs for ${r.region}`}
+                          className="rounded border border-forest/30 bg-forest-tint/40 px-2.5 py-1 text-[11px] font-medium text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
+                        >
+                          View Region LGUs
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

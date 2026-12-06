@@ -1,0 +1,390 @@
+/** Phase 5 — Dedicated Data & Policy Library.
+ * Transparently catalogs all 6 verified dataset categories, provides clearly labeled
+ * Derived Analytical Exports (CSV/JSON), lists verified Policy & Research references
+ * without redistributing restricted files, and generates printable Analytical Briefs.
+ */
+
+import { useEffect, useState } from "react";
+import { BookOpen, Database, Download, ExternalLink, FileText, Printer } from "lucide-react";
+import type { SessionReviewRecord } from "../../App";
+import { GEOJSON_PROVENANCE } from "../../data/phRegions17Meta";
+import { api } from "../../lib/api";
+import {
+  downloadCombinedHumanReviewHtml,
+  downloadNationalBriefHtml,
+  downloadRegionalBriefHtml,
+  exportPovertyPeersCsv,
+  exportRegionalCsv,
+  triggerFileDownload,
+} from "../../lib/reportExport";
+import type { OverviewResponse, PovertyPeersResponse, RegionalContextResponse } from "../../types/api";
+import { ErrorState, LoadingSkeleton, PageHeader, WarningBanner } from "../../components/ui/Primitives";
+
+const DATASET_CATALOG = [
+  {
+    category: "1. SEF Financial Data",
+    name: "LGU Special Education Fund (SEF) Panel (`lgu_sef_2009_2025.parquet`)",
+    source: "BLGF LIFT System via ICARE 2026 Open Data Repository",
+    period: "FY2009–FY2025* (FY2023 benchmark; FY2025 preliminary)",
+    grain: "Individual LGU (1,715 LGUs in FY2023)",
+    units: "Nominal PHP (not inflation-adjusted)",
+    format: "Parquet (raw not redistributed; derived JSON/CSV via API)",
+    caveat: "Omits opening/closing cash balances; >100% execution reflects legal carryovers; General Admin >=95% is a reporting-granularity flag.",
+    exportKey: "overview_json" as const,
+  },
+  {
+    category: "2. Education Indicators",
+    name: "Regional Basic Education & Learning/Literacy Panels",
+    source: "PSA Philippine Statistical Yearbook Ch. 10 (DepEd BEA & FLEMMS) via ICARE 2026",
+    period: "SY 2021–22 G6 NAT | SY 2022–23 G10 NAT & NER | 2024 FLEMMS",
+    grain: "17 Standard Regions (PHL & NIR excluded)",
+    units: "MPS (0–100), %, counts",
+    format: "Parquet (derived 17-region CSV/JSON export available)",
+    caveat: "Strictly regional grain (never LGU outcomes). 2024 FLEMMS uses revised methodology — cross-sectional only.",
+    exportKey: "regional_csv" as const,
+  },
+  {
+    category: "3. LGU and Poverty Context",
+    name: "PSA Provincial Poverty Typology & BLGF SRE Fiscal Panel",
+    source: "PSA Full Year Official Poverty Statistics (Tables 9 & 15, 2023) & BLGF SRE",
+    period: "2023 Poverty / FY2009–FY2025 SRE slice",
+    grain: "Provincial Poverty Context (NCR separate) & Individual LGU",
+    units: "% poverty incidence, 6 clusters, Nominal PHP",
+    format: "Parquet (derived peer-benchmark CSV export available)",
+    caveat: "Clusters 1–2 empty in 2023; provincial poverty is not municipal poverty; 96 Cluster 6 LGUs have PSA CV >20%.",
+    exportKey: "peers_csv" as const,
+  },
+  {
+    category: "4. Governance and Reporting Indicators",
+    name: "SEF-Guard Three-Pillar Diagnostic Profile Metadata",
+    source: "Derived by SEF-Guard deterministic pipeline from BLGF LIFT & PSA Table 15",
+    period: "FY2023 Benchmark",
+    grain: "Individual LGU (1,715 LGUs)",
+    units: "Percentages, boolean review signals",
+    format: "Derived JSON (exploratory thresholds — not existing law)",
+    caveat: "Exploratory SEF-Score disabled by default; flags never establish corruption, waste, or official SGLG compliance.",
+    exportKey: "overview_json" as const,
+  },
+  {
+    category: "5. Regional Context & GIS Boundaries",
+    name: "Pre-NIR 17-Region Philippine Boundaries (2023-4q)",
+    source: `${GEOJSON_PROVENANCE.boundaryAttribution} via ${GEOJSON_PROVENANCE.repository} (${GEOJSON_PROVENANCE.pinnedTag})`,
+    period: "2023 Q4 PSGC (Pre-NIR 17 Regions)",
+    grain: "17 Standard Administrative Regions",
+    units: "WGS84 GeoJSON Polygons",
+    format: `GeoJSON (${GEOJSON_PROVENANCE.repoLicense})`,
+    caveat: "Visualization boundary geometry only; PHL national total and NIR excluded to match analytical grain.",
+    exportKey: "regional_json" as const,
+  },
+  {
+    category: "6. Research and Policy References",
+    name: "World Bank–UIS Philippines Learning Poverty Brief (P179209)",
+    source: "World Bank Group & UNESCO Institute for Statistics (April 2024, Version 2)",
+    period: "Pre-COVID (2017 ANER, 2019 SEA-PLM) & 2022 PPP$",
+    grain: "National (Philippines) Only — Never Joined to LGUs",
+    units: "%, HCI index, years, constant PPP$",
+    format: "External PDF Reference (official World Bank URL)",
+    caveat: "Strictly national contextual evidence; supplemental ICARE Discord disclosure pending user confirmation.",
+    exportKey: "none" as const,
+  },
+];
+
+const POLICY_DOCUMENTS = [
+  {
+    type: "Official Government Law",
+    title: "Republic Act No. 7160 — Local Government Code of 1991 (Secs. 98–100, 235, 272)",
+    note: "Establishes the 1% additional real property tax for SEF and Local School Board governance.",
+    url: "https://www.officialgazette.gov.ph/1991/10/10/republic-act-no-7160/",
+  },
+  {
+    type: "Official Government Law",
+    title: "Republic Act No. 11292 — Seal of Good Local Governance (SGLG) Act of 2019",
+    note: "Statutory framework for SGLG Financial Administration & Sustainable Education assessment.",
+    url: "https://www.officialgazette.gov.ph/2019/04/12/republic-act-no-11292/",
+  },
+  {
+    type: "Official Government Law",
+    title: "Republic Act No. 12009 — New Government Procurement Act (NGPA, 2024)",
+    note: "Modernized procurement rules relevant to Local School Board execution reviews.",
+    url: "https://www.officialgazette.gov.ph/2024/07/20/republic-act-no-12009/",
+  },
+  {
+    type: "Official Fiscal Portal",
+    title: "BLGF LIFT — Bureau of Local Government Finance Portal (FY2009–FY2025* SEF & SRE)",
+    note: "Primary official source of LGU SEF collections, expenditures, and SRE fiscal panels.",
+    url: "https://blgf.gov.ph/",
+  },
+  {
+    type: "Official Government Portal",
+    title: "DILG Full Disclosure Policy Portal (MC 2024-021 — FDP Form 11 SEF Utilization)",
+    note: "Mandates quarterly Report of SEF Utilization including Beginning and Ending Cash Balances.",
+    url: "https://fdpp.dilg.gov.ph/",
+  },
+  {
+    type: "Official Inter-Agency Circular",
+    title: "DepEd–DBM–DILG–DOF Joint Circular No. 01, s. 2025 — Omnibus Guidelines on SEF",
+    note: "Updated SEF allowable expenditure categories aligned with EDCOM 2 and ARAL learning recovery.",
+    url: "https://www.deped.gov.ph/",
+  },
+  {
+    type: "Official Statistics Portal",
+    title: "PSA Official Poverty Statistics (Tables 9 & 15, 2023) & 2024 FLEMMS",
+    note: "Official 6-cluster provincial poverty typology and revised 2024 FLEMMS literacy methodology.",
+    url: "https://psa.gov.ph/",
+  },
+  {
+    type: "Multilateral Research Paper",
+    title: "World Bank & UIS (Apr 2024 v2) — Philippines Learning Poverty Brief (P179209)",
+    note: "National-level learning poverty context (91% LP, 90.4% LD, 5.0% SD). Official link verified.",
+    url: "https://documents1.worldbank.org/curated/en/099090524085540633/pdf/P179209-b0057b3a-fd8c-476a-a1c6-271b276117ff.pdf",
+  },
+  {
+    type: "SEF-Guard Analytical Report",
+    title: "SEF-Guard Policy Note (`docs/submission/SEF-Guard_Policy_Note.pdf`)",
+    note: "7-section ICARE 2026 Policy Note with 4 verified vector SVG figures (non-official hackathon submission).",
+  },
+];
+
+export function DataPolicyLibraryView({
+  sessionReviews,
+}: {
+  sessionReviews: SessionReviewRecord[];
+}) {
+  const [overview, setOverview] = useState<OverviewResponse | null>(null);
+  const [regional, setRegional] = useState<RegionalContextResponse | null>(null);
+  const [peers, setPeers] = useState<PovertyPeersResponse | null>(null);
+  const [selectedRegion, setSelectedRegion] = useState("BARMM");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadAll = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [ov, reg, pr] = await Promise.all([
+        api.getOverview(),
+        api.getRegionalContext(),
+        api.getPovertyPeers("All"),
+      ]);
+      setOverview(ov);
+      setRegional(reg);
+      setPeers(pr);
+      if (reg.regions.length > 0 && !reg.regions.some((r) => r.region === selectedRegion)) {
+        setSelectedRegion(reg.regions[0].region);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unable to load library data from backend.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void loadAll();
+  }, []);
+
+  const handleDerivedExport = (key: "overview_json" | "regional_csv" | "regional_json" | "peers_csv" | "none") => {
+    if (key === "overview_json" && overview) {
+      triggerFileDownload(
+        "sef_guard_derived_national_overview_fy2023.json",
+        JSON.stringify(overview, null, 2),
+        "application/json;charset=utf-8"
+      );
+    } else if (key === "regional_csv" && regional) {
+      exportRegionalCsv(regional.regions);
+    } else if (key === "regional_json" && regional) {
+      triggerFileDownload(
+        "sef_guard_derived_17_regions_fy2023.json",
+        JSON.stringify(regional, null, 2),
+        "application/json;charset=utf-8"
+      );
+    } else if (key === "peers_csv" && peers) {
+      exportPovertyPeersCsv(peers);
+    }
+  };
+
+  if (loading) return <LoadingSkeleton rows={6} />;
+  if (error) return <ErrorState message={error} onRetry={loadAll} />;
+
+  const selectedRegionObj = regional?.regions.find((r) => r.region === selectedRegion) ?? null;
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Data & Policy Library"
+        subtitle="Inspect verified datasets, download derived analytical exports, review legal & research citations, and generate printable SEF-Guard briefs."
+        badge="Transparent Provenance · Non-Official Analytical Exports"
+      />
+
+      <WarningBanner
+        tone="info"
+        title="Data Governance & Export Transparency"
+        message="Raw ICARE 2026 parquet datasets are not redistributed by this application. Downloads below are clearly labeled Derived Analytical Exports generated directly from verified SEF-Guard API responses without altering official source figures."
+      />
+
+      {/* Section 1: Generated Analytical Briefs (Printable / Save-as-PDF) */}
+      <section aria-label="Generated Analytical Reports" className="rounded-xl border border-forest/25 bg-surface p-5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <FileText className="h-4 w-4 text-forest" aria-hidden="true" />
+          <h2 className="text-base font-bold text-ink">Generate Printable Analytical Briefs (HTML / Save-as-PDF)</h2>
+        </div>
+        <p className="mt-1 text-xs text-ink-muted">
+          Every generated brief includes reporting periods, geographic grain, verified figures, source citations, and an explicit non-official disclaimer.
+        </p>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
+            <div>
+              <div className="font-semibold text-forest">1. National SEF Intelligence Brief</div>
+              <p className="mt-1 text-ink-muted">
+                FY2023 national collections, expenditures, execution ratios, Direct School Share, and GA reporting flag.
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={!overview}
+              onClick={() => overview && downloadNationalBriefHtml(overview)}
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-forest px-3 py-1.5 font-medium text-white hover:bg-forest-light disabled:opacity-50"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Download National Brief
+            </button>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
+            <div>
+              <div className="font-semibold text-sky">2. Regional Fiscal &amp; Education Brief</div>
+              <p className="mt-1 text-ink-muted">
+                Select any of the 17 standard regions for a combined FY2023 SEF + separate regional education brief.
+              </p>
+              <select
+                aria-label="Select region for Regional Brief"
+                value={selectedRegion}
+                onChange={(e) => setSelectedRegion(e.target.value)}
+                className="mt-2 w-full rounded border border-border bg-surface px-2 py-1 text-xs text-ink"
+              >
+                {(regional?.regions ?? []).map((r) => (
+                  <option key={r.region} value={r.region}>
+                    {r.region}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              disabled={!selectedRegionObj}
+              onClick={() => selectedRegionObj && downloadRegionalBriefHtml(selectedRegionObj)}
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-sky px-3 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-50"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Download {selectedRegion} Brief
+            </button>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
+            <div>
+              <div className="font-semibold text-teal">3. Individual LGU Decision Brief</div>
+              <p className="mt-1 text-ink-muted">
+                Open any LGU from GIS Explorer, LGU Investigation, or Policy Review to use Copy Decision Brief or Print Brief.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md border border-teal/40 bg-teal-tint px-3 py-1.5 font-medium text-forest hover:bg-forest-tint"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+              Print Current Page
+            </button>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
+            <div>
+              <div className="font-semibold text-violet">4. Combined Human Review Brief</div>
+              <p className="mt-1 text-ink-muted">
+                Exports your {sessionReviews.length} session-reviewed LGU{sessionReviews.length === 1 ? "" : "s"} with non-binding dispositions &amp; caveats.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => downloadCombinedHumanReviewHtml(sessionReviews)}
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-violet px-3 py-1.5 font-medium text-white hover:opacity-90"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Download Session Brief ({sessionReviews.length})
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 2: Dataset Catalog & Derived Exports */}
+      <section aria-label="Dataset Catalog" className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <Database className="h-4 w-4 text-teal" aria-hidden="true" />
+          <h2 className="text-base font-bold text-ink">Verified Dataset Catalog (6 Categories)</h2>
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {DATASET_CATALOG.map((ds) => (
+            <article key={ds.category} className="flex flex-col justify-between rounded-lg border border-border bg-canvas/70 p-4 text-xs">
+              <div>
+                <span className="rounded-full bg-forest-tint px-2 py-0.5 text-[10px] font-semibold text-forest">
+                  {ds.category}
+                </span>
+                <h3 className="mt-1.5 text-sm font-semibold text-ink">{ds.name}</h3>
+                <dl className="mt-2 space-y-1 text-[11px] text-ink-muted">
+                  <div><strong className="text-ink">Source:</strong> {ds.source}</div>
+                  <div><strong className="text-ink">Period:</strong> {ds.period}</div>
+                  <div><strong className="text-ink">Grain &amp; Units:</strong> {ds.grain} · {ds.units}</div>
+                  <div><strong className="text-ink">Caveat:</strong> {ds.caveat}</div>
+                </dl>
+              </div>
+              {ds.exportKey !== "none" && (
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => handleDerivedExport(ds.exportKey)}
+                    className="inline-flex items-center gap-1 rounded border border-forest/30 bg-surface px-2.5 py-1 text-[11px] font-medium text-forest hover:bg-forest-tint"
+                  >
+                    <Download className="h-3 w-3" aria-hidden="true" />
+                    Download Derived {ds.exportKey.endsWith("csv") ? "CSV" : "JSON"}
+                  </button>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Section 3: Policy & Research References */}
+      <section aria-label="Policy and Research Documents" className="rounded-xl border border-border bg-surface p-5 shadow-sm">
+        <div className="flex items-center gap-2">
+          <BookOpen className="h-4 w-4 text-sky" aria-hidden="true" />
+          <h2 className="text-base font-bold text-ink">Verified Policy, Legal &amp; Research References</h2>
+        </div>
+        <div className="mt-3 divide-y divide-border text-xs">
+          {POLICY_DOCUMENTS.map((doc) => (
+            <div key={doc.title} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <span className="inline-block rounded bg-sky-tint px-2 py-0.5 text-[10px] font-semibold text-sky">
+                  {doc.type}
+                </span>
+                <div className="mt-1 font-semibold text-ink">{doc.title}</div>
+                <div className="text-[11px] text-ink-muted">{doc.note}</div>
+              </div>
+              {doc.url && (
+                <a
+                  href={doc.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex shrink-0 items-center gap-1 rounded border border-border bg-canvas px-2.5 py-1 text-[11px] font-medium text-forest hover:bg-forest-tint"
+                >
+                  Official PDF <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

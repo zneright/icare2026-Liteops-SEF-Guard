@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="100%" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="760" height="340" fill="#FFFFFF" rx="6" stroke="#E2E4DF" stroke-width="1"/>
+<text x="18" y="24" font-size="13" font-weight="700" fill="#1C2421">Figure 4. Regional Context: FY2023 Aggregate SEF Execution (%) vs. Grade 6 NAT Overall (SY 2021–22)</text>
+<text x="18" y="40" font-size="10" fill="#52605A">Strictly 17 standard administrative regions (PHL &amp; NIR excluded). Circle area reflects FY2023 regional SEF collections. Association ≠ causation.</text>
+<line x1="60.0" y1="54" x2="60.0" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="60.0" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">50%</text>
+<line x1="188.8" y1="54" x2="188.8" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="188.8" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">60%</text>
+<line x1="317.7" y1="54" x2="317.7" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="317.7" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">70%</text>
+<line x1="446.5" y1="54" x2="446.5" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="446.5" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">80%</text>
+<line x1="575.4" y1="54" x2="575.4" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="575.4" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">90%</text>
+<line x1="704.2" y1="54" x2="704.2" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="704.2" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">100%</text>
+<line x1="60" y1="252.5" x2="730" y2="252.5" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="52" y="256.0" text-anchor="end" font-size="9.5" fill="#52605A">35</text>
+<line x1="60" y1="205.3" x2="730" y2="205.3" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="52" y="208.8" text-anchor="end" font-size="9.5" fill="#52605A">40</text>
+<line x1="60" y1="158.0" x2="730" y2="158.0" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="52" y="161.5" text-anchor="end" font-size="9.5" fill="#52605A">45</text>
+<line x1="60" y1="110.7" x2="730" y2="110.7" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="52" y="114.2" text-anchor="end" font-size="9.5" fill="#52605A">50</text>
+<line x1="60" y1="63.5" x2="730" y2="63.5" stroke="#E2E4DF" stroke-dasharray="3,3"/>
+<text x="52" y="67.0" text-anchor="end" font-size="9.5" fill="#52605A">55</text>
+<text x="395.0" y="292.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">FY2023 Regional Aggregate SEF Cash Execution Ratio (%)</text>
+<text x="16" y="158.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421" transform="rotate(-90 16 158.0)">Grade 6 NAT MPS (SY 2021-22)</text>
+<circle cx="471.7" cy="230.6" r="5.8" fill="#6B4E3D" fill-opacity="0.72" stroke="#6B4E3D" stroke-width="1.2"/>
+<text x="471.7" y="221.8" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">BARMM</text>
+<circle cx="314.2" cy="174.8" r="6.5" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="314.2" y="191.4" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">CAR</text>
+<circle cx="340.5" cy="142.8" r="18.0" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="340.5" y="121.8" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">NCR</text>
+<circle cx="383.5" cy="152.9" r="8.4" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="383.5" y="141.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-I</text>
+<circle cx="448.9" cy="144.7" r="7.5" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="448.9" y="134.2" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-II</text>
+<circle cx="323.1" cy="142.3" r="12.7" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="307.1" y="126.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-III</text>
+<circle cx="274.7" cy="136.1" r="15.4" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="274.7" y="117.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-IV-A</text>
+<circle cx="222.6" cy="133.4" r="7.3" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="222.6" y="123.1" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-IV-B</text>
+<circle cx="198.4" cy="176.6" r="7.0" fill="#6B4E3D" fill-opacity="0.72" stroke="#6B4E3D" stroke-width="1.2"/>
+<text x="198.4" y="166.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-IX</text>
+<circle cx="686.5" cy="203.9" r="7.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="686.5" y="193.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-V</text>
+<circle cx="308.9" cy="218.9" r="9.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="308.9" y="206.1" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-VI</text>
+<circle cx="229.9" cy="164.2" r="9.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="229.9" y="151.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-VII</text>
+<circle cx="270.8" cy="76.3" r="7.1" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="270.8" y="66.2" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-VIII</text>
+<circle cx="467.2" cy="123.6" r="8.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="467.2" y="142.4" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-X</text>
+<circle cx="98.1" cy="157.3" r="9.2" fill="#6B4E3D" fill-opacity="0.72" stroke="#6B4E3D" stroke-width="1.2"/>
+<text x="98.1" y="145.2" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-XI</text>
+<circle cx="538.5" cy="170.7" r="7.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="538.5" y="159.9" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-XII</text>
+<circle cx="367.3" cy="166.6" r="7.2" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
+<text x="367.3" y="183.8" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-XIII</text>
+<text x="18" y="316" font-size="8.5" fill="#52605A">Source: BLGF LIFT (FY2023 SEF) &amp; PSA PSY Table 10.8 (DepEd BEA Grade 6 NAT, SY 2021-22) via ICARE 2026 | Grain: 17 standard administrative regions.</text>
+<text x="18" y="329" font-size="8.5" fill="#52605A">Caveat: Regional indicators are NOT LGU learning outcomes. Reference periods differ (FY2023 SEF vs. SY 2021-22 NAT). No causal claim implied.</text>
+</svg>

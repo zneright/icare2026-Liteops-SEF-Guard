@@ -3,9 +3,12 @@
  */
 
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
+import type { ExplorerFilterPreset } from "../../App";
+import type { WorkspaceTab } from "../../components/layout/ApplicationShell";
 import { api } from "../../lib/api";
 import { formatPct, formatPeerGroupShort, formatPhpCompact } from "../../lib/format";
+import { getExecutionSeverity } from "../../lib/severityScale";
 import type { LGUListResponse } from "../../types/api";
 import {
   EmptyState,
@@ -16,7 +19,6 @@ import {
   SourceCitation,
   StatusBadge,
 } from "../../components/ui/Primitives";
-import { LguProfileDrawer } from "./LguProfileDrawer";
 
 const REGIONS = [
   "BARMM", "CAR", "NCR", "Region I", "Region II", "Region III", "Region IV-A",
@@ -24,12 +26,22 @@ const REGIONS = [
   "Region IX", "Region X", "Region XI", "Region XII", "Region XIII",
 ];
 
-export function LguExplorerView() {
-  const [search, setSearch] = useState("");
-  const [region, setRegion] = useState("");
-  const [lguType, setLguType] = useState("");
-  const [peerGroup, setPeerGroup] = useState("");
-  const [flag, setFlag] = useState("");
+export function LguExplorerView({
+  preset = null,
+  onClearPreset,
+  onReturnToOrigin,
+  onOpenLgu,
+}: {
+  preset?: ExplorerFilterPreset | null;
+  onClearPreset?: () => void;
+  onReturnToOrigin?: (view: WorkspaceTab) => void;
+  onOpenLgu: (lguId: string) => void;
+}) {
+  const [search, setSearch] = useState(preset?.search ?? "");
+  const [region, setRegion] = useState(preset?.region ?? "");
+  const [lguType, setLguType] = useState(preset?.lguType ?? "");
+  const [peerGroup, setPeerGroup] = useState(preset?.peerGroup ?? "");
+  const [flag, setFlag] = useState(preset?.flag ?? "");
   const [sortBy, setSortBy] = useState("reported_sef_collections_php");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
@@ -37,7 +49,16 @@ export function LguExplorerView() {
   const [data, setData] = useState<LGUListResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedLguId, setSelectedLguId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!preset) return;
+    setSearch(preset.search ?? "");
+    setRegion(preset.region ?? "");
+    setLguType(preset.lguType ?? "");
+    setPeerGroup(preset.peerGroup ?? "");
+    setFlag(preset.flag ?? "");
+    setPage(1);
+  }, [preset?.nonce]);
 
   const loadLgus = async () => {
     setLoading(true);
@@ -73,15 +94,44 @@ export function LguExplorerView() {
     setPeerGroup("");
     setFlag("");
     setPage(1);
+    onClearPreset?.();
   };
 
   return (
     <div className="space-y-5">
       <PageHeader
         title="SEF Execution Explorer"
-        subtitle="Inspect individual FY2023 LGU Special Education Fund collections, expenditures, execution ratios, and reporting disaggregation flags. Select any row to open its full Three-Pillar Profile."
+        subtitle="Inspect individual FY2023 LGU Special Education Fund collections, expenditures, execution ratios, and reporting disaggregation flags. Select any LGU to open its full Three-Pillar Profile and Human Verification Checklist."
         badge={data ? `${data.total.toLocaleString()} Matching LGUs` : "FY2023"}
       />
+
+      {preset?.originLabel && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-forest/30 bg-forest-tint/40 px-3.5 py-2 text-xs">
+          <span className="text-ink">
+            Active investigation context from <strong className="text-forest">{preset.originLabel}</strong>.
+            {preset.region && " Regional learning indicators remain regional grain and are not LGU outcomes."}
+          </span>
+          <div className="flex items-center gap-3">
+            {preset.originView && onReturnToOrigin && (
+              <button
+                type="button"
+                onClick={() => onReturnToOrigin(preset.originView!)}
+                className="inline-flex items-center gap-1 font-medium text-forest hover:underline"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                Return to {preset.originLabel.split(" (")[0]}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="font-medium text-ink-muted hover:text-ink hover:underline"
+            >
+              Clear Context
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Filter Bar */}
       <div className="rounded-lg border border-border bg-surface p-4">
@@ -209,14 +259,15 @@ export function LguExplorerView() {
                   <th className="py-2 pr-3 text-right">Collections</th>
                   <th className="py-2 pr-3 text-right">Expenditures</th>
                   <th className="py-2 pr-3 text-right">Cash Exec %</th>
-                  <th className="py-2">Diagnostic Signal</th>
+                  <th className="py-2 pr-3">Diagnostic Signal</th>
+                  <th className="py-2 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {data.items.map((item) => (
                   <tr
                     key={item.lgu_id}
-                    onClick={() => setSelectedLguId(item.lgu_id)}
+                    onClick={() => onOpenLgu(item.lgu_id)}
                     className="cursor-pointer transition-colors hover:bg-forest-tint/40"
                   >
                     <td className="py-2.5 pr-3">
@@ -240,9 +291,19 @@ export function LguExplorerView() {
                       {formatPhpCompact(item.reported_sef_expenditures_php)}
                     </td>
                     <td className="py-2.5 pr-3 text-right font-semibold tabular-nums">
-                      {formatPct(item.current_year_cash_execution_ratio_pct)}
+                      {(() => {
+                        const sev = getExecutionSeverity(item.current_year_cash_execution_ratio_pct, 50);
+                        return (
+                          <span
+                            title={`Execution tier: ${sev.label}`}
+                            className={`inline-block rounded border px-2 py-0.5 text-[11px] font-semibold ${sev.lightBadgeClass}`}
+                          >
+                            {formatPct(item.current_year_cash_execution_ratio_pct)}
+                          </span>
+                        );
+                      })()}
                     </td>
-                    <td className="py-2.5">
+                    <td className="py-2.5 pr-3">
                       <StatusBadge
                         label={item.diagnostic_status}
                         tone={
@@ -256,6 +317,19 @@ export function LguExplorerView() {
                             : "ok"
                         }
                       />
+                    </td>
+                    <td className="py-2.5 text-right">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenLgu(item.lgu_id);
+                        }}
+                        aria-label={`Inspect ${item.lgu_name} profile`}
+                        className="rounded border border-forest/30 bg-forest-tint/40 px-2.5 py-1 text-[11px] font-medium text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
+                      >
+                        Inspect
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -277,10 +351,6 @@ export function LguExplorerView() {
             note={data.warnings.provincial_context}
           />
         </div>
-      )}
-
-      {selectedLguId && (
-        <LguProfileDrawer lguId={selectedLguId} onClose={() => setSelectedLguId(null)} />
       )}
     </div>
   );

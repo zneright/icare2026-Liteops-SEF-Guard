@@ -1,7 +1,7 @@
 /** Shared institutional UI primitives for SEF-Guard. */
 
 import React from "react";
-import { AlertTriangle, Info, RefreshCw, ShieldAlert } from "lucide-react";
+import { AlertTriangle, ChevronDown, Info, RefreshCw, ShieldAlert } from "lucide-react";
 
 export function PageHeader({
   title,
@@ -130,6 +130,39 @@ export function WarningBanner({
         <span>{message}</span>
       </div>
     </div>
+  );
+}
+
+export function CollapsibleMethodology({
+  title = "Methodology & Limitations",
+  summary,
+  items,
+}: {
+  title?: string;
+  summary: string;
+  items: Array<{ label: string; text: string }>;
+}) {
+  return (
+    <details className="rounded-lg border border-border bg-surface px-4 py-2.5 text-xs">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-ink">
+        <span className="flex items-center gap-2">
+          <Info className="h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+          <span>
+            <strong className="text-forest">{title}:</strong>{" "}
+            <span className="font-normal text-ink-muted">{summary}</span>
+          </span>
+        </span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
+      </summary>
+      <dl className="mt-3 space-y-2 border-t border-border pt-2.5 text-xs text-ink-muted">
+        {items.map((item) => (
+          <div key={item.label}>
+            <dt className="inline font-semibold text-ink">{item.label}: </dt>
+            <dd className="inline">{item.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 

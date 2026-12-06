@@ -2,11 +2,62 @@
  * Uses strictly isolated mock fixtures to test UI contracts without modifying backend artifacts.
  */
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { api } from "../lib/api";
+import { getExecutionSeverity, getSeverity5Step, SEVERITY_5STEP_HEX } from "../lib/severityScale";
 import type { PovertyPeersResponse } from "../types/api";
+
+const { mockMapRemove, mockFlyTo, mockEaseTo } = vi.hoisted(() => ({
+  mockMapRemove: vi.fn(),
+  mockFlyTo: vi.fn(),
+  mockEaseTo: vi.fn(),
+}));
+
+vi.mock("maplibre-gl/dist/maplibre-gl-worker.mjs?url", () => ({
+  default: "/mock-maplibre-gl-worker.mjs",
+}));
+
+vi.mock("maplibre-gl", () => {
+  class MockMap {
+    private handlers: Record<string, Array<(...args: unknown[]) => void>> = {};
+    addControl = vi.fn();
+    addSource = vi.fn();
+    addLayer = vi.fn();
+    getSource = vi.fn(() => ({ setData: vi.fn() }));
+    getCanvas = vi.fn(() => ({ style: { cursor: "" } }));
+    flyTo = mockFlyTo;
+    easeTo = mockEaseTo;
+    remove = mockMapRemove;
+    on = vi.fn((event: string, ...rest: unknown[]) => {
+      const cb = rest[rest.length - 1] as (...args: unknown[]) => void;
+      if (!this.handlers[event]) this.handlers[event] = [];
+      this.handlers[event].push(cb);
+      if (event === "load") {
+        cb();
+      }
+    });
+  }
+  class MockNavControl {}
+  class MockMarker {
+    setLngLat = vi.fn(() => this);
+    addTo = vi.fn(() => this);
+    remove = vi.fn();
+  }
+  return {
+    Map: MockMap,
+    NavigationControl: MockNavControl,
+    Marker: MockMarker,
+    setWorkerUrl: vi.fn(),
+    default: {
+      Map: MockMap,
+      NavigationControl: MockNavControl,
+      Marker: MockMarker,
+      setWorkerUrl: vi.fn(),
+    },
+  };
+});
 
 const MOCK_HEALTH = {
   status: "ok",
@@ -44,7 +95,7 @@ const MOCK_OVERVIEW = {
     lgus_general_admin_ge_95pct: 745,
     positive_expenditure_lgus: 1593,
     direct_school_spending_total_php: 8782488638.87,
-    direct_school_share_of_total_exp_pct: 25.88,
+    direct_school_share_of_total_exp_pct: 25.87,
   },
   yearly_series_2018_2025: [
     {
@@ -226,9 +277,96 @@ const MOCK_DIAGNOSTICS = {
     within_selected_reference_range: 620,
   },
   by_peer_group: [],
-  sample_flagged_lgus: [],
+  sample_flagged_lgus: [
+    {
+      lgu_id: "davao del sur::davao city::city",
+      lgu_name: "Davao City",
+      province: "Davao Del Sur",
+      region: "Region XI",
+      lgu_type: "City",
+      peer_group_id: "CLUSTER_6",
+      current_year_cash_execution_ratio_pct: 42.5,
+      direct_school_spending_share_pct: 2.0,
+      general_administration_share_pct: 98.0,
+      triggers: ["Cash execution < 50%", "General Administration >= 95%"],
+      suggested_human_review: "Verify FDP Form 11 and LSB expenditure schedules.",
+    },
+  ],
   human_review_guidance: ["Thresholds are exploratory policy simulation parameters."],
   warnings: { human_oversight: "All diagnostic outputs require human review." },
+};
+
+const MOCK_LGU_DETAIL = {
+  provenance: { source_datasets: ["lgu_sef_2009_2025.parquet"], reference_period: "FY2023", geographic_grain: "LGU" },
+  lgu: {
+    lgu_id: "davao del sur::davao city::city",
+    fiscal_year: 2023,
+    region: "Region XI",
+    region_raw: "Region XI",
+    province: "Davao Del Sur",
+    lgu_name: "Davao City",
+    lgu_type: "City",
+    reported_sef_collections_php: 500000000,
+    reported_sef_expenditures_php: 212500000,
+    net_unspent_sef_proxy_php: 287500000,
+    current_year_cash_execution_ratio_pct: 42.5,
+    exceeds_100pct_carryover_note: false,
+    direct_school_spending_php: 4250000,
+    direct_school_spending_share_pct: 2.0,
+    general_administration_php: 208250000,
+    general_administration_share_pct: 98.0,
+    general_administration_concentration_flag: true,
+    zero_execution_flag: false,
+    has_negative_component_flag: false,
+    insufficient_data_flag: false,
+    diagnostic_status: "Review Recommended",
+    sre_total_current_operating_income_php: 12000000000,
+    sre_unit_normalization_rule: "raw_nominal_php_2009_2025",
+    poverty_peer_context: {
+      peer_group_id: "CLUSTER_6",
+      cluster_number: 6,
+      cluster_label: "Cluster 6 (<10% family poverty)",
+      is_ncr_contextual: false,
+      provincial_fam_pov_pct_2023: 7.4,
+      cv_2023_reliability_bracket: "> 20",
+      peer_median_execution_pct: 78.99,
+      peer_iqr_execution_pp: 45.7,
+      peer_count: 659,
+      warning: "Provincial poverty context — not municipality-specific.",
+    },
+    expenditure_components_php: { "General Administration": 208250000, "Elementary Schools": 4250000 },
+    history_2018_2025: [
+      { fiscal_year: 2023, is_preliminary: false, rpt_sef_php: 500000000, total_sef_exp_php: 212500000, net_unspent_proxy_php: 287500000, cash_execution_ratio_pct: 42.5, gen_admin_share_pct: 98.0 },
+      { fiscal_year: 2025, is_preliminary: true, rpt_sef_php: 520000000, total_sef_exp_php: 200000000, net_unspent_proxy_php: 320000000, cash_execution_ratio_pct: 38.46, gen_admin_share_pct: 97.5 },
+    ],
+  },
+  three_pillar_diagnostic: {
+    pillar_1_cash_execution: {
+      current_year_cash_execution_ratio_pct: 42.5,
+      net_unspent_sef_proxy_php: 287500000,
+      zero_execution_flag: false,
+      exceeds_100pct_carryover_note: false,
+      peer_median_execution_pct: 78.99,
+      peer_iqr_execution_pp: 45.7,
+    },
+    pillar_2_reporting_disaggregation: {
+      general_administration_share_pct: 98.0,
+      general_administration_concentration_flag: true,
+      direct_school_spending_share_pct: 2.0,
+      reporting_note: "Reporting-granularity flag only.",
+    },
+    pillar_3_fiscal_scale_context: {
+      sre_total_current_operating_income_php: 12000000000,
+      sre_unit_normalization_rule: "raw_nominal_php_2009_2025",
+      poverty_peer_context: {},
+    },
+  },
+  calculation_explanation: {
+    current_year_cash_execution_ratio_pct: "212,500,000 / 500,000,000 * 100 = 42.50%",
+  },
+  warnings: {
+    human_oversight: "All diagnostic outputs require human review.",
+  },
 };
 
 describe("SEF-Guard Five-View Application", () => {
@@ -238,52 +376,317 @@ describe("SEF-Guard Five-View Application", () => {
     vi.spyOn(api, "getOverview").mockResolvedValue(MOCK_OVERVIEW);
     vi.spyOn(api, "getRegionalContext").mockResolvedValue(MOCK_REGIONAL);
     vi.spyOn(api, "getLgus").mockResolvedValue(MOCK_LGUS);
+    vi.spyOn(api, "getLguDetail").mockResolvedValue(MOCK_LGU_DETAIL);
     vi.spyOn(api, "getPovertyPeers").mockResolvedValue(MOCK_PEERS);
     vi.spyOn(api, "getDiagnostics").mockResolvedValue(MOCK_DIAGNOSTICS);
   });
 
-  it("renders Overview with separate aggregate/median KPIs and separate World Bank national context", async () => {
+  it("NOAH 3D Priority Map Default: renders 3D MapLibre map, 3D/2D toggle, flyTo transitions, live rule sliders, 5 layers, and cleans up on unmount", async () => {
+    mockMapRemove.mockClear();
+    mockFlyTo.mockClear();
+    mockEaseTo.mockClear();
+    const { unmount } = render(<App />);
+    await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
+    expect(screen.getByRole("heading", { name: "SEF-Guard Decision Workbench" })).toBeInTheDocument();
+    expect(screen.getByLabelText("What SEF-Guard DSS Does")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Hide DSS workflow guide/i }));
+    expect(screen.getByRole("button", { name: /Show DSS workflow guide/i })).toBeInTheDocument();
+    expect(screen.getByText(/NAMRIA \/ PSA \/ UN OCHA/i)).toBeInTheDocument();
+
+    // Test 3D / 2D pitch toggle + Color Coding & 3D Height planning toggles
+    fireEvent.click(screen.getByRole("button", { name: /3D Extrusion ON/i }));
+    expect(mockEaseTo).toHaveBeenCalledWith(expect.objectContaining({ pitch: 0 }));
+    expect(screen.getByRole("button", { name: /2D Flat View/i })).toBeInTheDocument();
+    expect(screen.getByLabelText("Interactive Map Color-Coding Legend")).toBeInTheDocument();
+    expect(screen.getByText("Needs Attention")).toBeInTheDocument();
+    expect(getExecutionSeverity(30, 50).hex).toBe(SEVERITY_5STEP_HEX[0]);
+    expect(getExecutionSeverity(95, 50).hex).toBe(SEVERITY_5STEP_HEX[4]);
+    expect(getSeverity5Step(41, [40, 44, 47, 50]).hex).toBe(SEVERITY_5STEP_HEX[1]);
+    fireEvent.click(screen.getByRole("button", { name: /^5-Step$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^LGUs <50%$/i }));
+    expect(screen.getByText(/Clinic Demand/i)).toBeInTheDocument();
+
+    // One-click policy preset + customizable live policy rule sliders trigger /api/diagnostics
+    fireEvent.click(screen.getByRole("button", { name: /Strict \(<75%\)/i }));
+    await waitFor(() =>
+      expect(api.getDiagnostics).toHaveBeenCalledWith(
+        expect.objectContaining({ exec_threshold_pct: 75, include_exploratory_score: false })
+      )
+    );
+    fireEvent.change(screen.getByLabelText("Execution Flag Threshold"), { target: { value: "65" } });
+    await waitFor(() =>
+      expect(api.getDiagnostics).toHaveBeenCalledWith(
+        expect.objectContaining({ exec_threshold_pct: 65, include_exploratory_score: false })
+      )
+    );
+
+    // Switch through all 5 verified metric layers (including 2024 FLEMMS cross-sectional notice)
+    fireEvent.click(screen.getByRole("button", { name: /SEF Collections \(₱\)/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Grade 6 NAT \(MPS\)/i }));
+    expect(screen.getByText(/Regional-Grain Context/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /2024 FLEMMS \(%\)/i }));
+    expect(screen.getByText(/2024 FLEMMS Cross-Sectional Notice/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /SHS NER \(%\)/i }));
+
+    // Selecting BARMM triggers smooth flyTo + rich Regional Intelligence Panel + filtered LGUs
+    fireEvent.change(screen.getByLabelText("Filter by region"), { target: { value: "BARMM" } });
+    await waitFor(() => expect(screen.getByLabelText("Selected Region Intelligence")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: /Export Regional Brief/i })).toBeInTheDocument();
+    expect(screen.getByText(/Suggested Action:/i)).toBeInTheDocument();
+    expect(mockFlyTo).toHaveBeenCalled();
+    expect(api.getLgus).toHaveBeenCalledWith(expect.objectContaining({ region: "BARMM" }));
+
+    // Open LGU Policy Dossier directly from floating Priority Queue
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Open Decision Brief for Bacolod-Kalawi/i })).toBeInTheDocument()
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Open Decision Brief for Bacolod-Kalawi/i }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: /LGU Profile Details/i })).toBeInTheDocument());
+    expect(screen.getByLabelText("Peer Comparison Visual Bar")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Print Brief/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Open Full DSS Analysis/i })).toBeInTheDocument();
+
+    unmount();
+    expect(mockMapRemove).toHaveBeenCalled();
+  }, 15000);
+
+  it("Evidence & Policy Lab: renders National Summary, Poverty Peers, Regional Education, and Policy Simulator with all Phase 3 safeguards", async () => {
     render(<App />);
-    await waitFor(() => expect(screen.getByText("SEF Accountability Overview")).toBeInTheDocument());
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /Evidence & Policy/i }));
+
+    // Sub-tab 1: National Summary
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "National Intelligence Overview" })).toBeInTheDocument()
+    );
     expect(screen.getByText("Aggregate Cash Execution Ratio")).toBeInTheDocument();
-    expect(screen.getByText("Median LGU Cash Execution Ratio")).toBeInTheDocument();
+    expect(screen.getAllByText(/25\.87%/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/413 LGUs < 50%/i)).toBeInTheDocument();
+    expect(screen.getByText(/745 of 1,593 LGUs/i)).toBeInTheDocument();
     expect(screen.getByText(/National-Level Contextual Reference Only/i)).toBeInTheDocument();
     expect(screen.getByText("91%")).toBeInTheDocument();
-  });
 
-  it("shows clear backend connection error state without mock fallback when overview fails", async () => {
-    vi.spyOn(api, "getOverview").mockRejectedValue(new Error("Unable to connect to SEF-Guard backend"));
-    render(<App />);
-    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
-    expect(screen.getByText(/Backend Data Unavailable/i)).toBeInTheDocument();
-  });
-
-  it("navigates to LGU Explorer, Poverty Peers, Regional Context, and Diagnostics with required warnings", async () => {
-    render(<App />);
-    await waitFor(() => expect(screen.getByText("SEF Accountability Overview")).toBeInTheDocument());
-
-    // View 2: LGU Explorer
-    fireEvent.click(screen.getByRole("button", { name: /SEF Execution Explorer/i }));
-    await waitFor(() => expect(screen.getByText("Bacolod-Kalawi")).toBeInTheDocument());
-
-    // View 3: Poverty Peers
-    fireEvent.click(screen.getByRole("button", { name: /Poverty Peer Benchmarking/i }));
-    await waitFor(() => expect(screen.getByText(/Empty in 2023/i)).toBeInTheDocument());
+    // Sub-tab 2: Poverty Peers
+    fireEvent.click(screen.getByRole("tab", { name: /Poverty Peers/i }));
+    await waitFor(() => expect(screen.getAllByText(/Empty in 2023/i).length).toBeGreaterThanOrEqual(1));
     expect(screen.getByText(/NCR Separate Context/i)).toBeInTheDocument();
     expect(screen.getByText(/Provincial poverty context — not municipality-specific/i)).toBeInTheDocument();
 
-    // View 4: Regional Context
-    fireEvent.click(screen.getByRole("button", { name: /Education Need & Regional/i }));
+    // Sub-tab 3: Regional Education
+    fireEvent.click(screen.getByRole("tab", { name: /Regional Education/i }));
     await waitFor(() => expect(screen.getByText(/2024 FLEMMS uses a revised methodology/i)).toBeInTheDocument());
     expect(screen.getByText(/Regional education and learning indicators are contextual regional measures/i)).toBeInTheDocument();
 
-    // View 5: Policy Simulator & Diagnostics (exploratory score off by default)
-    fireEvent.click(screen.getByRole("button", { name: /Policy Simulator & Diagnostics/i }));
+    // Sub-tab 4: Policy Simulator (exploratory SEF-Score disabled by default)
+    fireEvent.click(screen.getByRole("tab", { name: /Policy Simulator/i }));
     await waitFor(() => expect(screen.getByText(/Opt-In: Preview Exploratory SEF-Score/i)).toBeInTheDocument());
     const checkbox = screen.getByRole("checkbox") as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
     expect(api.getDiagnostics).toHaveBeenCalledWith(
       expect.objectContaining({ include_exploratory_score: false })
     );
+
+    // Brand mark returns cleanly to 3D Priority Map
+    fireEvent.click(screen.getByRole("button", { name: /SEF-Guard Home/i }));
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "SEF-Guard Decision Workbench" })).toBeInTheDocument()
+    );
+  });
+
+  it("Data & Reports Library: renders 6 dataset categories, derived exports, verified policy links, and 4 printable report generators", async () => {
+    render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /Data & Reports/i }));
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Data & Policy Library" })).toBeInTheDocument());
+    expect(screen.getByText(/Verified Dataset Catalog \(6 Categories\)/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Download National Brief/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Download BARMM Brief/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Download Session Brief/i })).toBeInTheDocument();
+    const worldBankPdfUrl =
+      "https://documents1.worldbank.org/curated/en/099090524085540633/pdf/P179209-b0057b3a-fd8c-476a-a1c6-271b276117ff.pdf";
+    expect(
+      screen.getAllByRole("link").find((link) => link.getAttribute("href") === worldBankPdfUrl)
+    ).toBeInTheDocument();
+  });
+
+  it("shows clear backend connection error state without mock fallback when overview fails", async () => {
+    vi.spyOn(api, "getOverview").mockRejectedValue(new Error("Unable to connect to SEF-Guard backend"));
+    render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /Evidence & Policy/i }));
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+    expect(screen.getByText(/Backend Data Unavailable/i)).toBeInTheDocument();
+  });
+
+  it("3-Tab LGU Decision Brief & Session Review Tray: ticks checklist, selects disposition, copies brief, shows Reviewed badge, and manages Session Tray", async () => {
+    render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /Evidence & Policy/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Policy Simulator/i }));
+    await waitFor(() => expect(screen.getByText("Davao City")).toBeInTheDocument());
+
+    // Open shared 3-tab drawer via accessible Inspect button
+    fireEvent.click(screen.getByRole("button", { name: /Inspect Davao City profile/i }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: /LGU Profile Details/i })).toBeInTheDocument());
+    expect(api.getLguDetail).toHaveBeenCalledWith("davao del sur::davao city::city");
+
+    // Tab 1: Decision & Action
+    expect(screen.getByRole("tab", { name: /1\. Decision & Action/i })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText(/Human Verification Checklist/i)).toBeInTheDocument();
+    expect(screen.getByText(/Session-only human review notes — not an official SGLG rating/i)).toBeInTheDocument();
+    expect(screen.getByText(/60–90-day cycle/i)).toBeInTheDocument();
+
+    // Tick a checklist item, pick disposition, enter note, and copy brief
+    const dialog = screen.getByRole("dialog", { name: /LGU Profile Details/i });
+    const firstCheck = within(dialog).getAllByRole("checkbox")[0] as HTMLInputElement;
+    fireEvent.click(firstCheck);
+    expect(firstCheck.checked).toBe(true);
+
+    fireEvent.change(within(dialog).getByLabelText(/Non-Binding Human Disposition/i), {
+      target: { value: "Verify FDP Form 11 / LIFT Reporting" },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/Optional Reviewer Note/i), {
+      target: { value: "Confirm Q4 FDP Form 11 schedules" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: /Copy Decision Brief/i }));
+    await waitFor(() => expect(screen.getByText(/Decision Brief Copied/i)).toBeInTheDocument());
+
+    // Tab 2: Spending & History (FY2025 Prelim visible)
+    fireEvent.click(screen.getByRole("tab", { name: /2\. Spending & History/i }));
+    await waitFor(() => expect(screen.getByText(/2025 \(Prelim\)/i)).toBeInTheDocument());
+
+    // Tab 3: Peers & Formulas
+    fireEvent.click(screen.getByRole("tab", { name: /3\. Peers & Formulas/i }));
+    await waitFor(() => expect(screen.getByText(/Methodology & Exact Formulas/i)).toBeInTheDocument());
+
+    // Escape dismissal returns to Policy Simulator with Reviewed badge & topbar count
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByText("Reviewed")).toBeInTheDocument();
+    expect(screen.getByText("Reviewed: 1 LGU")).toBeInTheDocument();
+
+    // Open Session Review Tray, copy combined brief, then remove review
+    fireEvent.click(screen.getByRole("button", { name: /Open Session Review Tray/i }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: /Session Review Tray/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /Copy Combined Human Review Brief/i }));
+    await waitFor(() => expect(screen.getByText(/Combined Brief Copied/i)).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /Remove Davao City from session reviews/i }));
+    await waitFor(() => expect(screen.getByText("Reviewed: 0 LGUs")).toBeInTheDocument());
+  });
+
+  it("Cross-View Workflows: Regional Education & Poverty Peers filter LGU Directory and jump back cleanly", async () => {
+    render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /Evidence & Policy/i }));
+
+    // Regional Education -> BARMM -> View Region LGUs -> LGU Directory filtered by BARMM
+    fireEvent.click(screen.getByRole("tab", { name: /Regional Education/i }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /View Region LGUs for BARMM/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /View Region LGUs for BARMM/i }));
+    await waitFor(() =>
+      expect(api.getLgus).toHaveBeenCalledWith(expect.objectContaining({ region: "BARMM" }))
+    );
+
+    // Back button returns to National & Policy Lab -> Poverty Peers -> NCR District Context -> LGU Directory
+    fireEvent.click(screen.getByRole("button", { name: /^Back$/i }));
+    await waitFor(() => expect(screen.getByRole("tab", { name: /Poverty Peers/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("tab", { name: /Poverty Peers/i }));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Inspect LGUs in NCR District Context/i })).toBeInTheDocument()
+    );
+    expect(screen.queryByRole("button", { name: /Inspect LGUs in Cluster 1/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Inspect LGUs in NCR District Context/i }));
+    await waitFor(() =>
+      expect(api.getLgus).toHaveBeenCalledWith(
+        expect.objectContaining({ peer_group: "NCR_CONTEXTUAL_CLUSTER_6" })
+      )
+    );
+
+    // Open LGU drawer from Directory, switch to Tab 3, and jump to Poverty Peers
+    fireEvent.click(screen.getByRole("button", { name: /Inspect Bacolod-Kalawi profile/i }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: /LGU Profile Details/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("tab", { name: /3\. Peers & Formulas/i }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Compare Cluster 6 Peers/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /Compare Cluster 6 Peers/i }));
+    await waitFor(() => expect(screen.getByText(/All Six Official PSA Poverty Clusters/i)).toBeInTheDocument());
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("DSS Decision Engine: runs 4-stage visual analysis, shows clickable official evidence URLs, records human decision, and offers Visual Executive Report download", async () => {
+    render(<App />);
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    fireEvent.click(within(nav).getByRole("button", { name: /DSS Decision Engine/i }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: /SEF-Guard DSS Decision Engine/i })).toBeInTheDocument()
+    );
+    await waitFor(() =>
+      expect(screen.getByText(/Seven Separate Auditable Flags & Transparent Formulas/i)).toBeInTheDocument()
+    );
+    expect(screen.getByLabelText("DSS Verdict")).toBeInTheDocument();
+    expect(screen.getByText(/Priority Tier: P1/i)).toBeInTheDocument();
+    expect(screen.getByText(/P1 because execution 42\.50% < 50% AND net unspent/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Specific Action Plan/i })).toBeInTheDocument();
+    expect(screen.getByLabelText("Risk Color Legend")).toBeInTheDocument();
+    expect(screen.getAllByText(/Risk: (High|Watch|Clear|No data)/i)).toHaveLength(7);
+
+    // Clickable official evidence URLs are rendered
+    const evidenceSection = screen.getByLabelText("Stage 3: Supporting Evidence and Official Verification URLs");
+    expect(within(evidenceSection).getByText("https://fdpp.dilg.gov.ph/")).toBeInTheDocument();
+    expect(within(evidenceSection).getByText("https://blgf.gov.ph/")).toBeInTheDocument();
+    expect(
+      within(evidenceSection).getByText("https://www.officialgazette.gov.ph/1991/10/10/republic-act-no-7160/")
+    ).toBeInTheDocument();
+
+    // Capture a human review decision and verify topbar Reviewed badge increments
+    fireEvent.click(screen.getByRole("button", { name: /^Review Required$/i }));
+    await waitFor(() => expect(screen.getByText(/Reviewed: 1 LGU/i)).toBeInTheDocument());
+
+    // Visual Executive Decision Report button is ready
+    expect(
+      screen.getByRole("button", { name: /Download Visual Executive Decision Report/i })
+    ).toBeInTheDocument();
+  });
+
+  it("Priority Queue Analyze in DSS opens the selected LGU in the Decision Engine", async () => {
+    render(<App />);
+    const lguId = "lanao del sur::bacolod kalawi::municipality";
+    const lguDetail = {
+      ...MOCK_LGU_DETAIL,
+      lgu: { ...MOCK_LGU_DETAIL.lgu, lgu_id: lguId, lgu_name: "Bacolod-Kalawi" },
+    };
+    vi.spyOn(api, "getLguDetail").mockResolvedValue(lguDetail);
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Analyze in DSS for Bacolod-Kalawi/i })).toBeInTheDocument()
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Analyze in DSS for Bacolod-Kalawi/i }));
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: /SEF-Guard DSS Decision Engine/i })).toBeInTheDocument()
+    );
+    await waitFor(() => expect(screen.getByLabelText("Select LGU to Analyze")).toHaveValue(lguId));
+    expect(screen.getByLabelText("DSS Verdict")).toBeInTheDocument();
+  });
+
+  it("LGU dossier Open Full DSS Analysis navigates to the selected LGU", async () => {
+    const lguId = "lanao del sur::bacolod kalawi::municipality";
+    const lguDetail = {
+      ...MOCK_LGU_DETAIL,
+      lgu: { ...MOCK_LGU_DETAIL.lgu, lgu_id: lguId, lgu_name: "Bacolod-Kalawi" },
+    };
+    vi.spyOn(api, "getLguDetail").mockResolvedValue(lguDetail);
+    render(<App />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: /Open Decision Brief for Bacolod-Kalawi/i })).toBeInTheDocument()
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Open Decision Brief for Bacolod-Kalawi/i }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: /LGU Profile Details/i })).toBeInTheDocument());
+    fireEvent.click(screen.getByRole("button", { name: /Open Full DSS Analysis/i }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: /SEF-Guard DSS Decision Engine/i })).toBeInTheDocument()
+    );
+    await waitFor(() => expect(screen.getByLabelText("Select LGU to Analyze")).toHaveValue(lguId));
   });
 });

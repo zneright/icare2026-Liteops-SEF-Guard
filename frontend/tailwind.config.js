@@ -4,23 +4,40 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: "#F7F7F4",
+        canvas: "#FBFBF9",
         surface: "#FFFFFF",
-        "surface-muted": "#F1F3EE",
-        border: "#E2E4DF",
-        ink: "#1C2421",
-        "ink-muted": "#52605A",
+        "surface-muted": "#F4F4F0",
+        border: "#E5E5E0",
+        ink: "#111827",
+        "ink-muted": "#57534E",
         forest: {
-          DEFAULT: "#1B4D3E",
-          light: "#276B56",
-          tint: "#EBF3F0",
+          DEFAULT: "#0F4C3A",
+          light: "#19664F",
+          tint: "#ECF5F1",
+        },
+        teal: {
+          DEFAULT: "#0F766E",
+          tint: "#EBF6F5",
+        },
+        sky: {
+          DEFAULT: "#0369A1",
+          tint: "#EDF6FC",
+        },
+        violet: {
+          DEFAULT: "#5B21B6",
+          tint: "#F4F0FC",
+        },
+        coral: {
+          DEFAULT: "#B91C1C",
+          tint: "#FDF2F2",
         },
         earth: {
           DEFAULT: "#6B4E3D",
-          tint: "#F5EFEA",
+          tint: "#F7F3EE",
         },
       },
       fontFamily: {
+        serif: ["Georgia", "Cambria", '"Times New Roman"', "Times", "serif"],
         sans: [
           "Inter",
           "Segoe UI",

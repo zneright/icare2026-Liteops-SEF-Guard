@@ -1,159 +1,233 @@
-/** Persistent desktop sidebar + responsive mobile drawer + compact institutional topbar. */
+/** Project NOAH-Inspired Application Shell.
+ * Deep-slate geospatial command header (#0B1320) + edge-to-edge full-viewport 3D map canvas
+ * on the Priority Workbench tab, and clean centered reading margins on analytical/library tabs.
+ */
 
 import React, { useState } from "react";
-import {
-  BarChart3,
-  BookOpen,
-  Building2,
-  Menu,
-  Scale,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { ArrowLeft, Menu, X } from "lucide-react";
 
+export type WorkspaceTab = "map" | "dss" | "directory" | "lab" | "library";
 export type ViewId =
+  | WorkspaceTab
+  | "welcome"
   | "overview"
   | "lgu-explorer"
   | "poverty-peers"
   | "regional-context"
   | "diagnostics";
 
-interface NavItem {
-  id: ViewId;
-  label: string;
-  shortDesc: string;
-  icon: React.ComponentType<{ className?: string }>;
-}
+export const WORKSPACE_LABELS: Record<WorkspaceTab, string> = {
+  map: "3D Priority Map",
+  dss: "DSS Decision Engine",
+  directory: "LGU Directory",
+  lab: "Evidence & Policy",
+  library: "Data & Reports",
+};
 
-export const NAV_ITEMS: NavItem[] = [
-  { id: "overview", label: "Overview", shortDesc: "National SEF & WB context", icon: BarChart3 },
-  { id: "lgu-explorer", label: "SEF Execution Explorer", shortDesc: "1,715 LGU profiles", icon: Building2 },
-  { id: "poverty-peers", label: "Poverty Peer Benchmarking", shortDesc: "6-cluster & NCR peers", icon: Scale },
-  { id: "regional-context", label: "Education Need & Regional", shortDesc: "17-region NAT/FLEMMS/NER", icon: BookOpen },
-  { id: "diagnostics", label: "Policy Simulator & Diagnostics", shortDesc: "3 pillars & human review", icon: SlidersHorizontal },
+const NAV_TABS: Array<{ id: WorkspaceTab; label: string }> = [
+  { id: "map", label: "3D Priority Map" },
+  { id: "dss", label: "DSS Decision Engine" },
+  { id: "directory", label: "LGU Directory" },
+  { id: "lab", label: "Evidence & Policy" },
+  { id: "library", label: "Data & Reports" },
 ];
 
 export function ApplicationShell({
-  activeView,
-  onSelectView,
+  activeTab,
+  onSelectTab,
+  onReturnHome,
+  canGoBack = false,
+  onGoBack,
+  trailItems = [],
+  reviewedCount = 0,
+  onOpenSessionTray,
   apiConnected,
   children,
 }: {
-  activeView: ViewId;
-  onSelectView: (view: ViewId) => void;
+  activeTab: WorkspaceTab;
+  onSelectTab: (tab: WorkspaceTab) => void;
+  onReturnHome: () => void;
+  canGoBack?: boolean;
+  onGoBack?: () => void;
+  trailItems?: string[];
+  reviewedCount?: number;
+  onOpenSessionTray?: () => void;
   apiConnected: boolean | null;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  const renderNav = () => (
-    <nav aria-label="Primary navigation" className="space-y-1">
-      {NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const active = item.id === activeView;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => {
-              onSelectView(item.id);
-              setMobileOpen(false);
-            }}
-            aria-current={active ? "page" : undefined}
-            className={`flex w-full items-start gap-2.5 rounded-md px-3 py-2.5 text-left transition-colors ${
-              active
-                ? "bg-forest text-white"
-                : "text-ink hover:bg-surface-muted"
-            }`}
-          >
-            <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${active ? "text-white" : "text-forest"}`} aria-hidden="true" />
-            <div className="min-w-0">
-              <div className="text-xs font-semibold leading-tight">{item.label}</div>
-              <div className={`mt-0.5 text-[11px] leading-tight ${active ? "text-emerald-100" : "text-ink-muted"}`}>
-                {item.shortDesc}
-              </div>
-            </div>
-          </button>
-        );
-      })}
-    </nav>
-  );
+  const isFullBleedMap = activeTab === "map";
+  const showContextTrail = !isFullBleedMap && (canGoBack || trailItems.length > 0);
 
   return (
-    <div className="min-h-screen bg-canvas text-ink">
-      {/* Compact Topbar */}
-      <header className="sticky top-0 z-30 border-b border-border bg-surface">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 lg:px-6">
-          <div className="flex items-center gap-3">
+    <div className={`min-h-screen ${isFullBleedMap ? "bg-[#0A1424] text-slate-100" : "bg-canvas text-ink"}`}>
+      {/* Project NOAH-Inspired Deep-Slate Geospatial Header */}
+      <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0B1320] text-white">
+        <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-6 px-4 lg:px-6">
+          <div className="flex items-center gap-6">
             <button
               type="button"
               aria-label="Toggle navigation menu"
               onClick={() => setMobileOpen((v) => !v)}
-              className="rounded border border-border p-1.5 text-ink hover:bg-surface-muted lg:hidden"
+              className="p-1 text-slate-300 hover:text-white focus:outline-none md:hidden"
             >
-              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded bg-forest text-xs font-bold text-white">
+
+            <button
+              type="button"
+              onClick={() => {
+                onReturnHome();
+                setMobileOpen(false);
+              }}
+              aria-label="SEF-Guard Home — Return to 3D Priority Map"
+              className="flex items-center gap-2.5 text-left focus:outline-none"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded bg-teal-600 text-xs font-bold tracking-tight text-white">
                 SG
-              </div>
-              <div>
-                <div className="text-sm font-semibold leading-tight text-ink">SEF-Guard</div>
-                <div className="hidden text-[11px] leading-tight text-ink-muted sm:block">
-                  Local Education Finance Accountability &amp; Decision Support
-                </div>
-              </div>
-            </div>
+              </span>
+              <span className="flex items-baseline gap-2">
+                <span className="font-serif text-lg font-bold tracking-tight text-white">
+                  SEF-Guard
+                </span>
+                <span className="hidden text-[10px] font-semibold uppercase tracking-widest text-teal-400 sm:inline">
+                  PH SEF Intelligence
+                </span>
+              </span>
+            </button>
+
+            <nav aria-label="Primary navigation" className="hidden h-14 items-stretch gap-5 md:flex">
+              {NAV_TABS.map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => onSelectTab(tab.id)}
+                    aria-current={active ? "page" : undefined}
+                    className={`inline-flex items-center border-b-2 text-xs font-medium tracking-wide transition-colors focus:outline-none ${
+                      active
+                        ? "border-teal-400 font-semibold text-white"
+                        : "border-transparent text-slate-400 hover:border-slate-600 hover:text-slate-100"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </nav>
           </div>
 
-          <div className="flex items-center gap-3 text-xs">
-            <span className="hidden rounded border border-border bg-surface-muted px-2 py-0.5 text-[11px] text-ink-muted md:inline">
-              ICARE 2026 Policy Hackathon Prototype
-            </span>
+          {/* Right Utilities */}
+          <div className="flex items-center gap-4 text-xs">
+            {onOpenSessionTray && (
+              <button
+                type="button"
+                onClick={onOpenSessionTray}
+                aria-label={`Open Session Review Tray (${reviewedCount} LGUs reviewed)`}
+                className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus:outline-none ${
+                  reviewedCount > 0
+                    ? "border-teal-500/50 bg-teal-500/15 text-teal-300 hover:bg-teal-500/25"
+                    : "border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-800"
+                }`}
+              >
+                Reviewed: {reviewedCount} {reviewedCount === 1 ? "LGU" : "LGUs"}
+              </button>
+            )}
+
             <span
-              className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 text-[11px] font-medium ${
+              title={
                 apiConnected === true
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  ? "Connected to local FastAPI service"
                   : apiConnected === false
-                  ? "border-amber-300 bg-amber-50 text-amber-900"
-                  : "border-border bg-surface-muted text-ink-muted"
-              }`}
+                  ? "Backend offline"
+                  : "Checking service"
+              }
+              className="inline-flex items-center gap-1.5 text-[11px] text-slate-400"
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
+                className={`h-2 w-2 rounded-full ${
                   apiConnected === true
-                    ? "bg-emerald-600"
+                    ? "bg-emerald-400"
                     : apiConnected === false
-                    ? "bg-amber-600"
-                    : "bg-slate-400"
+                    ? "bg-amber-400"
+                    : "bg-slate-500"
                 }`}
               />
-              {apiConnected === true ? "API Connected" : apiConnected === false ? "API Offline" : "Checking API"}
+              <span className="hidden sm:inline">
+                {apiConnected === true ? "FY2023 Live" : apiConnected === false ? "Offline" : "…"}
+              </span>
             </span>
           </div>
         </div>
       </header>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation */}
       {mobileOpen && (
-        <div className="border-b border-border bg-surface p-4 lg:hidden">
-          {renderNav()}
+        <div className="border-b border-slate-800 bg-[#0F1A2B] px-4 py-3 text-slate-200 md:hidden">
+          <div className="flex flex-col gap-2">
+            {NAV_TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    onSelectTab(tab.id);
+                    setMobileOpen(false);
+                  }}
+                  className={`py-1.5 text-left text-xs ${
+                    active ? "font-semibold text-teal-400" : "text-slate-300"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      {/* Main Desktop Shell */}
-      <div className="mx-auto flex max-w-[1440px]">
-        <aside className="hidden w-64 shrink-0 border-r border-border bg-surface p-4 lg:block">
-          {renderNav()}
-          <div className="mt-6 rounded-md border border-border bg-canvas p-3 text-[11px] leading-relaxed text-ink-muted">
-            <div className="font-semibold text-ink">Human Oversight Notice</div>
-            SEF-Guard provides exploratory decision-support signals for Local School Boards and
-            oversight agencies. Flags never establish corruption, waste, or misconduct.
-          </div>
-        </aside>
+      {/* Full-Bleed 3D Map Mode OR Clean Centered Reading Mode */}
+      {isFullBleedMap ? (
+        <main className="relative h-[calc(100vh-56px)] w-full overflow-hidden">{children}</main>
+      ) : (
+        <main className="mx-auto max-w-[1400px] px-4 py-6 lg:px-8">
+          {showContextTrail && (
+            <div
+              aria-label="Navigation context trail"
+              className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5 text-xs text-ink-muted"
+            >
+              <div className="flex items-center gap-2">
+                {trailItems.map((segment, idx) => (
+                  <React.Fragment key={`${segment}-${idx}`}>
+                    {idx > 0 && <span aria-hidden="true">/</span>}
+                    <span className={idx === trailItems.length - 1 ? "font-medium text-ink" : undefined}>
+                      {segment}
+                    </span>
+                  </React.Fragment>
+                ))}
+              </div>
+              {canGoBack && onGoBack && (
+                <button
+                  type="button"
+                  onClick={onGoBack}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-forest"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  Back
+                </button>
+              )}
+            </div>
+          )}
+          {children}
 
-        <main className="min-w-0 flex-1 px-4 py-6 lg:px-8">{children}</main>
-      </div>
+          <footer className="mt-10 border-t border-border pt-4 text-[11px] text-ink-muted">
+            SEF-Guard · Evidence-based Special Education Fund decision support (BLGF LIFT, PSA 2023 Poverty Tables, DepEd PSY Ch. 10).
+            Diagnostic flags are non-punitive signals requiring human verification and never establish corruption, waste, or official SGLG compliance.
+          </footer>
+        </main>
+      )}
     </div>
   );
 }
