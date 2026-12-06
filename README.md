@@ -17,13 +17,13 @@ Under Republic Act No. 7160 (Local Government Code of 1991, Sections 98–100, 2
 At the same time, **413 LGUs (24.3%)** executed below 50% (including **112 LGUs** reporting ₱0 expenditure despite positive collections), while **₱22.94 billion (67.57%)** of total reported SEF spending was booked under *General Administration*—with **745 of 1,593 positive-expenditure LGUs (46.77%)** recording ≥95% under that single category. Raw national rankings fail to separate legitimate multi-year carryovers, lump-sum reporting practices, and severe property-tax base inequality across provinces.
 
 ### The SEF-Guard Solution
-**SEF-Guard** is an open-source, reproducible, **human-reviewed Decision Support System (DSS)** that transforms Bureau of Local Government Finance (BLGF), Philippine Statistics Authority (PSA), and Department of Education (DepEd) data into an actionable five-view policy workspace:
+**SEF-Guard** is an open-source, reproducible, **human-reviewed Decision Support System (DSS)**. It turns Bureau of Local Government Finance (BLGF), Philippine Statistics Authority (PSA) and Department of Education (DepEd) data into five steps:
 
-1. **Overview** — National FY2023 KPIs (separating peso-weighted aggregate vs. equal-weighted LGU median execution), FY2018–FY2025\* trends, top 10 regional SEF concentration, and a visually separated national World Bank context panel.
-2. **SEF Execution Explorer & LGU Profile** — Searchable, server-paginated table of all 1,715 FY2023 LGUs with slide-over LGU profiles showing exact formula transparency, 12-category expenditure breakdowns, FY2018–FY2025\* history, and Three-Pillar Diagnostic cards.
-3. **Poverty Peer Benchmarking** — Cluster-adjusted peer comparisons using PSA Table 15's six official poverty clusters (preserving empty Clusters 1–2 in 2023 and separating the National Capital Region [NCR]) with LGU-type filters, interquartile ranges (P25–P75), and PSA Coefficient of Variation (CV) reliability badges.
-4. **Education Need & Regional Context** — Strictly 17-region scatter and table views comparing regional SEF execution with separate selectable DepEd National Achievement Test (NAT), 2024 Functional Literacy, Education and Mass Media Survey (FLEMMS), and Net Enrolment Rate (NER) indicators.
-5. **Policy Simulator & Diagnostics** — Interactive cash-execution and General Administration threshold sliders operationalizing the non-aggregated **Three-Pillar Diagnostic Profile** alongside an opt-in exploratory SEF-Score disabled by default.
+1. **Situation Map** — A 3D map of the 17 regions (SEF execution, collections, NAT, 2024 FLEMMS, SHS NER) with a cutoff slider, a regional panel, and a live Triage Queue sidebar.
+2. **Triage Queue** — Every one of the 1,715 FY2023 LGUs is placed on exactly one track by a published, versioned rulebook ([backend/dss/rulebook_v1.json](backend/dss/rulebook_v1.json)): **Check filing**, **Hold clinic**, **Fix reporting**, or **Monitor**. LGUs are ranked by the peso gap against LGUs with the same poverty level, and chronic cases (below the cutoff in FY2021, FY2022 and FY2023) are marked.
+3. **Case File** — For one LGU: the verdict and the rule behind it, **what would change it** (counterfactuals), the evidence (peer median, FY2018–2025 history, where spending was booked), the intervention options with lead office and legal basis, and the **decision your office records** as a case with an append-only audit trail and a PDF action plan.
+4. **Clinic Planner** — "We can run N clinics this cycle." SEF-Guard fills them from the Hold clinic track in a fixed order (urgent first, then peso gap), with an optional cap per region, and shows who waits and why. It also shows the **FY2023 → FY2024 check of the rules**: LGUs flagged on FY2023 data were about 4× more likely to still be below the cutoff a year later.
+5. **Evidence** — National summary, PSA poverty-peer clusters, regional education context, data downloads, and the case register (CSV).
 
 **Intended Beneficiaries:** Public elementary and secondary school learners, teachers, Local School Boards, LGU treasurers and planners, DepEd regional and division offices, the Department of the Interior and Local Government (DILG) Seal of Good Local Governance (SGLG) Secretariat, the Department of Budget and Management (DBM), and civil society transparency observers.
 
@@ -84,23 +84,22 @@ SEF-Guard is designed for four primary user groups, each with clear operational 
 
 ### How SEF-Guard Works: Human-in-the-Loop Workflow
 
-SEF-Guard follows a four-step **human-in-the-loop** workflow aligned with the locked Phase 3 methodology and the currently implemented Stage 1 interface:
+The DSS has three parts: a **model base** (the rulebook, triage, counterfactuals, the clinic planner and the backtest, all in [backend/dss/](backend/dss/)), a **data base** (the processed BLGF, PSA and DepEd artifacts), and a **human decision record** (cases stored in SQLite with an audit log that cannot be edited). The rulebook proposes; a named office decides.
 
-#### Step 1 — Scope Selection and Diagnostic Review
-Users begin by selecting their analytical scope using the controls actually implemented in the application:
-- In **Overview**, review national FY2023 totals and the FY2018–FY2025\* historical series (FY2025 explicitly marked preliminary).
-- In **SEF Execution Explorer**, filter the 1,715 FY2023 LGUs by **search keyword (LGU/province)**, **Region (17 regions)**, **LGU Type (Province, City, Municipality)**, **Poverty Peer Context (Clusters 3–6 and NCR District Context)**, and **Diagnostic Status Flag** (`Execution < 50%`, `Zero Execution`, `General Admin ≥ 95%`, `Insufficient / Anomalous`), plus sorting controls.
-- In **Poverty Peer Benchmarking**, filter peer groups by **LGU Type**.
-- In **Policy Simulator & Diagnostics**, adjust the **Cash Execution Review Threshold slider (30%–90%, default 50%)** and **General Administration Concentration slider (20%–100%, default 95%)** to test policy sensitivity before interpreting counts. *(Note: Multi-year filtering on the LGU table is not implemented in Stage 1; FY2023 is the primary benchmark, while FY2018–FY2025\* LGU history is displayed inside each LGU's slide-over profile.)*
+#### Step 1 — Situation and Triage
+- The **Situation Map** is a 3D terrain map of the Philippines (Terrarium elevation tiles, hillshade, dark terrain or satellite ground). Each of the 1,712 placed LGUs is a hexagon column: **height** is its net unspent SEF (or its peso gap to poverty peers), **colour** is its rulebook track (violet check filing, red hold clinic, blue fix reporting, green monitor). Provincial governments are hollow crowns. Hover a column for its card, click it for the profile; hover a queue row to light its column, click to fly there. "Show only the 40-clinic plan" dims every LGU that is not in the plan. A 2D mode and the older 17-region map remain available; if the tile servers are offline, the shapes from the SEF-Guard API still draw.
+- Pick a cutoff (default 50% execution, 95% General Administration). Click a region to see its brief.
+- In the **Triage Queue**, the four track cards double as filters. Further filters: region, LGU type, poverty peer cluster, chronic only, urgent only, search. Sort by peer gap (default), net unspent, execution, or track.
+- The rules, in order: no filing or ₱0 reported spend → **Check filing**; execution below the cutoff → **Hold clinic** (urgent if net unspent ≥ ₱50M or chronic); General Administration share at or above its cutoff → **Fix reporting**; otherwise **Monitor**.
 
 #### Step 2 — Regional Education-Need and SEF Context
-In **Education Need & Regional Context**, users compare regional FY2023 SEF execution against **separate** regional education indicators across the 17 standard administrative regions (excluding the Philippines national total and Negros Island Region [NIR] for balanced comparison):
+In **Evidence → Regional Education**, users compare regional FY2023 SEF execution against **separate** regional education indicators across the 17 standard administrative regions (excluding the Philippines national total and Negros Island Region [NIR] for balanced comparison):
 - Grade 6 NAT Overall Mean Percentage Score (MPS) — **SY 2021–2022**
 - Grade 10 NAT Overall MPS — **SY 2022–2023**
 - 2024 FLEMMS Functional Literacy — **2024 (Cross-Sectional Only; revised PSA methodology, not comparable to 2019)**
 - Elementary and Senior High School (SHS) Net Enrolment Rates — **SY 2022–2023**
 
-All relationships are strictly exploratory and non-causal. The World Bank–UIS Philippines Learning Poverty Brief (`P179209`) is displayed only as a separate national-context reference in **Overview** and is never joined to LGU or regional rows.
+All relationships are strictly exploratory and non-causal. The World Bank–UIS Philippines Learning Poverty Brief (`P179209`) is displayed only as a separate national-context reference in **Evidence → National Summary** and is never joined to LGU or regional rows.
 
 #### Step 3 — LGU Screening and Poverty-Cluster Peer Benchmarking
 Users inspect individual LGU profiles and compare them against structural peers:
@@ -109,13 +108,18 @@ Users inspect individual LGU profiles and compare them against structural peers:
 - **General Administration Concentration Flag (≥95%):** Interpreted strictly as a **reporting-granularity flag** indicating likely lump-sum BLGF Environment for Local Government Unit Integrated Financial Tools (LIFT) booking—not verified administrative overhead.
 - **Official PSA 2023 Six-Cluster Taxonomy:** Preserves all six official PSA Table 15 clusters (Clusters 1 and 2 have zero observed provinces in 2023 and remain transparently empty), separates NCR as *NCR District Context (Cluster 6)*, shows peer medians and interquartile ranges (P25–P75) only where `n ≥ 10`, displays PSA `CV > 20%` reliability warnings, and reminds users that provincial poverty context is not municipality-specific poverty.
 
-#### Step 4 — Human Verification and Policy Action
-Every dashboard flag is a **prompt for human verification**, never an automated verdict. Authorized officials may then:
-1. Verify source accounting records, BLGF LIFT submissions, and quarterly DILG Full Disclosure Policy (FDP) Form 11 reports.
-2. Review Local School Board budgets, supplemental appropriations, and documentation under DepEd–DBM–DILG–DOF Joint Circular No. 01, s. 2025.
-3. Confirm whether apparent underspending reflects lawful multi-year capital accumulation or prior-year carryover drawdowns.
-4. Investigate local administrative, reporting, or RA 12009 (New Government Procurement Act) procurement bottlenecks without assuming fault.
-5. Convene a **Joint DepEd–DILG–DBM Local School Board Execution Diagnostic Clinic (60–90-day cycle)** where warranted.
+#### Step 4 — Case File, Clinic Plan and Human Decision
+Every track is a **prompt for human verification**, never an automated verdict. In the **Case File**, an office:
+1. Reads the verdict, the rule that fired, and what would change it (for example, "if verified FY2023 spending reaches 50%, the track changes to Monitor").
+2. Picks one option (verify filing, joint DepEd–DILG–DBM LSB clinic over 60–90 days, peer mentoring, reporting reconciliation, or routine monitoring), each with its lead office, legal basis (RA 7160; DepEd–DBM–DILG–DOF JC No. 01, s. 2025; RA 12009) and proof document.
+3. Opens a case naming the responsible office and due date, then moves it through *Open → Verifying records → Clinic scheduled → Resolved* (or *Validated — no action needed*). Only offices and roles are stored; e-mail addresses and phone numbers in notes are removed.
+4. Downloads the LGU action plan PDF, which carries the track, the counterfactual and the recorded decision.
+
+In the **Clinic Planner**, a regional or national office sets how many clinics it can run and exports the list as CSV or PDF. A coverage curve shows what each extra clinic buys (at a 50% cutoff, 7 clinics cover half of the Hold-clinic peso gap, 24 cover 80%, 41 cover 90%), and a chart compares FY2023 flags with FY2024 outcomes.
+
+The **Guide** button in the header walks all five steps (15 stops): it moves between steps, spotlights each part of the screen, can read each card aloud, works with ← / → / Esc, and never writes data.
+
+All three PDFs (LGU action plan, regional brief, clinic plan) are built with ReportLab and Noto Sans (so the peso sign prints): a header band in the track colour, KPI tiles, vector charts (execution history with the cutoff and the poverty-peer range, the coverage curve, track mix), the options table, the recorded decision and a sign-off block, with "Page X of Y" footers.
 
 SEF-Guard **never** automatically penalizes LGUs, files complaints, determines corruption, triggers procurement proceedings, alters government budgets, or issues official SGLG ratings. Human officials retain full responsibility for verification and policy action.
 
@@ -123,15 +127,15 @@ SEF-Guard **never** automatically penalizes LGUs, files complaints, determines c
 
 ### User-to-Dashboard Mapping
 
-| Implemented Dashboard View | Intended Users | Main Purpose in Current Stage 1 Application |
+| Step | Intended Users | Main Purpose |
 |---|---|---|
-| **Overview** | All four user groups | Review national FY2023 SEF totals, aggregate vs. median execution, FY2018–FY2025\* trends, Top 10 regional SEF concentration, and separate national World Bank context. |
-| **SEF Execution Explorer & LGU Profile** | DILG, DepEd, LGU officials, civil society | Search, filter, and sort 1,715 FY2023 LGUs; open slide-over LGU profiles with exact formulas, 12-category spending breakdown, 2018–2025\* history, and Three-Pillar Diagnostic cards. |
-| **Poverty Peer Benchmarking** | DILG, LGU officials, civil society | Compare LGU execution medians and P25–P75 IQRs across PSA's 6 official poverty clusters and NCR by LGU type, with PSA CV reliability warnings. |
-| **Education Need & Regional Context** | DepEd, DBM, DILG | Inspect 17-region SEF scale and execution alongside separate NAT, 2024 FLEMMS, and NER indicators without fabricating a composite need score. |
-| **Policy Simulator & Diagnostics** | DILG, DepEd, DBM, LGU officials | Simulate exploratory execution and General Administration review thresholds under the Three-Pillar Diagnostic Profile and inspect neutral sample review lists. |
+| **Situation Map** | All four user groups | See where SEF execution lags across 17 regions; open a region's brief or the top of the queue. |
+| **Triage Queue** | DILG, DepEd SDOs, regional offices | Every LGU on one rulebook track, ranked by peso gap against poverty peers; filter by region, type, cluster, chronic, urgent. |
+| **Case File** | DILG, DepEd, LGU officials | Verdict, counterfactual, evidence, options and the recorded decision with an audit trail; PDF action plan. |
+| **Clinic Planner** | DILG, DepEd, DBM | Fit the clinics available this cycle to the LGUs that need them most; see who waits; check the rules against FY2024. |
+| **Evidence** | All, including civil society | National summary, poverty-peer clusters, regional education context, data downloads and the case register. |
 
-> **Scope Honesty (Proposed / Future Capabilities Not Implemented in Stage 1):** CSV/Excel export, automated case-management/action queues, role-based user authentication, live BLGF LIFT / FDP Form 11 API ingestion, and municipal-level small-area poverty disaggregation are **proposed future enhancements**, not active Stage 1 features.
+> **Scope honesty (not implemented):** role-based log-in, live BLGF LIFT / FDP Form 11 ingestion, and municipal-level poverty estimates are proposed future work. Cases are stored on the SEF-Guard server (SQLite); there is no multi-user sign-in yet.
 
 ---
 
@@ -169,8 +173,9 @@ Verified directly against `backend/requirements.txt` and `frontend/package.json`
 |---|---|
 | **Data Pipeline** | Python `3.13`, DuckDB `2.0.1`, Pandas `3.1.2`, NumPy `2.5.5`, PyArrow `26.0.1`, OpenPyXL `3.1.5` |
 | **Backend API** | FastAPI `0.165.2`, Uvicorn `0.55.0`, Pydantic `2.14.4` (7 read-only `GET` endpoints; strict local CORS) |
-| **Frontend DSS** | React `19.1.0`, TypeScript `5.8.3`, Vite `6.3.5`, Tailwind CSS `3.4.17`, Recharts `3.11.3`, Lucide React `0.511.0` |
-| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (21 passing integrity & API tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (3 passing smoke/guardrail tests) |
+| **Frontend DSS** | React `19.1.0`, TypeScript `5.8.3`, Vite `6.3.5`, Tailwind CSS `3.4.17`, Recharts `3.11.3`, MapLibre GL `6.21.0` (3D terrain, Terrarium DEM), Lucide React `0.511.0` |
+| **Reports** | ReportLab `5.1.3` with bundled Noto Sans (SIL OFL) |
+| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (49 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (11 workflow tests) |
 | **Policy Note & Visuals** | Deterministic Python SVG generator (`scripts/phase6/generate_policy_note_assets.py`), `pypdf 7.2.0`, `pdfplumber 0.11.11`, local headless Edge PDF rendering |
 
 ---
@@ -183,7 +188,9 @@ SEF-Guard enforces a locked, auditable statistical methodology documented in ful
   1. **Pillar 1 — Cash Execution & Zero-Execution Flag:** `Current-Year Cash Execution Ratio = (Reported SEF Expenditures / Reported SEF Collections) × 100`, paired with `Net Unspent SEF Proxy` and `Gross Positive Unspent Proxy`. Zero-collection (12) and negative-component (2) LGUs are excluded from ratio denominators (`n = 1,701`).
   2. **Pillar 2 — Reporting Disaggregation Status:** Flags LGUs booking `≥ 95%` under *General Administration* as a **reporting-granularity warning**, not verified administrative overhead.
   3. **Pillar 3 — Fiscal Scale & Regional Need Context:** Pairs LGU SEF scale with official provincial poverty cluster context and regional education indicators without collapsing distinct geographic grains.
-  - *Exploratory SEF-Score:* Retained strictly as an **opt-in, disabled-by-default** simulation inside **Policy Simulator & Diagnostics** with an explicit *Reporting-Distorted* badge whenever `General Administration ≥ threshold`.
+  - *No composite score:* the earlier exploratory SEF-Score has been removed. Decisions come from the published rulebook tracks, not from a weighted index.
+- **Decision rules and their check (model base):** one versioned rulebook ([backend/dss/rulebook_v1.json](backend/dss/rulebook_v1.json)) holds every threshold, trigger, track, option and legal basis. The triage is backtested out of sample: of the LGUs below 50% in FY2023, 37.0% were still below 50% in FY2024, against 8.8% of the rest (4.2× more likely). LGUs reporting ₱0 spend were 4.6× more likely, chronic LGUs 2.9×. This is a persistence check, not a causal evaluation.
+- **Clinic Planner:** a deterministic, capacity-constrained allocation over the Hold clinic track: urgent LGUs first (net unspent ≥ ₱50M or chronic), then by peso gap to the poverty-peer median, with an optional cap per region and an option to put chronic LGUs ahead. With 40 clinics the default covers about 90% of the Hold-clinic peso gap; chronic-first covers about 38% but reaches every chronic LGU it can. More capacity never removes an LGU from the list.
 - **Official Six-Cluster Poverty Peer Benchmarking:** Uses PSA Table 15's six fixed 10-percentage-point poverty tiers (2023). Clusters 1 (≥50.0%) and 2 (40.0–49.9%) have zero observed provinces in 2023 and are preserved transparently empty; two verified province aliases (`Mt. Province` and `Cotabato`) yield 99.01% provincial coverage; 17 NCR LGUs are separated as *NCR District Context (Cluster 6)*; peer medians and P25–P75 IQRs require `n ≥ 10`.
 - **Verified Data-Integrity Safeguards:**
   - *Zero Double-Counting:* `Total Expenditures` equals the exact sum of the 12 office columns (max discrepancy `₱0.00`); blind summation doubles totals by `2.0×`.
@@ -277,6 +284,11 @@ $env:ICARE_REPO_PATH = "C:\path\to\ICARE-2026-Policy-Hackathon"
 ```
 Expected output: `[OK]` for `ICARE_REPO_PATH`, SHA-256 verification of all five read-only ICARE parquet sources, and all 6 processed JSON artifacts in `data/processed/`.
 
+Then build the LGU map positions for the 3D map (downloads pinned boundary files from `faeldon/philippines-json-maps` once into `data/cache/geo/`; 1,712 of 1,715 LGUs are placed):
+```powershell
+.\.venv\Scripts\python.exe -m backend.pipeline.build_lgu_geo
+```
+
 ### Step 5 — Start the FastAPI Backend (Terminal 1)
 ```powershell
 .\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000
@@ -296,17 +308,22 @@ Open **`http://127.0.0.1:5173`** (or `http://localhost:5173`) in your browser.
 
 ### Step 7 — Run Automated Verification Checks
 ```powershell
-# From repository root (21 backend integrity, provenance, and API tests):
+# From repository root (49 backend tests: pipeline integrity, provenance, API, rulebook, triage, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
 .\.venv\Scripts\pytest.exe -v tests\
 
-# From frontend/ (3 frontend smoke & guardrail tests + TypeScript production build):
+# From frontend/ (11 workflow tests + TypeScript production build):
 cd frontend
 npm test
 npm run build
 ```
 
+### Where cases are stored
+Case decisions are written to `data/cases/sef_guard_cases.db` (SQLite, git-ignored). Set `SEF_GUARD_CASES_DB` to use another file. The `case_events` table is append-only: database triggers block edits and deletions. Export the register from **Evidence → Data & Downloads** or `GET /api/cases/export.csv` (notes are not exported).
+
 ### Troubleshooting
 - **Missing data / `[FAIL] ICARE_REPO_PATH is missing`:** Confirm `.env` exists in the repo root (or `$env:ICARE_REPO_PATH` is set) and points to the folder containing `datasets/clean/`. Re-run `python -m backend.pipeline.build_artifacts`.
+- **A step shows "Not Found" or the 3D map falls back to 17 regions after updating:** restart Uvicorn so it loads the new routes (`/api/dss/plan`, `/api/dss/plan/curve`, `/api/dss/triage/sensitivity`, `/api/geo/*`), and run `python -m backend.pipeline.build_lgu_geo` once.
+- **The 3D map is blank or slow:** use the 2D button under the map; WebGL must be enabled in the browser.
 - **Frontend shows `API Offline`:** Ensure Uvicorn is running on `http://127.0.0.1:8000` and the frontend is accessed at `http://127.0.0.1:5173` or `http://localhost:5173` (backend CORS strictly permits only these two local Vite origins with `GET`-only access).
 - **Frontend TypeScript or build errors:** Confirm Node.js `v20+` (`node -v`), run `npm install` inside `frontend/` (never install frontend packages in the repo root), and re-run `npm run build`.
 

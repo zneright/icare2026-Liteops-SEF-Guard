@@ -3,6 +3,19 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  build: {
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        // Heavy libraries in their own cacheable chunks; each step is lazy-loaded in App.tsx.
+        manualChunks: {
+          maplibre: ["maplibre-gl"],
+          recharts: ["recharts"],
+          react: ["react", "react-dom"],
+        },
+      },
+    },
+  },
   optimizeDeps: {
     exclude: ["maplibre-gl"],
   },

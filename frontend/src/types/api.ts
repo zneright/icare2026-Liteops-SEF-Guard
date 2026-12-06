@@ -273,8 +273,6 @@ export interface DiagnosticsSimulationResponse {
   parameters: {
     exec_threshold_pct: number;
     ga_threshold_pct: number;
-    include_exploratory_score: boolean;
-    weights: { utilization: number; direct_school: number; admin_efficiency: number };
   };
   is_exploratory_simulation: boolean;
   summary_counts: {
@@ -305,8 +303,6 @@ export interface DiagnosticsSimulationResponse {
     general_administration_share_pct: number | null;
     triggers: string[];
     suggested_human_review: string;
-    exploratory_sef_score?: number | null;
-    exploratory_score_warning?: string;
   }>;
   human_review_guidance: string[];
   warnings: Record<string, string>;
@@ -423,4 +419,367 @@ export interface RegionDssResponse {
   peer_mentors: DssPeerMentorItem[];
   recommendations: DssRecommendationItem[];
   disclaimer: string;
+}
+
+/* ---------------- DSS model base: triage, validation, cases ---------------- */
+
+export type TrackId = "check_filing" | "hold_clinic" | "fix_reporting" | "monitor";
+export type CaseStatus = "open" | "verifying" | "clinic_scheduled" | "resolved" | "validated";
+
+export interface ChronicStatus {
+  window: string;
+  years_evaluated: number;
+  years_below_cutoff: number;
+  is_chronic: boolean;
+  execution_by_year: Record<string, number | null>;
+}
+
+export interface TriageItem {
+  lgu_id: string;
+  lgu_name: string;
+  lgu_type: string;
+  province: string;
+  region: string;
+  peer_group_id: string | null;
+  peer_group_label: string | null;
+  track: TrackId;
+  track_label: string;
+  track_order: number;
+  severity: "high" | "watch" | "clear";
+  urgency: "urgent" | "standard" | null;
+  triggers: string[];
+  trigger_labels: string[];
+  execution_pct: number | null;
+  ga_share_pct: number | null;
+  collections_php: number;
+  expenditures_php: number;
+  net_unspent_php: number;
+  peer_median_execution_pct: number | null;
+  peer_gap_pp: number | null;
+  peer_gap_php: number | null;
+  threshold_gap_php: number | null;
+  chronic: ChronicStatus;
+  rule_version: string;
+  reason: string;
+}
+
+export interface TrackSummary {
+  label: string;
+  lgus: number;
+  urgent: number;
+  net_unspent_php: number;
+  peer_gap_php: number;
+}
+
+export interface TriageSummary {
+  total_lgus: number;
+  chronic_lgus: number;
+  by_track: Record<TrackId, TrackSummary>;
+  /** Track counts per region (absent in older API builds). */
+  by_region?: Record<string, Record<TrackId, number>>;
+}
+
+export interface TriageQueryParams {
+  exec_threshold_pct?: number;
+  ga_threshold_pct?: number;
+  track?: TrackId | "";
+  region?: string;
+  lgu_type?: string;
+  peer_group?: string;
+  chronic_only?: boolean;
+  urgent_only?: boolean;
+  search?: string;
+  sort_by?: "peer_gap_php" | "net_unspent_php" | "execution_pct" | "track";
+  page?: number;
+  page_size?: number;
+}
+
+export interface TriageListResponse {
+  rule_version: string;
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  sort_by: string;
+  summary: TriageSummary;
+  filtered_summary: TriageSummary;
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  items: TriageItem[];
+}
+
+export interface Counterfactual {
+  change: string;
+  amount_php: number;
+  new_track: TrackId;
+  text: string;
+}
+
+export interface InterventionOption {
+  option_id: string;
+  recommended: boolean;
+  title: string;
+  lead_office: string;
+  legal_basis: string;
+  duration_days: number;
+  effort_person_days: number;
+  verification_doc: string;
+  description: string;
+  expected_effect: string;
+}
+
+export interface CaseRecord {
+  case_id: string;
+  lgu_id: string;
+  lgu_name: string;
+  region: string;
+  track: TrackId;
+  chosen_option: string;
+  status: CaseStatus;
+  assigned_office: string;
+  due_date: string | null;
+  disposition: string | null;
+  checklist: string[];
+  notes: string;
+  rule_version: string;
+  exec_threshold_pct: number;
+  ga_threshold_pct: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LguTriageResponse {
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  triage: TriageItem;
+  track_definition: { order: number; label: string; verb: string; severity: string; description: string };
+  counterfactuals: Counterfactual[];
+  options: InterventionOption[];
+  cases: CaseRecord[];
+  safeguards: string[];
+}
+
+export interface ValidationRule {
+  rule_id: string;
+  label: string;
+  flagged_lgus: number;
+  flagged_still_below_pct: number | null;
+  unflagged_below_pct: number | null;
+  lift: number | null;
+  precision_pct: number | null;
+  recall_pct: number | null;
+  confusion: { tp: number; fp: number; fn: number; tn: number };
+}
+
+export interface ValidationResponse {
+  question: string;
+  base_year: number;
+  outcome_year: number;
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  evaluated_lgus: number;
+  excluded_lgus: number;
+  outcome_base_rate_pct: number;
+  rules: ValidationRule[];
+  caveats: string[];
+  rule_version: string;
+}
+
+export interface CaseListResponse {
+  total: number;
+  status_counts: Record<CaseStatus, number>;
+  items: CaseRecord[];
+}
+
+export interface CaseCreateRequest {
+  lgu_id: string;
+  chosen_option: string;
+  assigned_office: string;
+  actor_office: string;
+  due_date?: string | null;
+  notes?: string | null;
+  exec_threshold_pct?: number;
+  ga_threshold_pct?: number;
+}
+
+export interface CaseUpdateRequest {
+  actor_office: string;
+  status?: CaseStatus;
+  chosen_option?: string;
+  assigned_office?: string;
+  due_date?: string | null;
+  disposition?: string;
+  checklist?: string[];
+  notes?: string;
+}
+
+export interface CaseAuditEvent {
+  event_id: number;
+  case_id: string;
+  at: string;
+  actor_office: string;
+  action: string;
+  from_status: string | null;
+  to_status: string | null;
+  detail: Record<string, unknown>;
+}
+
+export interface CaseAuditResponse {
+  case_id: string;
+  append_only: boolean;
+  events: CaseAuditEvent[];
+}
+
+export type PlanRule = "peer_gap" | "threshold_gap" | "net_unspent";
+
+export interface PlanItem {
+  lgu_id: string;
+  lgu_name: string;
+  lgu_type: string;
+  province: string;
+  region: string;
+  peer_group_id: string | null;
+  track: TrackId;
+  urgency: "urgent" | "standard" | null;
+  execution_pct: number | null;
+  peer_median_execution_pct: number | null;
+  peer_gap_php: number | null;
+  threshold_gap_php: number | null;
+  net_unspent_php: number;
+  trigger_labels: string[];
+  reason: string;
+  is_chronic: boolean;
+  priority_value_php: number;
+  rank?: number;
+  why_selected?: string;
+  why_waiting?: string;
+}
+
+export interface PlanQueryParams {
+  clinics: number;
+  region_cap?: number | null;
+  rule?: PlanRule;
+  chronic_first?: boolean;
+  region?: string;
+  exec_threshold_pct?: number;
+  ga_threshold_pct?: number;
+}
+
+export interface ClinicPlanResponse {
+  rule_version: string;
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  inputs: {
+    clinics: number;
+    region_cap: number | null;
+    rule: PlanRule;
+    rule_label: string;
+    chronic_first: boolean;
+    region: string | null;
+  };
+  ordering: string[];
+  summary: {
+    eligible_lgus: number;
+    selected_lgus: number;
+    unused_clinics: number;
+    waiting_lgus: number;
+    region_cap_skipped: number;
+    chronic_selected: number;
+    urgent_selected: number;
+    priority_value_covered_php: number;
+    priority_value_total_php: number;
+    priority_value_covered_pct: number | null;
+    net_unspent_covered_php: number;
+    regions_covered: number;
+    effort_person_days: number;
+    clinic_duration_days: number;
+  };
+  selected: PlanItem[];
+  next_in_line: PlanItem[];
+  by_region: Array<{ region: string; eligible: number; selected: number; priority_value_php: number }>;
+  filing_checks: { lgus: number; note: string; top: PlanItem[] };
+  caveats: string[];
+  available_rules?: Record<PlanRule, string>;
+}
+
+/* ---------- Coverage curve, cutoff sensitivity, 3D map positions ---------- */
+
+export interface PlanCurvePoint {
+  clinics: number;
+  lgus: number;
+  priority_value_covered_php: number;
+  priority_value_covered_pct: number | null;
+  net_unspent_covered_php: number;
+}
+
+export interface PlanCurveResponse {
+  rule_version: string;
+  eligible_lgus: number;
+  priority_value_total_php: number;
+  milestones: { pct_50: number | null; pct_80: number | null; pct_90: number | null };
+  points: PlanCurvePoint[];
+}
+
+export interface SensitivityPoint {
+  exec_threshold_pct: number;
+  by_track: Record<TrackId, number>;
+  urgent: number;
+  chronic: number;
+}
+
+export interface SensitivityResponse {
+  rule_version: string;
+  ga_threshold_pct?: number;
+  points: SensitivityPoint[];
+}
+
+export interface GeoLguPoint {
+  lgu_id: string;
+  lon: number;
+  lat: number;
+  province_psgc: number;
+  lgu_name: string;
+  lgu_type: string;
+  province: string;
+  region: string;
+  track: TrackId;
+  urgency: string;
+  is_chronic: boolean;
+  execution_pct: number | null;
+  peer_median_execution_pct: number | null;
+  peer_gap_php: number | null;
+  net_unspent_php: number | null;
+  collections_php: number | null;
+}
+
+export interface GeoLgusResponse {
+  rule_version: string;
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  source: { repository: string; commit: string; license: string };
+  match_report: {
+    lgus: number;
+    placed: number;
+    placed_pct: number;
+    gate_pct: number;
+    level: "lgu" | "province";
+    methods: Record<string, number>;
+    unplaced_lgu_ids: string[];
+  };
+  points: GeoLguPoint[];
+}
+
+export interface GeoProvinceProps {
+  psgc: number;
+  name: string;
+  region_psgc: number;
+  lgus?: number;
+  hold_clinic?: number;
+  check_filing?: number;
+  fix_reporting?: number;
+  monitor?: number;
+  hold_clinic_share_pct?: number;
+  median_execution_pct?: number | null;
+  net_unspent_php?: number;
+  peer_gap_php?: number;
+}
+
+export interface GeoProvincesResponse {
+  type: "FeatureCollection";
+  features: Array<{ type: "Feature"; properties: GeoProvinceProps; geometry: { type: string; coordinates: unknown } }>;
 }

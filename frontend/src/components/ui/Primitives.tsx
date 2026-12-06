@@ -15,17 +15,19 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+          <h1 className="bg-gradient-to-r from-white to-slate-300 bg-clip-text font-serif text-3xl font-bold tracking-tight text-transparent">
+            {title}
+          </h1>
           {badge && (
-            <span className="rounded bg-forest-tint px-2 py-0.5 text-xs font-medium text-forest">
+            <span className="rounded-full border border-teal/30 bg-teal/10 px-2.5 py-0.5 text-[11px] font-medium text-teal">
               {badge}
             </span>
           )}
         </div>
-        <p className="mt-1 max-w-3xl text-sm text-ink-muted">{subtitle}</p>
+        <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-ink-muted">{subtitle}</p>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -45,12 +47,13 @@ export function MetricCard({
 }) {
   return (
     <div
-      className={`rounded-lg border p-4 ${
-        accent ? "border-forest/30 bg-forest-tint/40" : "border-border bg-surface"
+      className={`relative overflow-hidden rounded-2xl border p-4 shadow-glass backdrop-blur ${
+        accent ? "border-teal/30 bg-teal/10" : "border-white/10 bg-surface/80"
       }`}
     >
-      <div className="text-xs font-medium uppercase tracking-wide text-ink-muted">{label}</div>
-      <div className="mt-1.5 text-2xl font-semibold tabular-nums text-ink">{value}</div>
+      {accent && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-teal to-sky" />}
+      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted">{label}</div>
+      <div className="mt-1.5 text-2xl font-bold tabular-nums text-ink">{value}</div>
       {subtext && <div className="mt-1 text-xs text-ink-muted">{subtext}</div>}
     </div>
   );
@@ -74,7 +77,7 @@ export function ChartContainer({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-lg border border-border bg-surface p-5">
+    <section className="glass p-5">
       <div className="mb-4">
         <h2 className="text-base font-semibold text-ink">{title}</h2>
         {subtitle && <p className="mt-0.5 text-xs text-ink-muted">{subtitle}</p>}
@@ -119,8 +122,8 @@ export function WarningBanner({
 }) {
   const styles =
     tone === "caution"
-      ? "border-amber-300 bg-amber-50 text-amber-950"
-      : "border-slate-300 bg-slate-50 text-slate-900";
+      ? "border-amber-400/40 bg-amber-400/10 text-amber-100"
+      : "border-white/20 bg-white/5 text-slate-100";
   const Icon = tone === "caution" ? AlertTriangle : Info;
   return (
     <div role="note" className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs ${styles}`}>
@@ -174,8 +177,8 @@ export function StatusBadge({
   tone?: "ok" | "caution" | "info" | "neutral";
 }) {
   const classes: Record<string, string> = {
-    ok: "bg-emerald-50 text-emerald-900 border-emerald-200",
-    caution: "bg-amber-50 text-amber-900 border-amber-200",
+    ok: "bg-emerald-400/10 text-emerald-200 border-emerald-400/30",
+    caution: "bg-amber-400/10 text-amber-200 border-amber-400/30",
     info: "bg-sky-50 text-sky-900 border-sky-200",
     neutral: "bg-surface-muted text-ink border-border",
   };
@@ -234,21 +237,21 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="rounded-lg border border-amber-300 bg-amber-50 p-5 text-sm text-amber-950"
+      className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-5 text-sm text-amber-100"
     >
       <div className="flex items-start gap-3">
-        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-800" aria-hidden="true" />
+        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" aria-hidden="true" />
         <div className="flex-1">
           <h2 className="font-semibold">Backend Data Unavailable</h2>
           <p className="mt-1 text-xs leading-relaxed">{message}</p>
-          <p className="mt-2 font-mono text-[11px] text-amber-900">
+          <p className="mt-2 font-mono text-[11px] text-amber-200">
             Start backend: .\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000
           </p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 inline-flex items-center gap-1.5 rounded border border-amber-400 bg-white px-3 py-1.5 text-xs font-medium text-amber-950 hover:bg-amber-100"
+              className="mt-3 inline-flex items-center gap-1.5 rounded border border-amber-400 bg-white/10 px-3 py-1.5 text-xs font-medium text-amber-100 hover:bg-amber-400/20"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Retry Connection
@@ -345,7 +348,7 @@ export function PolicyActionBox({
           <button
             type="button"
             onClick={onCtaClick}
-            className="shrink-0 rounded-md bg-forest px-3.5 py-2 text-xs font-semibold text-white hover:bg-forest/90"
+            className="shrink-0 rounded-md bg-forest px-3.5 py-2 text-xs font-semibold text-canvas hover:bg-forest/90"
           >
             {ctaLabel}
           </button>

@@ -149,14 +149,14 @@ def test_09_deterministic_threshold_simulation(isolated_processed_dir: Path) -> 
     store = ArtifactStore(isolated_processed_dir)
     store.load()
 
-    res1 = store.simulate_diagnostics(exec_threshold_pct=50.0, ga_threshold_pct=95.0, include_exploratory_score=False)
-    res2 = store.simulate_diagnostics(exec_threshold_pct=50.0, ga_threshold_pct=95.0, include_exploratory_score=False)
+    res1 = store.simulate_diagnostics(exec_threshold_pct=50.0, ga_threshold_pct=95.0)
+    res2 = store.simulate_diagnostics(exec_threshold_pct=50.0, ga_threshold_pct=95.0)
     assert res1 == res2
     assert res1["summary_counts"]["below_exec_threshold"] == 413
     assert res1["summary_counts"]["zero_execution"] == 112
     assert res1["summary_counts"]["insufficient_data"] == 14  # 12 zero-coll + 2 neg-component
 
-    res_70 = store.simulate_diagnostics(exec_threshold_pct=70.0, ga_threshold_pct=95.0, include_exploratory_score=False)
+    res_70 = store.simulate_diagnostics(exec_threshold_pct=70.0, ga_threshold_pct=95.0)
     assert res_70["summary_counts"]["below_exec_threshold"] == 685
     assert res_70["summary_counts"]["zero_execution"] == 112  # unaffected by exec threshold
 

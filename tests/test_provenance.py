@@ -21,7 +21,7 @@ def test_neutral_diagnostic_language_across_api(api_client: TestClient) -> None:
         "/api/lgus?page=1&page_size=25",
         "/api/poverty-peers",
         "/api/regional-context",
-        "/api/diagnostics?include_exploratory_score=true",
+        "/api/diagnostics?limit_sample=5",
     ]
     for ep in endpoints:
         body_lower = api_client.get(ep).text.lower()

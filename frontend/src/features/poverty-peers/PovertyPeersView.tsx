@@ -128,14 +128,14 @@ export function PovertyPeersView({
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E4DF" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#1C2421" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#52605A" }} tickFormatter={(v) => `${v}%`} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#E6EDF5" }} />
+                <YAxis tick={{ fontSize: 11, fill: "#9FB0C4" }} tickFormatter={(v) => `${v}%`} />
                 <Tooltip formatter={(val) => [`${Number(val).toFixed(2)}%`, undefined]} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="p25" name="25th Percentile (%)" fill="#A3B9B0" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="median" name="Peer Median (%)" fill="#1B4D3E" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="p75" name="75th Percentile (%)" fill="#6B4E3D" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="p25" name="25th Percentile (%)" fill="#5B6B80" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="median" name="Peer Median (%)" fill="#34D399" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="p75" name="75th Percentile (%)" fill="#D6A77A" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

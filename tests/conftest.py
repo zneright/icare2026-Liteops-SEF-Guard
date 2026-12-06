@@ -53,3 +53,4 @@ def api_client(isolated_processed_dir: Path, tmp_path_factory: pytest.TempPathFa
     app = create_app(processed_dir=isolated_processed_dir, cases_db=cases_db)
     with TestClient(app) as client:
         yield client
+

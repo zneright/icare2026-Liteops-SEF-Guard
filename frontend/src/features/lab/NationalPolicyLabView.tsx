@@ -6,7 +6,7 @@
  * 4. Data & Downloads (FastAPI Integrity Console, SHA-256 hashes, Official Links & Brief Exports)
  */
 
-import type { ExplorerFilterPreset, SessionReviewRecord } from "../../App";
+import type { ExplorerFilterPreset } from "../../App";
 import { OverviewView } from "../overview/OverviewView";
 import { PovertyPeersView } from "../poverty-peers/PovertyPeersView";
 import { RegionalContextView } from "../regional-context/RegionalContextView";
@@ -26,7 +26,6 @@ export function NationalPolicyLabView({
   onSelectSubTab,
   highlightedPeerGroup,
   highlightedRegion,
-  sessionReviews = [],
   onNavigateToExplorer,
   onOpenMap,
   onOpenDss,
@@ -36,7 +35,6 @@ export function NationalPolicyLabView({
   onSelectSubTab: (sub: LabSubTab) => void;
   highlightedPeerGroup?: string | null;
   highlightedRegion?: string | null;
-  sessionReviews?: SessionReviewRecord[];
   onNavigateToExplorer: (preset: Omit<ExplorerFilterPreset, "nonce">) => void;
   onOpenMap: () => void;
   onOpenDss: () => void;
@@ -47,16 +45,17 @@ export function NationalPolicyLabView({
       {/* Clear 1-Line Purpose Header */}
       <div className="rounded-xl border border-border bg-surface px-4 py-3">
         <div className="text-[11px] font-bold uppercase tracking-wider text-forest">
-          Step 4 · Proof &amp; Sources
+          Step 5 · Evidence
         </div>
         <p className="mt-0.5 text-xs text-ink-muted">
-          Big-picture evidence behind every LGU Action Plan: national FY2023 SEF totals, fair poverty-peer comparisons, 17-region education context, and auditable government data downloads.
+          Big-picture evidence behind every triage track and case file: national FY2023 SEF totals, fair poverty-peer comparisons, 17-region education context, and auditable government data downloads.
         </p>
       </div>
 
       {/* Clean 4-Tab Evidence & Sources Switcher */}
       <div
         role="tablist"
+        data-tour="lab-tabs"
         aria-label="Proof and Sources sections"
         className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3"
       >
@@ -71,7 +70,7 @@ export function NationalPolicyLabView({
               onClick={() => onSelectSubTab(t.id)}
               className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-forest ${
                 active
-                  ? "border-forest bg-forest text-white shadow-sm"
+                  ? "border-forest bg-forest text-canvas shadow-sm"
                   : "border-border bg-surface text-ink-muted hover:text-ink"
               }`}
             >
@@ -119,7 +118,7 @@ export function NationalPolicyLabView({
       )}
 
       {activeSubTab === "sources" && (
-        <DataPolicyLibraryView sessionReviews={sessionReviews} />
+        <DataPolicyLibraryView />
       )}
     </div>
   );

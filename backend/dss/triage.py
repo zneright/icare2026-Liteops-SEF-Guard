@@ -347,6 +347,10 @@ def summarize(items: list[dict[str, Any]]) -> dict[str, Any]:
         b["urgent"] += 1 if t["urgency"] == "urgent" else 0
         b["net_unspent_php"] += max(0.0, t["net_unspent_php"])
         b["peer_gap_php"] += t["peer_gap_php"] or 0.0
+    by_region: dict[str, dict[str, int]] = {}
+    for t in items:
+        r = by_region.setdefault(t["region"], {tid: 0 for tid in rb["tracks"]})
+        r[t["track"]] += 1
     for b in by_track.values():
         b["net_unspent_php"] = round(b["net_unspent_php"], 2)
         b["peer_gap_php"] = round(b["peer_gap_php"], 2)
@@ -354,4 +358,28 @@ def summarize(items: list[dict[str, Any]]) -> dict[str, Any]:
         "total_lgus": len(items),
         "chronic_lgus": sum(1 for t in items if "chronic_low_execution" in t["triggers"]),
         "by_track": by_track,
+        "by_region": dict(sorted(by_region.items())),
     }
+
+
+def sensitivity(
+    records: list[dict[str, Any]],
+    *,
+    ga_threshold_pct: float,
+    start: int = 30,
+    stop: int = 90,
+    step: int = 5,
+) -> list[dict[str, Any]]:
+    """LGUs per track as the execution cutoff moves (GA cutoff fixed)."""
+    out = []
+    for thr in range(start, stop + 1, step):
+        summ = summarize(triage_all(records, float(thr), ga_threshold_pct))
+        out.append(
+            {
+                "exec_threshold_pct": thr,
+                "by_track": {k: v["lgus"] for k, v in summ["by_track"].items()},
+                "urgent": sum(v["urgent"] for v in summ["by_track"].values()),
+                "chronic": summ["chronic_lgus"],
+            }
+        )
+    return out

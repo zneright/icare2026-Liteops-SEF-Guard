@@ -158,7 +158,7 @@ export function RegionalContextView({
             onClick={() => setIndicator(key)}
             className={`rounded border px-3 py-1.5 font-medium transition-colors ${
               indicator === key
-                ? "border-forest bg-forest text-white"
+                ? "border-forest bg-forest text-canvas"
                 : "border-border bg-canvas text-ink hover:bg-surface-muted"
             }`}
           >
@@ -179,22 +179,22 @@ export function RegionalContextView({
         <div className="h-80 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 16, right: 28, bottom: 20, left: 10 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E4DF" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
               <XAxis
                 type="number"
                 dataKey="execPct"
                 name="SEF Cash Execution"
                 unit="%"
                 domain={[45, 105]}
-                tick={{ fontSize: 11, fill: "#52605A" }}
-                label={{ value: "FY2023 Regional Aggregate SEF Execution (%)", position: "bottom", fontSize: 11, fill: "#52605A" }}
+                tick={{ fontSize: 11, fill: "#9FB0C4" }}
+                label={{ value: "FY2023 Regional Aggregate SEF Execution (%)", position: "bottom", fontSize: 11, fill: "#9FB0C4" }}
               />
               <YAxis
                 type="number"
                 dataKey="yVal"
                 name={meta.label}
-                tick={{ fontSize: 11, fill: "#52605A" }}
-                label={{ value: meta.unit, angle: -90, position: "insideLeft", fontSize: 11, fill: "#52605A" }}
+                tick={{ fontSize: 11, fill: "#9FB0C4" }}
+                label={{ value: meta.unit, angle: -90, position: "insideLeft", fontSize: 11, fill: "#9FB0C4" }}
               />
               <ZAxis type="number" dataKey="collectionsPhp" range={[60, 420]} name="SEF Collections" />
               <Tooltip
@@ -225,16 +225,16 @@ export function RegionalContextView({
                   );
                 }}
               />
-              <Scatter name="Regions" data={scatterPoints} fill="#1B4D3E" fillOpacity={0.9}>
+              <Scatter name="Regions" data={scatterPoints} fill="#34D399" fillOpacity={0.9}>
                 {scatterPoints.map((pt) => (
                   <Cell
                     key={pt.region}
                     fill={getSeverity5Step(pt.execPct, METRIC_BREAKS.exec_pct).hex}
-                    stroke="#0F172A"
+                    stroke="#E6EDF5"
                     strokeWidth={1}
                   />
                 ))}
-                <LabelList dataKey="region" position="top" style={{ fontSize: 10, fill: "#1C2421" }} />
+                <LabelList dataKey="region" position="top" style={{ fontSize: 10, fill: "#E6EDF5" }} />
               </Scatter>
             </ScatterChart>
           </ResponsiveContainer>

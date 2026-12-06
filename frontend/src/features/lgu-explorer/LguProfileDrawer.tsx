@@ -1,5 +1,5 @@
-/** Shared 3-Tab LGU Decision Brief Drawer consuming GET /api/lgus/{lgu_id}.
- * Tab 1: Decision & Action (diagnostic summary, interactive checklist, non-binding disposition, Copy Decision Brief).
+/** Shared 3-tab LGU profile drawer consuming GET /api/lgus/{lgu_id}.
+ * Tab 1: Decision & Action (diagnostic summary, interactive checklist, non-binding disposition, Copy summary).
  * Tab 2: Spending & History (FY2023 amounts, 12-category chart, FY2018-FY2025* history).
  * Tab 3: Peers & Formulas (peer context, cross-view links, collapsible exact formulas, source citations).
  * All review selections live strictly in browser memory and never alter diagnostic calculations.
@@ -16,7 +16,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { SessionReviewRecord } from "../../App";
 import { api } from "../../lib/api";
 import {
   formatPct,
@@ -213,16 +212,12 @@ function buildSingleDecisionBrief(
 
 export function LguProfileDrawer({
   lguId,
-  existingReview = null,
-  onSaveReview,
   onClose,
   onInspectPovertyPeers,
   onInspectRegionalContext,
   onOpenDss,
 }: {
   lguId: string;
-  existingReview?: SessionReviewRecord | null;
-  onSaveReview?: (record: SessionReviewRecord) => void;
   onClose: () => void;
   onInspectPovertyPeers?: (peerGroupId: string) => void;
   onInspectRegionalContext?: (region: string) => void;
@@ -233,17 +228,10 @@ export function LguProfileDrawer({
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DrawerTab>("decision");
 
-  const checkedItems = existingReview?.checkedItems ?? [];
-  const reviewOutcome: "Pending" | "Review Required" | "Validated" =
-    existingReview?.disposition.startsWith("[Validated]")
-      ? "Validated"
-      : existingReview?.disposition.startsWith("[Review Required]")
-      ? "Review Required"
-      : "Pending";
-  const disposition =
-    existingReview?.disposition.replace(/^\[(Pending|Review Required|Validated)\]\s*/i, "") ??
-    DISPOSITION_OPTIONS[0];
-  const note = existingReview?.note ?? "";
+  const checkedItems: string[] = [];
+  const reviewOutcome = "Pending";
+  const disposition = DISPOSITION_OPTIONS[0];
+  const note = "";
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -294,23 +282,6 @@ export function LguProfileDrawer({
     } catch {
       // Clipboard may be unavailable in restricted contexts; still confirm action cleanly
     }
-    if (onSaveReview) {
-      onSaveReview({
-        lguId: lgu.lgu_id,
-        lguName: lgu.lgu_name,
-        lguType: lgu.lgu_type,
-        province: lgu.province,
-        region: lgu.region,
-        peerGroupLabel: formatPeerGroupShort(lgu.poverty_peer_context.peer_group_id),
-        fiscalYear: lgu.fiscal_year,
-        executionRatioPct: lgu.current_year_cash_execution_ratio_pct,
-        generalAdminSharePct: lgu.general_administration_share_pct,
-        directSchoolSharePct: lgu.direct_school_spending_share_pct,
-        checkedItems,
-        disposition: `[${reviewOutcome}] ${disposition}`,
-        note,
-      });
-    }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   };
@@ -343,7 +314,7 @@ export function LguProfileDrawer({
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-serif text-xl font-bold text-ink">
-                  {lgu ? `${lgu.lgu_name} (${lgu.lgu_type})` : "LGU Policy Dossier"}
+                  {lgu ? `${lgu.lgu_name} (${lgu.lgu_type})` : "LGU profile"}
                 </h2>
                 {lgu && (
                   <StatusBadge
@@ -354,7 +325,7 @@ export function LguProfileDrawer({
               </div>
               {lgu && (
                 <p className="mt-0.5 text-xs text-ink-muted">
-                  Policy Dossier · FY{lgu.fiscal_year} · {lgu.province} · {lgu.region} ·{" "}
+                  LGU profile · FY{lgu.fiscal_year} · {lgu.province} · {lgu.region} ·{" "}
                   {formatPeerGroupShort(lgu.poverty_peer_context.peer_group_id)}
                 </p>
               )}
@@ -376,7 +347,7 @@ export function LguProfileDrawer({
                 onClick={() => onOpenDss(lgu.lgu_id)}
                 className="inline-flex items-center gap-1.5 rounded-md border border-forest/40 bg-forest-tint/40 px-3 py-1.5 text-xs font-semibold text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
               >
-                Open Full DSS Analysis
+                Open Case File
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -384,7 +355,7 @@ export function LguProfileDrawer({
 
           {/* 3 Clean Drawer Tabs */}
           {lgu && (
-            <div role="tablist" aria-label="LGU Decision Brief sections" className="flex gap-1 border-t border-border pt-2">
+            <div role="tablist" aria-label="LGU profile sections" className="flex gap-1 border-t border-border pt-2">
               {(
                 [
                   { id: "decision", label: "1. Decision & Action" },
@@ -489,16 +460,6 @@ export function LguProfileDrawer({
                     tone={lgu.exceeds_100pct_carryover_note ? "info" : "neutral"}
                   />
                   <StatusBadge label={`Learning Grain: ${lgu.region} Regional Only`} tone="info" />
-                  <StatusBadge
-                    label={`Human Review: ${reviewOutcome}`}
-                    tone={
-                      reviewOutcome === "Validated"
-                        ? "ok"
-                        : reviewOutcome === "Review Required"
-                        ? "caution"
-                        : "neutral"
-                    }
-                  />
                 </div>
               </section>
 
@@ -597,30 +558,20 @@ export function LguProfileDrawer({
                 </ul>
               </section>
 
-              {/* DSS Decision Handoff Card (All Human Verification & Visual Reports Live in DSS Engine) */}
+              {/* Case File handoff: triage verdict, options and the recorded decision live in the Case File */}
               <section
-                aria-label="DSS Decision Engine Handoff"
+                aria-label="Case File handoff"
                 className="rounded-lg border border-forest/30 bg-forest-tint/20 p-4 space-y-3"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-semibold text-forest">
-                      Run Structured DSS Analysis &amp; Human Verification
+                      Triage verdict &amp; recorded decision
                     </h3>
                     <p className="mt-0.5 text-xs text-ink-muted">
-                      Complete the full Priority Verdict, Action Plan, official evidence checks, and color-coded Visual Decision Report inside the dedicated <strong>DSS Decision Engine</strong>.
+                      The rulebook track, what would change it, the intervention options and your office's case record are in the <strong>Case File</strong>.
                     </p>
                   </div>
-                  <StatusBadge
-                    label={`DSS Review: ${reviewOutcome}`}
-                    tone={
-                      reviewOutcome === "Validated"
-                        ? "ok"
-                        : reviewOutcome === "Review Required"
-                        ? "caution"
-                        : "neutral"
-                    }
-                  />
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
@@ -628,9 +579,9 @@ export function LguProfileDrawer({
                     <button
                       type="button"
                       onClick={() => onOpenDss(lgu.lgu_id)}
-                      className="inline-flex items-center gap-1.5 rounded bg-forest px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-forest/90 focus:outline-none focus:ring-2 focus:ring-forest"
+                      className="inline-flex items-center gap-1.5 rounded bg-forest px-3.5 py-1.5 text-xs font-semibold text-canvas hover:bg-forest/90 focus:outline-none focus:ring-2 focus:ring-forest"
                     >
-                      Continue in DSS Decision Engine
+                      Open Case File
                       <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
                   )}
@@ -651,12 +602,12 @@ export function LguProfileDrawer({
                       {copied ? (
                         <>
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          Decision Brief Copied
+                          Summary copied
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          Copy Decision Brief
+                          Copy summary
                         </>
                       )}
                     </button>
@@ -699,11 +650,11 @@ export function LguProfileDrawer({
                   <div className="mt-3 h-52 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={compData} layout="vertical" margin={{ top: 4, right: 16, left: 10, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E4DF" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
                         <XAxis type="number" tick={{ fontSize: 11 }} tickFormatter={(v) => `₱${v}M`} />
                         <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 10 }} />
                         <Tooltip formatter={(val) => [`₱${Number(val).toFixed(3)}M`, "Reported Expenditure"]} />
-                        <Bar dataKey="amountM" fill="#1B4D3E" radius={[0, 3, 3, 0]} />
+                        <Bar dataKey="amountM" fill="#34D399" radius={[0, 3, 3, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

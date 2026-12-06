@@ -6,11 +6,9 @@
 
 import { useEffect, useState } from "react";
 import { BookOpen, Database, Download, ExternalLink, FileText, Printer, Server, ShieldCheck } from "lucide-react";
-import type { SessionReviewRecord } from "../../App";
 import { GEOJSON_PROVENANCE } from "../../data/phRegions17Meta";
 import { api } from "../../lib/api";
 import {
-  downloadCombinedHumanReviewHtml,
   downloadNationalBriefHtml,
   downloadRegionalBriefHtml,
   exportPovertyPeersCsv,
@@ -62,7 +60,7 @@ const DATASET_CATALOG = [
     grain: "Individual LGU (1,715 LGUs)",
     units: "Percentages, boolean review signals",
     format: "Derived JSON (exploratory thresholds — not existing law)",
-    caveat: "Exploratory SEF-Score disabled by default; flags never establish corruption, waste, or official SGLG compliance.",
+    caveat: "No composite score is computed; flags never establish corruption, waste, or official SGLG compliance.",
     exportKey: "overview_json" as const,
   },
   {
@@ -145,11 +143,7 @@ const POLICY_DOCUMENTS = [
   },
 ];
 
-export function DataPolicyLibraryView({
-  sessionReviews,
-}: {
-  sessionReviews: SessionReviewRecord[];
-}) {
+export function DataPolicyLibraryView() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [regional, setRegional] = useState<RegionalContextResponse | null>(null);
@@ -242,7 +236,7 @@ export function DataPolicyLibraryView({
               Every chart, map color, and DSS verdict is computed deterministically by our verified Python + FastAPI analytical pipeline (zero browser fabrication, zero PII, 21 automated backend tests).
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200">
             <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             {health?.artifacts_loaded
               ? `API v${health.version} · ${health.artifact_count} Verified Artifacts Loaded`
@@ -309,7 +303,7 @@ export function DataPolicyLibraryView({
               type="button"
               disabled={!overview}
               onClick={() => overview && downloadNationalBriefHtml(overview)}
-              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-forest px-3 py-1.5 font-medium text-white hover:bg-forest-light disabled:opacity-50"
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-forest px-3 py-1.5 font-medium text-canvas hover:bg-forest-light disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Download National Brief
@@ -339,7 +333,7 @@ export function DataPolicyLibraryView({
               type="button"
               disabled={!selectedRegionObj}
               onClick={() => selectedRegionObj && downloadRegionalBriefHtml(selectedRegionObj)}
-              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-sky px-3 py-1.5 font-medium text-white hover:opacity-90 disabled:opacity-50"
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-sky px-3 py-1.5 font-medium text-canvas hover:opacity-90 disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               Download {selectedRegion} Brief
@@ -348,9 +342,9 @@ export function DataPolicyLibraryView({
 
           <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
             <div>
-              <div className="font-semibold text-teal">3. Individual LGU Decision Brief</div>
+              <div className="font-semibold text-teal">3. LGU action plan (PDF)</div>
               <p className="mt-1 text-ink-muted">
-                Open any LGU from GIS Explorer, LGU Investigation, or Policy Review to use Copy Decision Brief or Print Brief.
+                Open any LGU's Case File and download its action plan, or use Print Brief in the LGU profile.
               </p>
             </div>
             <button
@@ -365,19 +359,18 @@ export function DataPolicyLibraryView({
 
           <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
             <div>
-              <div className="font-semibold text-violet">4. Combined Human Review Brief</div>
+              <div className="font-semibold text-violet">4. Case Register (CSV)</div>
               <p className="mt-1 text-ink-muted">
-                Exports your {sessionReviews.length} session-reviewed LGU{sessionReviews.length === 1 ? "" : "s"} with non-binding dispositions &amp; caveats.
+                Every case recorded in the Case File: LGU, track, chosen option, status, office and due date. Free-text notes are not exported.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => downloadCombinedHumanReviewHtml(sessionReviews)}
-              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-violet px-3 py-1.5 font-medium text-white hover:opacity-90"
+            <a
+              href={api.casesCsvUrl()}
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-violet px-3 py-1.5 font-medium text-canvas hover:opacity-90"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Download Session Brief ({sessionReviews.length})
-            </button>
+              Download Case Register (CSV)
+            </a>
           </div>
         </div>
       </section>

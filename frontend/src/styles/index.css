@@ -5,12 +5,114 @@
 @layer base {
   html {
     font-family: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #FBFBF9;
-    color: #111827;
+    background-color: #070f1d;
+    color: #e6edf5;
+    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
   }
-
+  body {
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(45, 212, 191, 0.07), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(56, 189, 248, 0.06), transparent 60%),
+      #070f1d;
+    min-height: 100vh;
+  }
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+  ::selection {
+    background: rgba(45, 212, 191, 0.35);
+  }
+  :focus-visible {
+    outline: 2px solid #2dd4bf;
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  }
+  input,
+  select,
+  textarea {
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  /* Frosted panel used across all five steps */
+  .glass {
+    @apply rounded-2xl border border-white/10 bg-[#0E1A2B]/80 shadow-glass backdrop-blur-xl;
+  }
+  .glass-strong {
+    @apply rounded-2xl border border-white/10 bg-[#0B1320]/95 shadow-glass backdrop-blur-xl;
+  }
+  .kicker {
+    @apply text-[10px] font-bold uppercase tracking-[0.16em] text-teal;
+  }
+  .sef-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 6px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .sef-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 16px;
+    width: 16px;
+    border-radius: 9999px;
+    background: #2dd4bf;
+    border: 2px solid #042f2e;
+    box-shadow: 0 0 12px rgba(45, 212, 191, 0.8);
+    cursor: pointer;
+  }
+  .sef-range::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border-radius: 9999px;
+    background: #2dd4bf;
+    border: 2px solid #042f2e;
+    cursor: pointer;
+  }
+}
+
+/* Recharts on dark */
+.recharts-default-tooltip {
+  background: rgba(11, 19, 32, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 10px;
+  color: #e6edf5;
+}
+.recharts-tooltip-label {
+  color: #e6edf5 !important;
+}
+.recharts-cartesian-axis-tick-value {
+  fill: #9fb0c4;
+}
+
+/* MapLibre on dark */
+.maplibregl-ctrl-attrib {
+  background: rgba(7, 15, 29, 0.7) !important;
+  color: #9fb0c4;
+}
+.maplibregl-ctrl-attrib a {
+  color: #cbd5e1;
+}
+.maplibregl-popup-content {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.maplibregl-popup-tip {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
   }
 }

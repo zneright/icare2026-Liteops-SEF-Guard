@@ -87,26 +87,26 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     id: "right-panel",
-    badge: "4 / 5 · Priority Queue",
+    badge: "4 / 5 · Triage Queue",
     eyebrow: "Right panel",
-    title: "Biggest unspent balances, first.",
+    title: "Biggest gaps against poverty peers, first.",
     summary:
-      "All 1,715 LGUs are ranked for you. Click a region on the map for its brief, then hit Open Action Plan on any city or town.",
+      "All 1,715 LGUs are sorted onto four tracks and ranked by peso gap against LGUs with the same poverty level. Click a region, then open the Case File for any city or town.",
     voiceScript:
-      "Step four: look at the highlighted Right Panel. All 1,715 local governments are ranked by largest unspent FY2023 SEF balance first. Click any region on the map to view its regional brief, then click Open Action Plan on any city or town.",
+      "Step four: look at the highlighted right panel. Every local government is placed on one of four tracks: check filing, hold a clinic, fix reporting, or monitor. The queue starts with the largest peso gap against poverty peers. Click a region, then open the Case File for any city or town.",
     spotlight: "right",
     placement: "beside-right",
     camera: { center: [124.8, 7.7], zoom: 6.7, pitch: 55, bearing: -12 },
   },
   {
     id: "final-output",
-    badge: "5 / 5 · Action Plan",
+    badge: "5 / 5 · Case File",
     eyebrow: "Evidence-backed · exportable",
-    title: "Get a clear verdict and a PDF.",
+    title: "A verdict, options, and a recorded decision.",
     summary:
-      "Each LGU gets a Priority 1/2/3 verdict with the exact rule behind it, peso gaps vs. peers, an agency action plan, official source links, and a color-coded report.",
+      "Each Case File shows the track and the rule behind it, what would change it, the intervention options, and a case record your office saves with an audit trail.",
     voiceScript:
-      "Step five: your final output. Inside the LGU Action Plan, SEF-Guard produces a transparent Priority 1, 2, or 3 verdict, exact peso and peer gaps, an agency action plan with live official verification links, and a color-coded visual Executive Report ready to save as PDF.",
+      "Step five: the Case File. It shows the track the rulebook assigned and why, what would change it, the intervention options with their lead office and legal basis, and a case record your office saves, with an append-only audit trail and a PDF action plan.",
     spotlight: "none",
     placement: "center",
     camera: { center: [122.1, 12.4], zoom: 5.35, pitch: 48, bearing: -12 },
@@ -613,7 +613,7 @@ export function Guided3DTourOverlay({
                       <div className="mt-0.5 text-[10px] text-slate-400">₱2.37B SEF</div>
                     </div>
                     <span className="rounded-lg bg-teal-500 px-2.5 py-1 text-[10px] font-bold text-slate-950">
-                      Open Action Plan
+                      Case file
                     </span>
                   </div>
                 </div>
@@ -623,7 +623,7 @@ export function Guided3DTourOverlay({
                 <div className="rounded-2xl border border-rose-300/30 bg-rose-950/30 p-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="rounded-full bg-rose-500 px-3 py-1 text-[10px] font-extrabold tracking-wide text-white">
-                      PRIORITY 1 · IMMEDIATE CLINIC
+                      HOLD CLINIC · URGENT
                     </span>
                     <span className="inline-flex items-center gap-1 text-[10px] text-slate-300">
                       <FileBarChart2 className="h-3.5 w-3.5 text-teal-300" aria-hidden="true" />
@@ -631,7 +631,7 @@ export function Guided3DTourOverlay({
                     </span>
                   </div>
                   <div className="mt-2 grid grid-cols-3 gap-1.5 text-center text-[10px] text-slate-200">
-                    {["Rule that fired", "Peso & peer gap", "Agency timeline"].map((t) => (
+                    {["Rule that fired", "What would change it", "Case & audit trail"].map((t) => (
                       <div key={t} className="rounded-lg border border-white/10 bg-white/5 px-1 py-1.5 font-medium">
                         {t}
                       </div>
@@ -717,7 +717,7 @@ export function Guided3DTourOverlay({
                         className="inline-flex items-center gap-1 rounded-full border border-emerald-300/60 bg-emerald-400/15 px-4 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-400/30"
                       >
                         <ListChecks className="h-3.5 w-3.5" aria-hidden="true" />
-                        Action Plan
+                        Triage queue
                       </button>
                     )}
                   </>

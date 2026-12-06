@@ -6,6 +6,8 @@ from urllib.parse import quote
 
 from fastapi.testclient import TestClient
 
+from pdftext import pdf_text
+
 CURRENT_SEF_CIRCULAR = "JC No. 01, s. 2025"
 
 
@@ -91,17 +93,21 @@ def test_region_and_lgu_pdf_reports(api_client: TestClient) -> None:
     region_pdf = api_client.get("/api/dss/region/BARMM/report.pdf")
     assert region_pdf.status_code == 200
     assert region_pdf.headers["content-type"] == "application/pdf"
-    assert region_pdf.content.startswith(b"%PDF-1.4")
+    assert region_pdf.content.startswith(b"%PDF-")
     assert region_pdf.content.rstrip().endswith(b"%%EOF")
     assert 'filename="SEF-Guard_Regional_Action_Plan_BARMM.pdf"' in region_pdf.headers["content-disposition"]
-    assert b"Reviewer Name / Agency" in region_pdf.content
+    region_text = pdf_text(region_pdf.content)
+    assert "Reviewed by (office / role)" in region_text and "Track mix by LGU type" in region_text
+    assert "{PAGES}" not in region_text
 
     lgu_id = _first_lgu_id(api_client, search="Manila City")
     lgu_pdf = api_client.get(f"/api/dss/lgu-pdf/{quote(lgu_id, safe='')}")
     assert lgu_pdf.status_code == 200
-    assert lgu_pdf.content.startswith(b"%PDF-1.4")
-    assert b"s. 2017" not in lgu_pdf.content
-    assert b"Human Verification Required" in lgu_pdf.content
+    assert lgu_pdf.content.startswith(b"%PDF-")
+    lgu_text = pdf_text(lgu_pdf.content)
+    assert "s. 2017" not in lgu_text
+    assert "Human verification and sign-off" in lgu_text
+    assert "What would change this verdict" in lgu_text and "₱" in lgu_text
 
 
 def test_dss_threshold_validation(api_client: TestClient) -> None:

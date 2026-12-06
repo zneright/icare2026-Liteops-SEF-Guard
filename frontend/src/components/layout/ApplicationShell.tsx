@@ -1,32 +1,47 @@
-/** Project NOAH-Inspired Application Shell.
- * Deep-slate geospatial command header (#0B1320) + edge-to-edge full-viewport 3D map canvas
- * on the Priority Workbench tab, and clean centered reading margins on analytical/library tabs.
+/** SEF-Guard application shell ("mission control").
+ * One dark header with a five-step mission stepper, a context chip for the LGU being worked on,
+ * the open-cases counter and the API status. The map step is full-bleed; the other steps sit on a
+ * dimmed outline of the Philippines so the user keeps a sense of place.
  */
 
 import React, { useState } from "react";
-import { ArrowLeft, ArrowRight, Menu, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FolderOpen, Menu, Sparkles, X } from "lucide-react";
+import type { TrackId } from "../../types/api";
+import { MapBackdrop } from "./MapBackdrop";
 
-export type WorkspaceTab = "map" | "dss" | "directory" | "lab";
-export type ViewId =
-  | WorkspaceTab
-  | "overview"
-  | "lgu-explorer"
-  | "poverty-peers"
-  | "regional-context";
+export type WorkspaceTab = "map" | "triage" | "case" | "planner" | "lab";
+export type ViewId = WorkspaceTab | "overview" | "lgu-explorer" | "poverty-peers" | "regional-context";
 
 export const WORKSPACE_LABELS: Record<WorkspaceTab, string> = {
-  map: "Explore Map",
-  dss: "LGU Action Plan",
-  directory: "All 1,715 LGUs",
-  lab: "Proof & Sources",
+  map: "Situation Map",
+  triage: "Triage Queue",
+  case: "Case File",
+  planner: "Clinic Planner",
+  lab: "Evidence",
 };
 
-const NAV_TABS: Array<{ id: WorkspaceTab; step: number; label: string; hint: string }> = [
-  { id: "map", step: 1, label: "Explore Map", hint: "Spot lagging regions in 3D & pick a top unspent city/town" },
-  { id: "dss", step: 2, label: "LGU Action Plan", hint: "Get Priority 1/2/3 verdict, verify records & download PDF report" },
-  { id: "directory", step: 3, label: "All 1,715 LGUs", hint: "Search, filter & compare every city, municipality & province" },
-  { id: "lab", step: 4, label: "Proof & Sources", hint: "National stats, fair poverty peers, regional education & data downloads" },
+export const NAV_TABS: Array<{ id: WorkspaceTab; step: number; label: string; verb: string; hint: string }> = [
+  { id: "map", step: 1, label: "Situation Map", verb: "See", hint: "Where SEF money sits unspent, LGU by LGU, on a 3D terrain map" },
+  { id: "triage", step: 2, label: "Triage Queue", verb: "Sort", hint: "Every LGU on one of four rulebook tracks, biggest peer gap first" },
+  { id: "case", step: 3, label: "Case File", verb: "Decide", hint: "Verdict, evidence, options, and the decision your office records" },
+  { id: "planner", step: 4, label: "Clinic Planner", verb: "Plan", hint: "Fit the clinics you can run to the LGUs that need them most" },
+  { id: "lab", step: 5, label: "Evidence", verb: "Check", hint: "National stats, poverty peers, regional education, data downloads" },
 ];
+
+const TRACK_DOT: Record<TrackId, string> = {
+  check_filing: "bg-violet",
+  hold_clinic: "bg-coral",
+  fix_reporting: "bg-sky",
+  monitor: "bg-forest",
+};
+
+export interface ShellContext {
+  lguName: string;
+  sub?: string;
+  track?: TrackId | null;
+  onOpen?: () => void;
+  onClear?: () => void;
+}
 
 export function ApplicationShell({
   activeTab,
@@ -35,8 +50,11 @@ export function ApplicationShell({
   canGoBack = false,
   onGoBack,
   trailItems = [],
-  reviewedCount = 0,
-  onOpenSessionTray,
+  activeCaseCount = 0,
+  onOpenCasesTray,
+  onStartTour,
+  context,
+  visited = [],
   apiConnected,
   children,
 }: {
@@ -46,26 +64,31 @@ export function ApplicationShell({
   canGoBack?: boolean;
   onGoBack?: () => void;
   trailItems?: string[];
-  reviewedCount?: number;
-  onOpenSessionTray?: () => void;
+  activeCaseCount?: number;
+  onOpenCasesTray?: () => void;
+  onStartTour?: () => void;
+  context?: ShellContext | null;
+  visited?: WorkspaceTab[];
   apiConnected: boolean | null;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const isFullBleedMap = activeTab === "map";
   const showContextTrail = !isFullBleedMap && (canGoBack || trailItems.length > 0);
+  const currIdx = NAV_TABS.findIndex((t) => t.id === activeTab);
 
   return (
-    <div className={`min-h-screen ${isFullBleedMap ? "bg-[#0A1424] text-slate-100" : "bg-canvas text-ink"}`}>
-      {/* Project NOAH-Inspired Deep-Slate Geospatial Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-[#0B1320] text-white">
-        <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-6 px-4 lg:px-6">
-          <div className="flex items-center gap-6">
+    <div className="relative min-h-screen text-ink">
+      {!isFullBleedMap && <MapBackdrop />}
+
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1320]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-[1680px] items-center justify-between gap-4 px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-5">
             <button
               type="button"
               aria-label="Toggle navigation menu"
               onClick={() => setMobileOpen((v) => !v)}
-              className="p-1 text-slate-300 hover:text-white focus:outline-none md:hidden"
+              className="p-1 text-slate-300 hover:text-white md:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -76,141 +99,190 @@ export function ApplicationShell({
                 onReturnHome();
                 setMobileOpen(false);
               }}
-              aria-label="SEF-Guard Home — Return to 3D Priority Map"
-              className="flex items-center gap-2.5 text-left focus:outline-none"
+              aria-label="SEF-Guard Home — Return to Situation Map"
+              className="flex shrink-0 items-center gap-2.5 text-left"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded bg-teal-600 text-xs font-bold tracking-tight text-white">
+              <span className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal to-sky text-xs font-extrabold tracking-tight text-canvas shadow-glow">
                 SG
               </span>
-              <span className="flex items-baseline gap-2">
-                <span className="font-serif text-lg font-bold tracking-tight text-white">
-                  SEF-Guard
-                </span>
-                <span className="hidden text-[10px] font-semibold uppercase tracking-widest text-teal-400 sm:inline">
-                  PH SEF Intelligence
-                </span>
+              <span className="hidden flex-col leading-tight sm:flex">
+                <span className="font-serif text-base font-bold tracking-tight text-white">SEF-Guard</span>
+                <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-teal">SEF decision support</span>
               </span>
             </button>
 
-            <nav aria-label="Primary navigation" className="hidden h-14 items-stretch gap-5 md:flex">
-              {NAV_TABS.map((tab) => {
+            {/* Mission stepper */}
+            <nav aria-label="Primary navigation" className="hidden items-center md:flex" data-tour="stepper">
+              {NAV_TABS.map((tab, i) => {
                 const active = activeTab === tab.id;
+                const done = !active && (visited.includes(tab.id) || i < currIdx);
                 return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => onSelectTab(tab.id)}
-                    aria-current={active ? "page" : undefined}
-                    className={`inline-flex items-center gap-1.5 border-b-2 text-xs font-medium tracking-wide transition-colors focus:outline-none ${
-                      active
-                        ? "border-teal-400 font-semibold text-white"
-                        : "border-transparent text-slate-400 hover:border-slate-600 hover:text-slate-100"
-                    }`}
-                  >
-                    <span
-                      className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${
-                        active ? "bg-teal-500 text-slate-950" : "bg-slate-800 text-slate-400"
+                  <React.Fragment key={tab.id}>
+                    {i > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className={`mx-1 h-px w-4 lg:w-6 ${i <= currIdx ? "bg-teal/70" : "bg-white/15"}`}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onSelectTab(tab.id)}
+                      aria-current={active ? "page" : undefined}
+                      title={tab.hint}
+                      className={`group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-medium transition-all ${
+                        active
+                          ? "bg-teal/15 text-white ring-1 ring-teal/60 shadow-glow"
+                          : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
                       }`}
                     >
-                      {tab.step}
-                    </span>
-                    {tab.label}
-                  </button>
+                      <span
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${
+                          active
+                            ? "bg-teal text-canvas"
+                            : done
+                            ? "bg-teal/20 text-teal"
+                            : "bg-white/5 text-slate-400 ring-1 ring-white/10"
+                        }`}
+                      >
+                        {done ? <Check className="h-3 w-3" aria-hidden="true" /> : tab.step}
+                      </span>
+                      <span className="flex flex-col items-start leading-none">
+                        <span className="hidden text-[9px] font-semibold uppercase tracking-wider text-slate-500 xl:block">
+                          {tab.verb}
+                        </span>
+                        <span>{tab.label}</span>
+                      </span>
+                    </button>
+                  </React.Fragment>
                 );
               })}
             </nav>
           </div>
 
-          {/* Right Utilities */}
-          <div className="flex items-center gap-3 text-xs">
-            <span className="hidden rounded-full border border-teal-500/40 bg-teal-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300 lg:inline-flex">
-              Step {NAV_TABS.find((t) => t.id === activeTab)?.step ?? 1} of {NAV_TABS.length}: {WORKSPACE_LABELS[activeTab]}
-            </span>
-            {onOpenSessionTray && (
+          <div className="flex shrink-0 items-center gap-2 text-xs">
+            {context && (
+              <div
+                className="hidden max-w-[260px] items-center gap-1 rounded-full border border-white/10 bg-white/5 py-0.5 pl-1 pr-1 lg:flex"
+                aria-label="Current LGU"
+              >
+                <button
+                  type="button"
+                  onClick={context.onOpen}
+                  className="flex min-w-0 items-center gap-2 rounded-full px-2 py-0.5 text-left hover:bg-white/5"
+                  title="Open this LGU's Case File"
+                >
+                  <span className={`h-2 w-2 shrink-0 rounded-full ${context.track ? TRACK_DOT[context.track] : "bg-slate-500"}`} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[11px] font-semibold text-white">{context.lguName}</span>
+                    {context.sub && <span className="block truncate text-[9px] text-slate-400">{context.sub}</span>}
+                  </span>
+                </button>
+                {context.onClear && (
+                  <button
+                    type="button"
+                    onClick={context.onClear}
+                    aria-label="Clear current LGU"
+                    className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {onStartTour && (
               <button
                 type="button"
-                onClick={onOpenSessionTray}
-                aria-label={`Open Session Review Tray (${reviewedCount} LGUs reviewed)`}
-                className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors focus:outline-none ${
-                  reviewedCount > 0
-                    ? "border-teal-500/50 bg-teal-500/15 text-teal-300 hover:bg-teal-500/25"
-                    : "border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-800"
+                onClick={onStartTour}
+                aria-label="Start guided tour"
+                className="inline-flex items-center gap-1 rounded-full border border-teal/40 bg-teal/10 px-2.5 py-1 text-[11px] font-semibold text-teal hover:bg-teal/20"
+              >
+                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Guide</span>
+              </button>
+            )}
+
+            {onOpenCasesTray && (
+              <button
+                type="button"
+                onClick={onOpenCasesTray}
+                aria-label={`Open cases (${activeCaseCount} active)`}
+                data-tour="cases"
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  activeCaseCount > 0
+                    ? "border-coral/50 bg-coral/10 text-coral hover:bg-coral/20"
+                    : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
                 }`}
               >
-                Reviewed: {reviewedCount} {reviewedCount === 1 ? "LGU" : "LGUs"}
+                <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                Cases: {activeCaseCount} active
               </button>
             )}
 
             <span
-              title={
-                apiConnected === true
-                  ? "Connected to local FastAPI service"
-                  : apiConnected === false
-                  ? "Backend offline"
-                  : "Checking service"
-              }
+              title={apiConnected === true ? "Connected to the SEF-Guard API" : apiConnected === false ? "Backend offline" : "Checking service"}
               className="inline-flex items-center gap-1.5 text-[11px] text-slate-400"
             >
               <span
                 className={`h-2 w-2 rounded-full ${
                   apiConnected === true
-                    ? "bg-emerald-400"
+                    ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
                     : apiConnected === false
                     ? "bg-amber-400"
                     : "bg-slate-500"
                 }`}
               />
-              <span className="hidden sm:inline">
-                {apiConnected === true ? "FY2023 Live" : apiConnected === false ? "Offline" : "…"}
+              <span className="hidden xl:inline">
+                {apiConnected === true ? "FY2023 live" : apiConnected === false ? "Offline" : "…"}
               </span>
             </span>
           </div>
         </div>
+        {/* thin progress bar under the header */}
+        <div className="h-0.5 w-full bg-white/5" aria-hidden="true">
+          <div
+            className="h-full bg-gradient-to-r from-teal to-sky transition-all duration-700"
+            style={{ width: `${((currIdx + 1) / NAV_TABS.length) * 100}%` }}
+          />
+        </div>
       </header>
 
-      {/* Mobile Navigation */}
       {mobileOpen && (
-        <div className="border-b border-slate-800 bg-[#0F1A2B] px-4 py-3 text-slate-200 md:hidden">
-          <div className="flex flex-col gap-2">
-            {NAV_TABS.map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => {
-                    onSelectTab(tab.id);
-                    setMobileOpen(false);
-                  }}
-                  className={`py-1.5 text-left text-xs ${
-                    active ? "font-semibold text-teal-400" : "text-slate-300"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+        <div className="relative z-20 border-b border-white/10 bg-[#0F1A2B] px-4 py-3 text-slate-200 md:hidden">
+          <div className="flex flex-col gap-1">
+            {NAV_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  onSelectTab(tab.id);
+                  setMobileOpen(false);
+                }}
+                className={`rounded-md px-2 py-1.5 text-left text-xs ${
+                  activeTab === tab.id ? "bg-teal/15 font-semibold text-teal" : "text-slate-300"
+                }`}
+              >
+                {tab.step}. {tab.label}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Full-Bleed 3D Map Mode OR Clean Centered Reading Mode */}
       {isFullBleedMap ? (
-        <main className="relative h-[calc(100vh-56px)] w-full overflow-hidden">{children}</main>
+        <main className="relative h-[calc(100vh-58px)] w-full overflow-hidden bg-[#050B16]">{children}</main>
       ) : (
-        <main className="mx-auto max-w-[1400px] px-4 py-6 lg:px-8">
+        <main className="relative z-10 mx-auto max-w-[1440px] px-4 py-6 lg:px-8">
           {showContextTrail && (
             <div
               aria-label="Navigation context trail"
-              className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5 text-xs text-ink-muted"
+              className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted"
             >
               <div className="flex items-center gap-2">
                 {trailItems.map((segment, idx) => (
                   <React.Fragment key={`${segment}-${idx}`}>
-                    {idx > 0 && <span aria-hidden="true">/</span>}
-                    <span className={idx === trailItems.length - 1 ? "font-medium text-ink" : undefined}>
-                      {segment}
-                    </span>
+                    {idx > 0 && <span aria-hidden="true" className="text-slate-600">/</span>}
+                    <span className={idx === trailItems.length - 1 ? "font-medium text-ink" : undefined}>{segment}</span>
                   </React.Fragment>
                 ))}
               </div>
@@ -218,7 +290,7 @@ export function ApplicationShell({
                 <button
                   type="button"
                   onClick={onGoBack}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:text-forest"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-xs font-medium text-ink hover:border-teal/50 hover:text-teal"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   Back
@@ -226,11 +298,12 @@ export function ApplicationShell({
               )}
             </div>
           )}
-          {children}
 
-          {/* Standardized 5-Step Workflow Next-Step Handoff Bar */}
+          <div key={activeTab} className="animate-fade-up">
+            {children}
+          </div>
+
           {(() => {
-            const currIdx = NAV_TABS.findIndex((t) => t.id === activeTab);
             const curr = NAV_TABS[currIdx];
             const prev = currIdx > 0 ? NAV_TABS[currIdx - 1] : null;
             const next = currIdx >= 0 && currIdx < NAV_TABS.length - 1 ? NAV_TABS[currIdx + 1] : null;
@@ -238,11 +311,11 @@ export function ApplicationShell({
             return (
               <section
                 aria-label="Standardized Workflow Navigation"
-                className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-forest/25 bg-surface p-4 text-xs shadow-sm"
+                className="glass mt-8 flex flex-wrap items-center justify-between gap-3 p-4 text-xs"
               >
                 <div>
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-forest">
-                    Standardized SEF-Guard Workflow · Step {curr.step} of {NAV_TABS.length}
+                  <div className="kicker">
+                    Step {curr.step} of {NAV_TABS.length} · {curr.verb}
                   </div>
                   <div className="mt-0.5 font-medium text-ink">
                     {curr.label}: <span className="font-normal text-ink-muted">{curr.hint}</span>
@@ -253,7 +326,7 @@ export function ApplicationShell({
                     <button
                       type="button"
                       onClick={() => onSelectTab(prev.id)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border bg-canvas px-3 py-1.5 font-medium text-ink hover:bg-surface-muted"
+                      className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-ink hover:bg-white/10"
                     >
                       <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       Step {prev.step}: {prev.label}
@@ -263,7 +336,7 @@ export function ApplicationShell({
                     <button
                       type="button"
                       onClick={() => onSelectTab(next.id)}
-                      className="inline-flex items-center gap-1.5 rounded-md bg-forest px-3.5 py-1.5 font-semibold text-white hover:bg-forest/90"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal to-sky px-3.5 py-1.5 font-semibold text-canvas shadow-glow hover:brightness-110"
                     >
                       Next — Step {next.step}: {next.label}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -274,9 +347,10 @@ export function ApplicationShell({
             );
           })()}
 
-          <footer className="mt-8 border-t border-border pt-4 text-[11px] text-ink-muted">
-            SEF-Guard · Evidence-based Special Education Fund decision support (BLGF LIFT, PSA 2023 Poverty Tables, DepEd PSY Ch. 10).
-            Diagnostic flags are non-punitive signals requiring human verification and never establish corruption, waste, or official SGLG compliance.
+          <footer className="mt-8 border-t border-white/10 pt-4 text-[11px] text-ink-muted">
+            SEF-Guard · Special Education Fund decision support (BLGF LIFT FY2023, PSA 2023 poverty tables, DepEd regional
+            indicators). Tracks are non-punitive prompts for human verification; they never establish corruption, waste or
+            official SGLG compliance.
           </footer>
         </main>
       )}

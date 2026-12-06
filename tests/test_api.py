@@ -74,16 +74,18 @@ def test_regional_context_endpoint(api_client: TestClient) -> None:
 
 
 def test_diagnostics_endpoint_and_validation(api_client: TestClient) -> None:
-    resp = api_client.get("/api/diagnostics?exec_threshold_pct=50&ga_threshold_pct=95&include_exploratory_score=false")
+    resp = api_client.get("/api/diagnostics?exec_threshold_pct=50&ga_threshold_pct=95&limit_sample=25")
     assert resp.status_code == 200
     body = resp.json()
     assert body["is_exploratory_simulation"] is True
     assert body["summary_counts"]["below_exec_threshold"] == 413
     assert all("exploratory_sef_score" not in item for item in body["sample_flagged_lgus"])
 
-    opt_in = api_client.get("/api/diagnostics?include_exploratory_score=true&limit_sample=5")
-    assert opt_in.status_code == 200
-    assert all("exploratory_score_warning" in item for item in opt_in.json()["sample_flagged_lgus"])
+    # The exploratory composite SEF-Score was removed: unknown params are ignored, no score is returned
+    legacy = api_client.get("/api/diagnostics?include_exploratory_score=true&limit_sample=5")
+    assert legacy.status_code == 200
+    assert all("exploratory_sef_score" not in item for item in legacy.json()["sample_flagged_lgus"])
+    assert "weights" not in legacy.json()["parameters"]
 
     bad = api_client.get("/api/lgus?page_size=9999")
     assert bad.status_code == 422

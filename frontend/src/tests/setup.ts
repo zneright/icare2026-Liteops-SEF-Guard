@@ -8,3 +8,7 @@ class ResizeObserverStub {
 }
 
 globalThis.ResizeObserver = ResizeObserverStub;
+
+// Steps are lazy-loaded (React.lazy); the first dynamic import of a chunk is slow under jsdom.
+import { configure } from "@testing-library/react";
+configure({ asyncUtilTimeout: 6000 });

@@ -1,6 +1,6 @@
 /** Unified Non-Punitive Red -> Orange -> Yellow -> Lime -> Green Semantic Severity Scale.
  * Used consistently across the 3D Philippine Map, Priority Queue, LGU Directory,
- * Regional Education tables/scatter plots, Poverty Peers table, and LGU Dossier.
+ * Regional Education tables/scatter plots, Poverty Peers table, and the LGU profile.
  *
  * Strictly diagnostic and non-punitive: colors indicate relative monitoring priority
  * (Needs Attention -> Reference Range), never accusations of misconduct or SGLG penalties.
@@ -26,7 +26,7 @@ export interface SeverityVisual {
   bandIndex: number; // -1 if missing, else 0..4
   hex: string;
   label: string;
-  /** Light-surface pill classes (Tables, Dossier, Regional/Peer views) */
+  /** Light-surface pill classes (Tables, LGU profile, Regional/Peer views) */
   lightBadgeClass: string;
   /** Dark-surface pill classes (NOAH Priority Queue HUD) */
   darkBadgeClass: string;

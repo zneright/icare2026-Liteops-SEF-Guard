@@ -1,19 +1,47 @@
-/** Root SEF-Guard Application ("Subtract to Elevate").
- * 3 Clean Top-Level Workspaces (Map & Watchlist | LGU Directory | National & Policy Lab)
- * + Data & Reports + In-Memory Session Review Tray + Single Root 3-Tab LguProfileDrawer.
+/** Root SEF-Guard application.
+ * Five steps: Situation Map → Triage Queue → Case File → Clinic Planner → Evidence.
+ * Triage comes from the backend rulebook (/api/dss/triage); decisions are case
+ * records with an append-only audit trail (/api/cases).
  */
 
-import { useEffect, useState } from "react";
-import { Check, Copy, Trash2, X } from "lucide-react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Download, X } from "lucide-react";
 import { ApplicationShell, WORKSPACE_LABELS, type WorkspaceTab } from "./components/layout/ApplicationShell";
 import { api } from "./lib/api";
-import { formatPct } from "./lib/format";
-import { GisDssWorkbenchView } from "./features/gis-workbench/GisDssWorkbenchView";
-import { DssDecisionEngineView } from "./features/dss-engine/DssDecisionEngineView";
-import { LguExplorerView } from "./features/lgu-explorer/LguExplorerView";
-import { LguProfileDrawer } from "./features/lgu-explorer/LguProfileDrawer";
-import { NationalPolicyLabView, type LabSubTab } from "./features/lab/NationalPolicyLabView";
+import type { CaseRecord, TrackId } from "./types/api";
+import type { TriagePreset } from "./features/triage/TriageQueueView";
+import type { LabSubTab } from "./features/lab/NationalPolicyLabView";
+import { STATUS_LABELS, TRACK_META, humanizeId, isActiveCase } from "./features/triage/trackMeta";
+import { MissionGuide } from "./features/guide/MissionGuide";
 
+// Each step is its own chunk: the 3D map (maplibre) and the charts (recharts) load only when needed.
+const GisDssWorkbenchView = lazy(() =>
+  import("./features/gis-workbench/GisDssWorkbenchView").then((m) => ({ default: m.GisDssWorkbenchView }))
+);
+const TriageQueueView = lazy(() => import("./features/triage/TriageQueueView").then((m) => ({ default: m.TriageQueueView })));
+const CaseFileView = lazy(() => import("./features/case-file/CaseFileView").then((m) => ({ default: m.CaseFileView })));
+const ClinicPlannerView = lazy(() =>
+  import("./features/planner/ClinicPlannerView").then((m) => ({ default: m.ClinicPlannerView }))
+);
+const NationalPolicyLabView = lazy(() =>
+  import("./features/lab/NationalPolicyLabView").then((m) => ({ default: m.NationalPolicyLabView }))
+);
+const LguProfileDrawer = lazy(() =>
+  import("./features/lgu-explorer/LguProfileDrawer").then((m) => ({ default: m.LguProfileDrawer }))
+);
+
+function StepFallback() {
+  return (
+    <div className="flex h-[50vh] items-center justify-center" role="status" aria-label="Loading step">
+      <div className="flex items-center gap-3 text-xs text-ink-muted">
+        <span className="h-3 w-3 animate-ping rounded-full bg-teal" />
+        Loading…
+      </div>
+    </div>
+  );
+}
+
+/** Cross-view filter hand-off (map, poverty peers, regional education → Triage Queue). */
 export interface ExplorerFilterPreset {
   search?: string;
   region?: string;
@@ -25,48 +53,12 @@ export interface ExplorerFilterPreset {
   nonce: number;
 }
 
-export interface SessionReviewRecord {
-  lguId: string;
-  lguName: string;
-  lguType: string;
-  province: string;
-  region: string;
-  peerGroupLabel: string;
-  fiscalYear: number;
-  executionRatioPct: number | null;
-  generalAdminSharePct: number | null;
-  directSchoolSharePct: number | null;
-  checkedItems: string[];
-  disposition: string;
-  note: string;
-}
-
-function buildCombinedSessionBrief(reviews: SessionReviewRecord[]): string {
-  const lines: string[] = [
-    "SEF-GUARD — SESSION HUMAN REVIEW BRIEF",
-    "Notice: Session-only human review notes — not an official SGLG rating or government record.",
-    "Methodology: FY2023 BLGF LIFT & PSA 2023 Poverty Cluster Context. Flags are non-punitive signals requiring human verification.",
-    `LGUs Reviewed in Session: ${reviews.length}`,
-    "------------------------------------------------------------",
-  ];
-  reviews.forEach((r, idx) => {
-    lines.push(`${idx + 1}. ${r.lguName} (${r.lguType}) — ${r.province}, ${r.region} [${r.peerGroupLabel}]`);
-    lines.push(
-      `   FY${r.fiscalYear} Figures: Cash Execution ${formatPct(r.executionRatioPct)} | General Admin ${formatPct(r.generalAdminSharePct)} | Direct School ${formatPct(r.directSchoolSharePct)}`
-    );
-    lines.push(`   Non-Binding Disposition: ${r.disposition}`);
-    lines.push(
-      `   Reviewer Checklist Items Marked (${r.checkedItems.length}): ${
-        r.checkedItems.length > 0 ? r.checkedItems.join("; ") : "None marked yet"
-      }`
-    );
-    if (r.note.trim()) {
-      lines.push(`   Reviewer Note: ${r.note.trim()}`);
-    }
-    lines.push("");
-  });
-  return lines.join("\n");
-}
+const FLAG_TO_TRACK: Record<string, TrackId> = {
+  zero_execution: "check_filing",
+  missing_data: "check_filing",
+  low_execution: "hold_clinic",
+  ga_concentration: "fix_reporting",
+};
 
 export function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("map");
@@ -74,17 +66,43 @@ export function App() {
   const [tabHistory, setTabHistory] = useState<WorkspaceTab[]>([]);
   const [apiConnected, setApiConnected] = useState<boolean | null>(null);
   const [selectedLguId, setSelectedLguId] = useState<string | null>(null);
-  const [selectedDssLguId, setSelectedDssLguId] = useState<string | null>(null);
-  const [dssMode, setDssMode] = useState<"lgu" | "region">("lgu");
-  const [selectedDssRegion, setSelectedDssRegion] = useState<string>("NCR");
-  const [explorerPreset, setExplorerPreset] = useState<ExplorerFilterPreset | null>(null);
+  const [caseLguId, setCaseLguId] = useState<string | null>(null);
+  const [triagePreset, setTriagePreset] = useState<TriagePreset | null>(null);
   const [highlightedPeerGroup, setHighlightedPeerGroup] = useState<string | null>(null);
   const [highlightedRegion, setHighlightedRegion] = useState<string | null>(null);
+  const [execThreshold, setExecThreshold] = useState(50);
+  const gaThreshold = 95;
 
-  // Strictly in-memory session reviews (zero localStorage/sessionStorage/backend persistence)
-  const [sessionReviews, setSessionReviews] = useState<Record<string, SessionReviewRecord>>({});
-  const [sessionTrayOpen, setSessionTrayOpen] = useState(false);
-  const [copiedCombined, setCopiedCombined] = useState(false);
+  const [cases, setCases] = useState<CaseRecord[]>([]);
+  const [casesVersion, setCasesVersion] = useState(0);
+  const [casesTrayOpen, setCasesTrayOpen] = useState(false);
+  const [visited, setVisited] = useState<WorkspaceTab[]>(["map"]);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [caseContext, setCaseContext] = useState<{ name: string; sub: string; track: TrackId } | null>(null);
+
+  useEffect(() => {
+    setVisited((v) => (v.includes(activeTab) ? v : [...v, activeTab]));
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!caseLguId) {
+      setCaseContext(null);
+      return;
+    }
+    let cancelled = false;
+    api
+      .getLguTriage(caseLguId, execThreshold, gaThreshold)
+      .then((r) => {
+        if (!cancelled)
+          setCaseContext({ name: r.triage.lgu_name, sub: `${r.triage.province} · ${r.triage.region}`, track: r.triage.track });
+      })
+      .catch(() => {
+        if (!cancelled) setCaseContext(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [caseLguId, execThreshold]);
 
   useEffect(() => {
     api
@@ -93,33 +111,15 @@ export function App() {
       .catch(() => setApiConnected(false));
   }, []);
 
-  const reviewedList = Object.values(sessionReviews);
+  useEffect(() => {
+    api
+      .listCases()
+      .then((r) => setCases(r.items))
+      .catch(() => setCases([]));
+  }, [casesVersion]);
 
-  const handleSaveSessionReview = (record: SessionReviewRecord) => {
-    setSessionReviews((prev) => ({ ...prev, [record.lguId]: record }));
-  };
-
-  const handleRemoveSessionReview = (lguId: string) => {
-    setSessionReviews((prev) => {
-      const next = { ...prev };
-      delete next[lguId];
-      return next;
-    });
-  };
-
-  const handleCopyCombinedBrief = async () => {
-    if (reviewedList.length === 0) return;
-    const text = buildCombinedSessionBrief(reviewedList);
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(text);
-      }
-    } catch {
-      // Clipboard may be restricted in non-HTTPS contexts
-    }
-    setCopiedCombined(true);
-    window.setTimeout(() => setCopiedCombined(false), 2000);
-  };
+  const activeCases = cases.filter((c) => isActiveCase(c.status));
+  const handleCasesChanged = useCallback(() => setCasesVersion((v) => v + 1), []);
 
   const pushTab = (nextTab: WorkspaceTab) => {
     if (nextTab !== activeTab) {
@@ -158,39 +158,37 @@ export function App() {
         setActiveTab("map");
         return [];
       }
-      const prevTab = prev[prev.length - 1];
-      setActiveTab(prevTab);
+      setActiveTab(prev[prev.length - 1]);
       return prev.slice(0, -1);
     });
   };
 
-  const handleNavigateToExplorer = (preset: Omit<ExplorerFilterPreset, "nonce">) => {
-    setExplorerPreset({ ...preset, nonce: Date.now() });
-    pushTab("directory");
+  const openTriage = (preset: Omit<ExplorerFilterPreset, "nonce">) => {
+    setSelectedLguId(null);
+    setTriagePreset({
+      search: preset.search,
+      region: preset.region,
+      lguType: preset.lguType,
+      peerGroup: preset.peerGroup,
+      track: preset.flag ? FLAG_TO_TRACK[preset.flag] ?? "" : "",
+      originLabel: preset.originLabel,
+      nonce: Date.now(),
+    });
+    pushTab("triage");
   };
 
   const handleOpenLgu = (lguId: string) => {
     if (!lguId) return;
-    setSessionTrayOpen(false);
+    setCasesTrayOpen(false);
     setSelectedLguId(lguId);
   };
 
-  const openDssForLgu = (lguId: string) => {
+  const openCaseFile = (lguId: string) => {
     if (!lguId) return;
-    setSessionTrayOpen(false);
+    setCasesTrayOpen(false);
     setSelectedLguId(null);
-    setSelectedDssLguId(lguId);
-    setDssMode("lgu");
-    pushTab("dss");
-  };
-
-  const openDssForRegion = (regionName: string) => {
-    if (!regionName) return;
-    setSessionTrayOpen(false);
-    setSelectedLguId(null);
-    setSelectedDssRegion(regionName);
-    setDssMode("region");
-    pushTab("dss");
+    setCaseLguId(lguId);
+    pushTab("case");
   };
 
   const handleInspectPovertyPeers = (peerGroupId?: string) => {
@@ -225,18 +223,31 @@ export function App() {
       canGoBack={tabHistory.length > 0}
       onGoBack={handleGoBack}
       trailItems={trailItems}
-      reviewedCount={reviewedList.length}
-      onOpenSessionTray={() => setSessionTrayOpen(true)}
+      activeCaseCount={activeCases.length}
+      onOpenCasesTray={() => setCasesTrayOpen(true)}
+      onStartTour={() => setGuideOpen(true)}
+      visited={visited}
+      context={
+        caseLguId && caseContext
+          ? {
+              lguName: caseContext.name,
+              sub: caseContext.sub,
+              track: caseContext.track,
+              onOpen: () => openCaseFile(caseLguId),
+              onClear: () => setCaseLguId(null),
+            }
+          : null
+      }
       apiConnected={apiConnected}
     >
+      <Suspense fallback={<StepFallback />}>
       {activeTab === "map" && (
         <GisDssWorkbenchView
-          reviewedLguIds={new Set(Object.keys(sessionReviews))}
           onOpenLgu={handleOpenLgu}
-          onAnalyzeInDss={openDssForLgu}
-          onOpenRegionalDss={openDssForRegion}
-          onOpenDssEngine={() => pushTab("dss")}
-          onOpenFullExplorer={handleNavigateToExplorer}
+          onAnalyzeInDss={openCaseFile}
+          onOpenRegionalDss={(region) => openTriage({ region, originLabel: `Situation Map (${region})` })}
+          onOpenDssEngine={() => pushTab("triage")}
+          onOpenFullExplorer={openTriage}
           onOpenNationalBrief={() => {
             setLabSubTab("summary");
             pushTab("lab");
@@ -244,24 +255,31 @@ export function App() {
         />
       )}
 
-      {activeTab === "dss" && (
-        <DssDecisionEngineView
-          sessionReviews={sessionReviews}
-          onSaveReview={handleSaveSessionReview}
-          initialLguId={selectedDssLguId}
-          initialMode={dssMode}
-          initialRegion={selectedDssRegion}
+      {activeTab === "triage" && (
+        <TriageQueueView
+          execThreshold={execThreshold}
+          gaThreshold={gaThreshold}
+          onChangeExecThreshold={setExecThreshold}
+          preset={triagePreset}
+          casesVersion={casesVersion}
+          onOpenCaseFile={openCaseFile}
         />
       )}
 
-      {activeTab === "directory" && (
-        <LguExplorerView
-          preset={explorerPreset}
-          onClearPreset={() => setExplorerPreset(null)}
-          onReturnToOrigin={(tab) => handleSelectTab(tab)}
-          onOpenLgu={handleOpenLgu}
-          onAnalyzeInDss={openDssForLgu}
+      {activeTab === "case" && (
+        <CaseFileView
+          lguId={caseLguId}
+          execThreshold={execThreshold}
+          gaThreshold={gaThreshold}
+          onPickLgu={setCaseLguId}
+          onBackToQueue={() => pushTab("triage")}
+          onOpenProfile={handleOpenLgu}
+          onCasesChanged={handleCasesChanged}
         />
+      )}
+
+      {activeTab === "planner" && (
+        <ClinicPlannerView execThreshold={execThreshold} gaThreshold={gaThreshold} onOpenCaseFile={openCaseFile} />
       )}
 
       {activeTab === "lab" && (
@@ -270,10 +288,9 @@ export function App() {
           onSelectSubTab={setLabSubTab}
           highlightedPeerGroup={highlightedPeerGroup}
           highlightedRegion={highlightedRegion}
-          sessionReviews={reviewedList}
-          onNavigateToExplorer={handleNavigateToExplorer}
+          onNavigateToExplorer={openTriage}
           onOpenMap={handleReturnHome}
-          onOpenDss={() => pushTab("dss")}
+          onOpenDss={() => pushTab("triage")}
           onOpenLibrary={() => {
             setLabSubTab("sources");
             pushTab("lab");
@@ -281,43 +298,52 @@ export function App() {
         />
       )}
 
-      {selectedLguId && (
-        <LguProfileDrawer
-          lguId={selectedLguId}
-          existingReview={sessionReviews[selectedLguId] ?? null}
-          onSaveReview={handleSaveSessionReview}
-          onClose={() => setSelectedLguId(null)}
-          onInspectPovertyPeers={handleInspectPovertyPeers}
-          onInspectRegionalContext={handleInspectRegionalContext}
-          onOpenDss={openDssForLgu}
+      </Suspense>
+
+      {guideOpen && (
+        <MissionGuide
+          activeTab={activeTab}
+          onGoToStep={(tab) => (tab === "map" ? handleReturnHome() : pushTab(tab))}
+          onClose={() => setGuideOpen(false)}
         />
       )}
 
-      {/* Session Review Tray (Strictly in-memory browser session) */}
-      {sessionTrayOpen && (
+      {selectedLguId && (
+        <Suspense fallback={null}>
+        <LguProfileDrawer
+          lguId={selectedLguId}
+          onClose={() => setSelectedLguId(null)}
+          onInspectPovertyPeers={handleInspectPovertyPeers}
+          onInspectRegionalContext={handleInspectRegionalContext}
+          onOpenDss={openCaseFile}
+        />
+        </Suspense>
+      )}
+
+      {casesTrayOpen && (
         <div
           className="fixed inset-0 z-50 flex justify-end bg-black/35"
           role="dialog"
           aria-modal="true"
-          aria-label="Session Review Tray"
+          aria-label="Cases"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setSessionTrayOpen(false);
+            if (e.target === e.currentTarget) setCasesTrayOpen(false);
           }}
         >
           <div className="flex h-full w-full max-w-lg flex-col bg-canvas shadow-xl">
             <div className="flex items-start justify-between border-b border-border bg-surface px-5 py-4">
               <div>
                 <h2 className="text-base font-semibold text-ink">
-                  Session Review Tray ({reviewedList.length})
+                  Cases ({activeCases.length} active, {cases.length} total)
                 </h2>
                 <p className="mt-0.5 text-[11px] text-ink-muted">
-                  Session-only human review notes — not an official SGLG rating or government record.
+                  Decisions recorded in the Case File. Stored on this SEF-Guard server with an append-only audit trail.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setSessionTrayOpen(false)}
-                aria-label="Close Session Review Tray"
+                onClick={() => setCasesTrayOpen(false)}
+                aria-label="Close cases"
                 className="rounded border border-border p-1.5 text-ink hover:bg-surface-muted focus:outline-none focus:ring-2 focus:ring-forest"
               >
                 <X className="h-4 w-4" />
@@ -325,71 +351,51 @@ export function App() {
             </div>
 
             <div className="flex-1 space-y-3 overflow-y-auto p-5">
-              {reviewedList.length === 0 ? (
+              <div className="flex justify-end">
+                <a
+                  href={api.casesCsvUrl()}
+                  className="inline-flex items-center gap-1.5 rounded bg-forest px-3 py-1.5 text-xs font-medium text-canvas hover:bg-forest-light"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Case register (CSV)
+                </a>
+              </div>
+              {cases.length === 0 ? (
                 <div className="rounded-lg border border-border bg-surface p-6 text-center text-xs text-ink-muted">
-                  No LGUs reviewed in this session yet. Click any LGU to open its Decision Brief and record a non-binding human disposition.
+                  No cases yet. Open an LGU's Case File from the Triage Queue and choose an option to open one.
                 </div>
               ) : (
-                <>
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => void handleCopyCombinedBrief()}
-                      className="inline-flex items-center gap-1.5 rounded bg-forest px-3 py-1.5 text-xs font-medium text-white hover:bg-forest-light focus:outline-none focus:ring-2 focus:ring-forest"
-                    >
-                      {copiedCombined ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                          Combined Brief Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          Copy Combined Human Review Brief
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {reviewedList.map((item) => (
-                    <div key={item.lguId} className="rounded-lg border border-border bg-surface p-3.5 text-xs">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="font-semibold text-ink">
-                            {item.lguName} ({item.lguType})
-                          </div>
-                          <div className="text-[11px] text-ink-muted">
-                            {item.province} · {item.region} · {item.peerGroupLabel}
-                          </div>
+                cases.map((c) => (
+                  <button
+                    key={c.case_id}
+                    type="button"
+                    onClick={() => openCaseFile(c.lgu_id)}
+                    className="block w-full rounded-lg border border-border bg-surface p-3.5 text-left text-xs hover:border-forest/40"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-semibold text-ink">{c.lgu_name}</div>
+                        <div className="text-[11px] text-ink-muted">
+                          {c.case_id} · {c.region}
                         </div>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveSessionReview(item.lguId)}
-                          aria-label={`Remove ${item.lguName} from session reviews`}
-                          className="rounded p-1 text-ink-muted hover:bg-surface-muted hover:text-ink"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
                       </div>
-                      <div className="mt-2 rounded bg-canvas px-2.5 py-1.5 text-[11px] text-ink">
-                        <strong>Disposition:</strong> {item.disposition}
-                      </div>
-                      <div className="mt-1.5 text-[11px] text-ink-muted">
-                        Checklist items marked: {item.checkedItems.length}
-                        {item.note.trim() ? ` · Note: "${item.note.trim()}"` : ""}
-                      </div>
-                      <div className="mt-2.5">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenLgu(item.lguId)}
-                          className="text-xs font-medium text-forest hover:underline"
-                        >
-                          Revisit Decision Brief →
-                        </button>
-                      </div>
+                      <span
+                        className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                          isActiveCase(c.status) ? "bg-forest text-canvas" : "bg-surface-muted text-ink-muted"
+                        }`}
+                      >
+                        {STATUS_LABELS[c.status]}
+                      </span>
                     </div>
-                  ))}
-                </>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-ink">
+                      <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${TRACK_META[c.track].badge}`}>
+                        {TRACK_META[c.track].label}
+                      </span>
+                      {humanizeId(c.chosen_option)} · {c.assigned_office}
+                      {c.due_date ? ` · due ${c.due_date}` : ""}
+                    </div>
+                  </button>
+                ))
               )}
             </div>
           </div>

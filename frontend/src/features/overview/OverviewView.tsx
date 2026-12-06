@@ -90,8 +90,8 @@ export function OverviewView({
   );
   const compositionData = [
     { name: "General Administration", value: s.general_administration_share_of_total_exp_pct, color: "#D97706" },
-    { name: "Direct School Spending", value: s.direct_school_share_of_total_exp_pct, color: "#0D9488" },
-    { name: "Other SEF Categories", value: otherSharePct, color: "#6D28D9" },
+    { name: "Direct School Spending", value: s.direct_school_share_of_total_exp_pct, color: "#2DD4BF" },
+    { name: "Other SEF Categories", value: otherSharePct, color: "#A78BFA" },
   ];
 
   const regionalTopData = (regional?.regions ?? [])
@@ -131,7 +131,7 @@ export function OverviewView({
               <button
                 type="button"
                 onClick={() => onNavigateToGis()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-forest px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-forest-light focus:outline-none focus:ring-2 focus:ring-forest"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-forest px-3.5 py-2 text-xs font-semibold text-canvas shadow-sm hover:bg-forest-light focus:outline-none focus:ring-2 focus:ring-forest"
               >
                 <MapIcon className="h-3.5 w-3.5" aria-hidden="true" />
                 Open GIS Explorer
@@ -143,7 +143,7 @@ export function OverviewView({
                 onClick={onOpenDss}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-teal/40 bg-teal-tint px-3.5 py-2 text-xs font-semibold text-forest hover:bg-forest-tint focus:outline-none focus:ring-2 focus:ring-forest"
               >
-                Open LGU Action Plan
+                Open Triage Queue
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
@@ -212,7 +212,7 @@ export function OverviewView({
           className="rounded-xl border-l-4 border-amber-500 bg-surface p-4 text-left shadow-sm ring-1 ring-border transition-colors hover:bg-amber-50/40 focus:outline-none focus:ring-2 focus:ring-forest"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-800">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-200">
               Low &amp; Zero Execution Signals
             </span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-forest">
@@ -284,7 +284,7 @@ export function OverviewView({
             Evidence-Based Intelligence Insights (FY2023)
           </div>
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-            <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+            <div className="rounded-lg border border-amber-400/30 bg-amber-50/50 p-3">
               <div className="font-semibold text-ink">Execution Lag Signals</div>
               <p className="mt-1 text-ink-muted">
                 <strong>{formatCount(s.lgus_below_50pct_execution)} LGUs</strong> executed below 50%
@@ -354,19 +354,19 @@ export function OverviewView({
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={yearlyData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E1E7E3" />
-                <XAxis dataKey="yearLabel" tick={{ fontSize: 11, fill: "#4F5E58" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#4F5E58" }} tickFormatter={(v) => `₱${v}B`} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
+                <XAxis dataKey="yearLabel" tick={{ fontSize: 11, fill: "#9FB0C4" }} />
+                <YAxis tick={{ fontSize: 11, fill: "#9FB0C4" }} tickFormatter={(v) => `₱${v}B`} />
                 <Tooltip
                   formatter={(val) => [`₱${Number(val).toFixed(2)}B`, undefined]}
-                  contentStyle={{ fontSize: 12, borderColor: "#E1E7E3" }}
+                  contentStyle={{ fontSize: 12, borderColor: "#22344D" }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line
                   type="monotone"
                   dataKey="collectionsB"
                   name="SEF Collections (₱B)"
-                  stroke="#14533C"
+                  stroke="#34D399"
                   strokeWidth={2.5}
                   dot={{ r: 3.5 }}
                 />
@@ -374,7 +374,7 @@ export function OverviewView({
                   type="monotone"
                   dataKey="expendituresB"
                   name="SEF Expenditures (₱B)"
-                  stroke="#0D9488"
+                  stroke="#2DD4BF"
                   strokeWidth={2.5}
                   dot={{ r: 3.5 }}
                 />
@@ -406,16 +406,16 @@ export function OverviewView({
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={regionalTopData} layout="vertical" margin={{ top: 4, right: 16, left: 20, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E1E7E3" />
-                <XAxis type="number" tick={{ fontSize: 11, fill: "#4F5E58" }} tickFormatter={(v) => `₱${v}B`} />
-                <YAxis type="category" dataKey="region" width={82} tick={{ fontSize: 11, fill: "#18221E" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
+                <XAxis type="number" tick={{ fontSize: 11, fill: "#9FB0C4" }} tickFormatter={(v) => `₱${v}B`} />
+                <YAxis type="category" dataKey="region" width={82} tick={{ fontSize: 11, fill: "#E6EDF5" }} />
                 <Tooltip
                   formatter={(val) => [`₱${Number(val).toFixed(2)}B`, undefined]}
-                  contentStyle={{ fontSize: 12, borderColor: "#E1E7E3" }}
+                  contentStyle={{ fontSize: 12, borderColor: "#22344D" }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="collectionsB" name="Collections (₱B)" fill="#14533C" radius={[0, 4, 4, 0]} />
-                <Bar dataKey="expendituresB" name="Expenditures (₱B)" fill="#0284C7" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="collectionsB" name="Collections (₱B)" fill="#34D399" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="expendituresB" name="Expenditures (₱B)" fill="#38BDF8" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -440,7 +440,7 @@ export function OverviewView({
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-violet/15 pb-3">
           <div>
-            <span className="inline-block rounded-full bg-violet px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+            <span className="inline-block rounded-full bg-violet px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-canvas">
               National-Level Contextual Reference Only — Not Joined to LGUs
             </span>
             <h2 className="mt-1.5 text-base font-bold text-ink">{wb.title}</h2>

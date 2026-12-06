@@ -15,9 +15,11 @@ import re
 import sqlite3
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+
+MANILA = timezone(timedelta(hours=8), "Asia/Manila")
 
 STATUSES = ("open", "verifying", "clinic_scheduled", "resolved", "validated")
 
@@ -156,7 +158,7 @@ class CaseStore:
             if active:
                 raise CaseConflictError(f"LGU already has an active case: {active['case_id']}")
             now = _now()
-            case_id = f"SEF-{datetime.now(timezone.utc):%Y%m%d}-{uuid.uuid4().hex[:6].upper()}"
+            case_id = f"SEF-{datetime.now(MANILA):%Y%m%d}-{uuid.uuid4().hex[:6].upper()}"
             values = {
                 "case_id": case_id,
                 "lgu_id": triage["lgu_id"],

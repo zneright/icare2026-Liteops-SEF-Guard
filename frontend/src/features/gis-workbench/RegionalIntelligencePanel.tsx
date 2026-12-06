@@ -9,7 +9,8 @@ import { Download, ExternalLink, Globe2, ShieldCheck } from "lucide-react";
 import { api } from "../../lib/api";
 import { formatCount, formatPct, formatPhpCompact } from "../../lib/format";
 import { getExecutionSeverity, getSeverity5Step, METRIC_BREAKS } from "../../lib/severityScale";
-import type { LGUSummaryItem, RegionalItem } from "../../types/api";
+import type { RegionalItem, TrackId } from "../../types/api";
+import { TRACK_ORDER, TRACK_META } from "../triage/trackMeta";
 
 export interface RegionalRecommendation {
   badge: string;
@@ -30,7 +31,7 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
   // Case 1: Low fiscal base + lower regional education indicators -> Equity & Capacity Support
   if (coll < 500_000_000 && ((natG6 !== null && natG6 < 44) || (shsNer !== null && shsNer < 55))) {
     return {
-      badge: "Equity & Capacity Priority",
+      badge: "Equity support",
       badgeClass: "border-orange-500/50 bg-orange-500/15 text-orange-300",
       headline: "Small SEF Fiscal Base Alongside Lower Regional Learning Access",
       rationale: `${region.region} collects ${formatPhpCompact(coll)} across ${formatCount(region.sef_fy2023.reporting_lgus)} LGUs with regional Grade 6 NAT at ${natG6 !== null ? `${natG6.toFixed(1)} MPS` : "N/A"} and SHS NER at ${formatPct(shsNer)}. Local SEF alone cannot close structural gaps.`,
@@ -39,10 +40,10 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
     };
   }
 
-  // Case 2: Large unspent fiscal backlog or low aggregate execution -> Execution Clinic Priority
+  // Case 2: Large unspent fiscal backlog or low aggregate execution -> clinic focus
   if ((exec !== null && exec < 70) || unspent >= 1_000_000_000 || lagCount >= 30) {
     return {
-      badge: "Execution Clinic Priority",
+      badge: "Clinic focus",
       badgeClass: "border-red-500/50 bg-red-500/15 text-red-300",
       headline: "Significant Unspent SEF Backlog for Joint Diagnostic Clinics",
       rationale: `${region.region} shows ${formatPct(exec)} aggregate FY2023 execution, ${formatPhpCompact(unspent)} net unspent proxy, and ${formatCount(lagCount)} LGUs below 50% execution.`,
@@ -53,7 +54,7 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
 
   // Case 3: Stronger execution -> Reporting Disaggregation & Peer Learning
   return {
-    badge: "Reference & Reporting Check",
+    badge: "Reporting check",
     badgeClass: "border-emerald-500/50 bg-emerald-500/15 text-emerald-300",
     headline: "Stronger Regional Execution — Verify Reporting Detail & Share Practices",
     rationale: `${region.region} achieved ${formatPct(exec)} aggregate FY2023 execution (median LGU: ${formatPct(region.sef_fy2023.median_lgu_cash_execution_ratio_pct)}) with ${formatCount(lagCount)} LGUs still below 50%.`,
@@ -64,14 +65,15 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
 
 export function RegionalIntelligencePanel({
   region,
-  topLgus: _topLgus,
+  trackCounts,
   execThreshold,
   onClearRegion,
   onOpenRegionalDss,
   onViewAllRegionLgus,
 }: {
   region: RegionalItem;
-  topLgus: LGUSummaryItem[];
+  /** Rulebook track counts for the region's LGUs (from /api/geo/lgus or triage). */
+  trackCounts?: Record<TrackId, number> | null;
   execThreshold: number;
   onClearRegion: () => void;
   onAnalyzeInDss?: (lguId: string) => void;
@@ -101,6 +103,15 @@ export function RegionalIntelligencePanel({
           <div className="mt-0.5 text-[11px] text-slate-300">
             {formatCount(region.sef_fy2023.reporting_lgus)} reporting LGUs · FY2023 SEF &amp; Regional Context
           </div>
+          {trackCounts && (
+            <div className="mt-1.5 flex flex-wrap gap-1" aria-label="Rulebook tracks in this region">
+              {TRACK_ORDER.map((t) => (
+                <span key={t} className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${TRACK_META[t].badge}`}>
+                  {trackCounts[t] ?? 0} {TRACK_META[t].label.toLowerCase()}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         <button
           type="button"
@@ -203,7 +214,7 @@ export function RegionalIntelligencePanel({
             className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-teal-400/60 bg-teal-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-teal-500"
           >
             <Globe2 className="h-3 w-3" aria-hidden="true" />
-            Open Regional DSS
+            Open Region in Triage Queue
           </button>
         )}
         <a

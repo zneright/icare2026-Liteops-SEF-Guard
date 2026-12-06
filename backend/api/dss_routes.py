@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import csv
 import io
+import json
+import statistics
+from pathlib import Path
 from datetime import date
 from typing import Any, Literal
 
@@ -16,10 +19,12 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from backend.dss.cases import STATUSES, CaseConflictError, CaseError, CaseStore
+from backend.dss.planner import PRIORITY_RULES, build_plan, plan_curve
 from backend.dss.rulebook import load_rulebook
-from backend.dss.triage import SORT_KEYS, counterfactuals, options_for, summarize, triage_all, triage_record
+from backend.dss.triage import SORT_KEYS, counterfactuals, options_for, sensitivity, summarize, triage_all, triage_record
 from backend.dss.validation import backtest
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
+from backend.services.pdf_report import render_plan_report
 
 router = APIRouter(prefix="/api", tags=["SEF-Guard DSS"])
 
@@ -78,6 +83,7 @@ def list_triage(
     track: TrackLiteral | None = Query(default=None),
     region: str | None = Query(default=None, max_length=50),
     lgu_type: Literal["Province", "City", "Municipality"] | None = Query(default=None),
+    peer_group: str | None = Query(default=None, max_length=40),
     chronic_only: bool = Query(default=False),
     urgent_only: bool = Query(default=False),
     search: str | None = Query(default=None, max_length=100),
@@ -94,6 +100,8 @@ def list_triage(
         items = [t for t in items if t["region"].lower() == region.lower()]
     if lgu_type:
         items = [t for t in items if t["lgu_type"] == lgu_type]
+    if peer_group:
+        items = [t for t in items if t["peer_group_id"] == peer_group]
     if chronic_only:
         items = [t for t in items if "chronic_low_execution" in t["triggers"]]
     if urgent_only:
@@ -148,6 +156,277 @@ def get_validation(
 ) -> dict[str, Any]:
     exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
     return backtest(_records(request), exec_thr, ga_thr)
+
+
+RuleLiteral = Literal["peer_gap", "threshold_gap", "net_unspent"]
+
+
+def _plan(
+    request: Request,
+    exec_threshold_pct: float | None,
+    ga_threshold_pct: float | None,
+    clinics: int,
+    region_cap: int | None,
+    rule: str,
+    chronic_first: bool,
+    region: str | None,
+    next_in_line: int = 10,
+) -> dict[str, Any]:
+    exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
+    return build_plan(
+        _records(request),
+        exec_threshold_pct=exec_thr,
+        ga_threshold_pct=ga_thr,
+        clinics=clinics,
+        region_cap=region_cap,
+        rule=rule,
+        chronic_first=chronic_first,
+        region=region,
+        next_in_line=next_in_line,
+    )
+
+
+ClinicsQ = Query(default=40, ge=0, le=500, description="Clinics available this cycle")
+RegionCapQ = Query(default=None, ge=1, le=500, description="Optional maximum clinics per region")
+RuleQ = Query(default="peer_gap", description="Peso measure used to rank LGUs")
+ChronicFirstQ = Query(default=False, description="Rank chronic LGUs ahead of other urgent ones")
+PlanRegionQ = Query(default=None, max_length=50, description="Plan for one region only")
+
+
+@router.get("/dss/plan")
+def get_clinic_plan(
+    request: Request,
+    exec_threshold_pct: float | None = ExecQ,
+    ga_threshold_pct: float | None = GaQ,
+    clinics: int = ClinicsQ,
+    region_cap: int | None = RegionCapQ,
+    rule: RuleLiteral = RuleQ,
+    chronic_first: bool = ChronicFirstQ,
+    region: str | None = PlanRegionQ,
+) -> dict[str, Any]:
+    plan = _plan(request, exec_threshold_pct, ga_threshold_pct, clinics, region_cap, rule, chronic_first, region)
+    plan["available_rules"] = {k: v[0] for k, v in PRIORITY_RULES.items()}
+    return plan
+
+
+@router.get("/dss/plan.csv")
+def get_clinic_plan_csv(
+    request: Request,
+    exec_threshold_pct: float | None = ExecQ,
+    ga_threshold_pct: float | None = GaQ,
+    clinics: int = ClinicsQ,
+    region_cap: int | None = RegionCapQ,
+    rule: RuleLiteral = RuleQ,
+    chronic_first: bool = ChronicFirstQ,
+    region: str | None = PlanRegionQ,
+) -> Response:
+    plan = _plan(request, exec_threshold_pct, ga_threshold_pct, clinics, region_cap, rule, chronic_first, region)
+    cols = [
+        "rank", "lgu_id", "lgu_name", "lgu_type", "province", "region", "is_chronic", "urgency",
+        "execution_pct", "peer_median_execution_pct", "peer_gap_php", "threshold_gap_php",
+        "net_unspent_php", "priority_value_php", "why_selected",
+    ]
+    buf = io.StringIO()
+    buf.write(f"# SEF-Guard clinic plan | {plan['rule_version']} | clinics={clinics} | rule={rule}" + "\n")
+    writer = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
+    writer.writeheader()
+    for row in plan["selected"]:
+        writer.writerow(row)
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="SEF-Guard_Clinic_Plan.csv"'},
+    )
+
+
+@router.get("/dss/plan.pdf")
+def get_clinic_plan_pdf(
+    request: Request,
+    exec_threshold_pct: float | None = ExecQ,
+    ga_threshold_pct: float | None = GaQ,
+    clinics: int = ClinicsQ,
+    region_cap: int | None = RegionCapQ,
+    rule: RuleLiteral = RuleQ,
+    chronic_first: bool = ChronicFirstQ,
+    region: str | None = PlanRegionQ,
+) -> Response:
+    plan = _plan(request, exec_threshold_pct, ga_threshold_pct, clinics, region_cap, rule, chronic_first, region)
+    exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
+    curve = plan_curve(
+        _records(request), exec_threshold_pct=exec_thr, ga_threshold_pct=ga_thr, rule=rule,
+        chronic_first=chronic_first, region_cap=region_cap, region=region,
+        max_clinics=max(clinics * 3, 100), step=5,
+    )
+    return Response(
+        content=render_plan_report(plan, curve, load_rulebook()["safeguards"]),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="SEF-Guard_Clinic_Plan.pdf"'},
+    )
+
+
+@router.get("/dss/plan/curve")
+def get_clinic_plan_curve(
+    request: Request,
+    exec_threshold_pct: float | None = ExecQ,
+    ga_threshold_pct: float | None = GaQ,
+    region_cap: int | None = RegionCapQ,
+    rule: RuleLiteral = RuleQ,
+    chronic_first: bool = ChronicFirstQ,
+    region: str | None = PlanRegionQ,
+    max_clinics: int = Query(default=300, ge=1, le=1000),
+    step: int = Query(default=5, ge=1, le=100),
+) -> dict[str, Any]:
+    exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
+    return plan_curve(
+        _records(request),
+        exec_threshold_pct=exec_thr,
+        ga_threshold_pct=ga_thr,
+        rule=rule,
+        chronic_first=chronic_first,
+        region_cap=region_cap,
+        region=region,
+        max_clinics=max_clinics,
+        step=step,
+    )
+
+
+@router.get("/dss/triage/sensitivity")
+def get_triage_sensitivity(
+    request: Request,
+    ga_threshold_pct: float | None = GaQ,
+    start: int = Query(default=30, ge=0, le=150),
+    stop: int = Query(default=90, ge=5, le=200),
+    step: int = Query(default=5, ge=1, le=50),
+) -> dict[str, Any]:
+    if stop <= start:
+        raise HTTPException(status_code=422, detail="stop must be greater than start")
+    if (stop - start) // step > 60:
+        raise HTTPException(status_code=422, detail="At most 60 cutoff steps")
+    _, ga_thr = _thresholds(None, ga_threshold_pct)
+    return {
+        "rule_version": load_rulebook()["rule_version"],
+        "ga_threshold_pct": ga_thr,
+        "points": sensitivity(_records(request), ga_threshold_pct=ga_thr, start=start, stop=stop, step=step),
+    }
+
+
+# ---------------------------------------------------------------- geo (3D map)
+
+
+def _geo_file(request: Request, name: str) -> dict[str, Any] | None:
+    cache = request.app.state.__dict__.setdefault("geo_cache", {})
+    candidates = [_store(request).processed_dir / name, Path(__file__).resolve().parents[2] / "data" / "processed" / name]
+    for path in candidates:
+        if path.exists():
+            key = (str(path), path.stat().st_mtime)
+            if key not in cache:
+                cache.clear() if len(cache) > 8 else None
+                cache[key] = json.loads(path.read_text(encoding="utf-8"))
+            return cache[key]
+    return None
+
+
+def _prov_psgc(point: dict[str, Any]) -> int:
+    """Parent province / NCR district code of a placed LGU (older geo files lack the field)."""
+    return int(point.get("province_psgc") or point["psgc"] // 100000 * 100000)
+
+
+_GEO_MISSING = "Map positions are not built yet. Run `python -m backend.pipeline.build_lgu_geo`."
+
+
+@router.get("/geo/lgus")
+def get_geo_lgus(
+    request: Request,
+    exec_threshold_pct: float | None = ExecQ,
+    ga_threshold_pct: float | None = GaQ,
+) -> dict[str, Any]:
+    geo = _geo_file(request, "sef_geo_lgus.json")
+    if geo is None:
+        raise HTTPException(status_code=503, detail=_GEO_MISSING)
+    exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
+    tri = {t["lgu_id"]: t for t in triage_all(_records(request), exec_thr, ga_thr)}
+    points = []
+    for p in geo["points"]:
+        t = tri.get(p["lgu_id"])
+        if t is None:
+            continue
+        points.append(
+            {
+                "lgu_id": p["lgu_id"],
+                "lon": p["lon"],
+                "lat": p["lat"],
+                "province_psgc": _prov_psgc(p),
+                "lgu_name": t["lgu_name"],
+                "lgu_type": t["lgu_type"],
+                "province": t["province"],
+                "region": t["region"],
+                "track": t["track"],
+                "urgency": t["urgency"],
+                "is_chronic": t["chronic"]["is_chronic"],
+                "execution_pct": t["execution_pct"],
+                "peer_median_execution_pct": t["peer_median_execution_pct"],
+                "peer_gap_php": t["peer_gap_php"],
+                "net_unspent_php": t["net_unspent_php"],
+                "collections_php": t["collections_php"],
+            }
+        )
+    report = {k: v for k, v in geo["match_report"].items() if k != "unplaced"}
+    report["unplaced_lgu_ids"] = [u["lgu_id"] for u in geo["match_report"]["unplaced"]]
+    return {
+        "rule_version": load_rulebook()["rule_version"],
+        "thresholds": {"exec_threshold_pct": exec_thr, "ga_threshold_pct": ga_thr},
+        "source": {k: v for k, v in geo["source"].items() if k != "files_sha256"},
+        "match_report": report,
+        "points": points,
+    }
+
+
+@router.get("/geo/provinces")
+def get_geo_provinces(
+    request: Request,
+    exec_threshold_pct: float | None = ExecQ,
+    ga_threshold_pct: float | None = GaQ,
+) -> dict[str, Any]:
+    shapes = _geo_file(request, "sef_geo_provinces.json")
+    geo = _geo_file(request, "sef_geo_lgus.json")
+    if shapes is None or geo is None:
+        raise HTTPException(status_code=503, detail=_GEO_MISSING)
+    exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
+    tri = {t["lgu_id"]: t for t in triage_all(_records(request), exec_thr, ga_thr)}
+    agg: dict[int, dict[str, Any]] = {}
+    for p in geo["points"]:
+        t = tri.get(p["lgu_id"])
+        if t is None:
+            continue
+        a = agg.setdefault(_prov_psgc(p), {"lgus": 0, "tracks": {}, "exec": [], "unspent": 0.0, "gap": 0.0})
+        a["lgus"] += 1
+        a["tracks"][t["track"]] = a["tracks"].get(t["track"], 0) + 1
+        if t["execution_pct"] is not None:
+            a["exec"].append(t["execution_pct"])
+        a["unspent"] += max(0.0, t["net_unspent_php"] or 0.0)
+        a["gap"] += t["peer_gap_php"] or 0.0
+    features = []
+    for f in shapes["features"]:
+        a = agg.get(f["properties"]["psgc"])
+        props = dict(f["properties"])
+        if a:
+            props.update(
+                {
+                    "lgus": a["lgus"],
+                    "hold_clinic": a["tracks"].get("hold_clinic", 0),
+                    "check_filing": a["tracks"].get("check_filing", 0),
+                    "fix_reporting": a["tracks"].get("fix_reporting", 0),
+                    "monitor": a["tracks"].get("monitor", 0),
+                    "hold_clinic_share_pct": round(100 * a["tracks"].get("hold_clinic", 0) / a["lgus"], 1),
+                    "median_execution_pct": round(statistics.median(a["exec"]), 1) if a["exec"] else None,
+                    "net_unspent_php": round(a["unspent"], 2),
+                    "peer_gap_php": round(a["gap"], 2),
+                }
+            )
+        else:
+            props.update({"lgus": 0})
+        features.append({"type": "Feature", "properties": props, "geometry": f["geometry"]})
+    return {"type": "FeatureCollection", "features": features}
 
 
 # ---------------------------------------------------------------- human decisions

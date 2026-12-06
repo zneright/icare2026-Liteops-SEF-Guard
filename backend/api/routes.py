@@ -22,7 +22,9 @@ from backend.schemas.models import (
 )
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
 from backend.services.dss_engine import build_lgu_dss, build_region_dss
-from backend.services.pdf_generator import render_lgu_action_plan_pdf, render_region_action_plan_pdf
+from backend.dss.rulebook import load_rulebook
+from backend.dss.triage import triage_all
+from backend.services.pdf_report import render_lgu_report, render_region_report
 
 
 router = APIRouter(prefix="/api", tags=["SEF-Guard"])
@@ -114,20 +116,12 @@ def get_diagnostics(
     request: Request,
     exec_threshold_pct: float = Query(default=50.0, ge=0.0, le=200.0),
     ga_threshold_pct: float = Query(default=95.0, ge=0.0, le=100.0),
-    include_exploratory_score: bool = Query(default=False),
-    w_util: float = Query(default=0.40, ge=0.0, le=1.0),
-    w_direct: float = Query(default=0.35, ge=0.0, le=1.0),
-    w_admin: float = Query(default=0.25, ge=0.0, le=1.0),
     limit_sample: int = Query(default=25, ge=1, le=100),
 ) -> DiagnosticsSimulationResponse:
     try:
         data = _store(request).simulate_diagnostics(
             exec_threshold_pct=exec_threshold_pct,
             ga_threshold_pct=ga_threshold_pct,
-            include_exploratory_score=include_exploratory_score,
-            w_util=w_util,
-            w_direct=w_direct,
-            w_admin=w_admin,
             limit_sample=limit_sample,
         )
         return DiagnosticsSimulationResponse(**data)
@@ -152,7 +146,12 @@ def download_region_dss_pdf(
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     if dss is None:
         raise HTTPException(status_code=404, detail=f"Region not found: {region}")
-    pdf_bytes = render_region_action_plan_pdf(dss)
+    items = [i for i in triage_all(_store(request).get_lgu_records(), exec_threshold_pct, ga_threshold_pct) if i["region"] == dss["target_name"]]
+    pdf_bytes = render_region_report(
+        dss["target_name"], items, dss,
+        {"exec_threshold_pct": exec_threshold_pct, "ga_threshold_pct": ga_threshold_pct},
+        load_rulebook()["safeguards"],
+    )
     fname = f"SEF-Guard_Regional_Action_Plan_{_safe_filename(dss['target_name'])}.pdf"
     return Response(
         content=pdf_bytes,
@@ -190,7 +189,10 @@ def download_lgu_dss_pdf(
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     if dss is None:
         raise HTTPException(status_code=404, detail=f"LGU identifier not found: {lgu_id}")
-    pdf_bytes = render_lgu_action_plan_pdf(dss)
+    cases = request.app.state.cases.list(lgu_id=dss.get("triage", {}).get("lgu_id", lgu_id))
+    active = [c for c in cases if c["status"] not in ("resolved", "validated")]
+    record = _store(request).get_lgu_record(dss["target_id"]) or {}
+    pdf_bytes = render_lgu_report(dss, record, (active or cases or [None])[0], load_rulebook()["safeguards"])
     fname = f"SEF-Guard_LGU_Action_Plan_{_safe_filename(dss['target_name'])}.pdf"
     return Response(
         content=pdf_bytes,

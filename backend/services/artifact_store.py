@@ -297,10 +297,6 @@ class ArtifactStore:
         self,
         exec_threshold_pct: float = 50.0,
         ga_threshold_pct: float = 95.0,
-        include_exploratory_score: bool = False,
-        w_util: float = 0.40,
-        w_direct: float = 0.35,
-        w_admin: float = 0.25,
         limit_sample: int = 25,
     ) -> dict[str, Any]:
         self._require_loaded()
@@ -377,23 +373,6 @@ class ArtifactStore:
                         else "Conduct contextual LSB execution review comparing against poverty-cluster peers."
                     ),
                 }
-                if include_exploratory_score:
-                    direct_val = r["direct_school_spending_share_pct"]
-                    if exec_val is not None and direct_val is not None and ga_val is not None:
-                        u_comp = min(exec_val, 100.0)
-                        d_comp = max(0.0, min(direct_val, 100.0))
-                        a_comp = max(0.0, min(100.0, 100.0 * (30.0 - ga_val) / 20.0))
-                        total_w = w_util + w_direct + w_admin
-                        score = (w_util * u_comp + w_direct * d_comp + w_admin * a_comp) / total_w if total_w > 0 else None
-                        item["exploratory_sef_score"] = round(score, 2) if score is not None else None
-                        item["exploratory_score_warning"] = (
-                            "Reporting-distorted (General Admin >= threshold): do not interpret as proven overhead."
-                            if is_ga
-                            else "Exploratory policy simulation only — not a legal or punitive grade."
-                        )
-                    else:
-                        item["exploratory_sef_score"] = None
-                        item["exploratory_score_warning"] = "Insufficient component data for exploratory score."
                 flagged_sample.append(item)
 
         peer_rows = [{"peer_group_id": k, **by_group[k]} for k in sorted(by_group.keys())]
@@ -403,8 +382,6 @@ class ArtifactStore:
             "parameters": {
                 "exec_threshold_pct": exec_threshold_pct,
                 "ga_threshold_pct": ga_threshold_pct,
-                "include_exploratory_score": include_exploratory_score,
-                "weights": {"utilization": w_util, "direct_school": w_direct, "admin_efficiency": w_admin},
             },
             "is_exploratory_simulation": True,
             "summary_counts": {

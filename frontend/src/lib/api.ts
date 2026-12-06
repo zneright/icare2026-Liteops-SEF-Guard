@@ -10,6 +10,21 @@ import type {
   PovertyPeersResponse,
   RegionDssResponse,
   RegionalContextResponse,
+  CaseCreateRequest,
+  CaseListResponse,
+  CaseRecord,
+  CaseAuditResponse,
+  CaseUpdateRequest,
+  LguTriageResponse,
+  TriageListResponse,
+  TriageQueryParams,
+  ValidationResponse,
+  ClinicPlanResponse,
+  PlanQueryParams,
+  PlanCurveResponse,
+  SensitivityResponse,
+  GeoLgusResponse,
+  GeoProvincesResponse,
 } from "../types/api";
 
 export const API_BASE_URL: string =
@@ -28,13 +43,22 @@ export class ApiError extends Error {
   }
 }
 
-async function fetchJson<T>(path: string, timeoutMs = 15000): Promise<T> {
+async function fetchJson<T>(
+  path: string,
+  timeoutMs = 15000,
+  init: { method?: "GET" | "POST" | "PATCH"; body?: unknown } = {}
+): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const method = init.method ?? "GET";
     const res = await fetch(`${API_BASE_URL}${path}`, {
-      method: "GET",
-      headers: { Accept: "application/json" },
+      method,
+      headers:
+        method === "GET"
+          ? { Accept: "application/json" }
+          : { Accept: "application/json", "Content-Type": "application/json" },
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: controller.signal,
     });
     if (!res.ok) {
@@ -79,8 +103,15 @@ export interface LguQueryParams {
 export interface DiagnosticsQueryParams {
   exec_threshold_pct: number;
   ga_threshold_pct: number;
-  include_exploratory_score: boolean;
   limit_sample?: number;
+}
+
+function planQuery(params: PlanQueryParams): string {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") qs.set(k, String(v));
+  });
+  return qs.toString();
 }
 
 export const api = {
@@ -101,7 +132,6 @@ export const api = {
     const qs = new URLSearchParams({
       exec_threshold_pct: String(params.exec_threshold_pct),
       ga_threshold_pct: String(params.ga_threshold_pct),
-      include_exploratory_score: String(params.include_exploratory_score),
       limit_sample: String(params.limit_sample ?? 25),
     });
     return fetchJson<DiagnosticsSimulationResponse>(`/api/diagnostics?${qs.toString()}`);
@@ -127,6 +157,53 @@ export const api = {
     });
     return `${API_BASE_URL}/api/dss/lgu-pdf/${encodeURIComponent(lguId)}?${qs.toString()}`;
   },
+  getTriage: (params: TriageQueryParams) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== "" && v !== false) qs.set(k, String(v));
+    });
+    return fetchJson<TriageListResponse>(`/api/dss/triage?${qs.toString()}`);
+  },
+  getLguTriage: (lguId: string, execThresholdPct = 50, gaThresholdPct = 95) => {
+    const qs = new URLSearchParams({
+      exec_threshold_pct: String(execThresholdPct),
+      ga_threshold_pct: String(gaThresholdPct),
+    });
+    return fetchJson<LguTriageResponse>(`/api/dss/triage/lgu/${encodeURIComponent(lguId)}?${qs.toString()}`);
+  },
+  getValidation: (execThresholdPct = 50, gaThresholdPct = 95) =>
+    fetchJson<ValidationResponse>(
+      `/api/dss/validation?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`
+    ),
+  listCases: (params: { status?: string; region?: string; lgu_id?: string } = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => {
+      if (v) qs.set(k, v);
+    });
+    return fetchJson<CaseListResponse>(`/api/cases?${qs.toString()}`);
+  },
+  createCase: (body: CaseCreateRequest) => fetchJson<CaseRecord>("/api/cases", 15000, { method: "POST", body }),
+  updateCase: (caseId: string, body: CaseUpdateRequest) =>
+    fetchJson<CaseRecord>(`/api/cases/${encodeURIComponent(caseId)}`, 15000, { method: "PATCH", body }),
+  getCaseAudit: (caseId: string) => fetchJson<CaseAuditResponse>(`/api/cases/${encodeURIComponent(caseId)}/audit`),
+  casesCsvUrl: () => `${API_BASE_URL}/api/cases/export.csv`,
+  getClinicPlan: (params: PlanQueryParams) =>
+    fetchJson<ClinicPlanResponse>(`/api/dss/plan?${planQuery(params)}`),
+  clinicPlanCsvUrl: (params: PlanQueryParams) => `${API_BASE_URL}/api/dss/plan.csv?${planQuery(params)}`,
+  getPlanCurve: (params: Omit<PlanQueryParams, "clinics"> & { max_clinics?: number; step?: number }) =>
+    fetchJson<PlanCurveResponse>(`/api/dss/plan/curve?${planQuery(params as PlanQueryParams)}`),
+  getSensitivity: (params: { ga_threshold_pct?: number; start?: number; stop?: number; step?: number } = {}) => {
+    const qs = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => v !== undefined && qs.set(k, String(v)));
+    return fetchJson<SensitivityResponse>(`/api/dss/triage/sensitivity?${qs.toString()}`);
+  },
+  getGeoLgus: (execThresholdPct = 50, gaThresholdPct = 95) =>
+    fetchJson<GeoLgusResponse>(`/api/geo/lgus?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`),
+  getGeoProvinces: (execThresholdPct = 50, gaThresholdPct = 95) =>
+    fetchJson<GeoProvincesResponse>(
+      `/api/geo/provinces?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`
+    ),
+  clinicPlanPdfUrl: (params: PlanQueryParams) => `${API_BASE_URL}/api/dss/plan.pdf?${planQuery(params)}`,
   getRegionPdfUrl: (region: string, execThresholdPct = 50, gaThresholdPct = 95) => {
     const qs = new URLSearchParams({
       exec_threshold_pct: String(execThresholdPct),
