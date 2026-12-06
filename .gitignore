@@ -18,8 +18,9 @@ frontend/.vite/
 .env.local
 .env.*.local
 
-# Generated / cached data (reproducible from external read-only ICARE fork)
-data/processed/
+# Generated / cached data (reproducible from external read-only ICARE fork).
+# data/processed/ IS committed: the deployed API (Vercel) serves these JSON artifacts
+# and cannot run the pipeline. Rebuild them locally, then commit the result.
 data/cache/
 
 # Prevent accidental commits of raw ICARE datasets if ever copied locally

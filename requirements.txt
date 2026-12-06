@@ -1,0 +1,5 @@
+# Runtime dependencies for the deployed API (Vercel installs this file).
+# The full development and data-pipeline set lives in backend/requirements.txt.
+fastapi==0.165.2
+pydantic==2.14.4
+reportlab==5.1.3

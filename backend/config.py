@@ -54,7 +54,13 @@ def get_settings(
         cases_db_path = Path(cases_db_override)
     else:
         env_db = os.environ.get("SEF_GUARD_CASES_DB", "").strip()
-        cases_db_path = Path(env_db) if env_db else (project_root / "data" / "cases" / "sef_guard_cases.db")
+        if env_db:
+            cases_db_path = Path(env_db)
+        elif os.environ.get("VERCEL"):
+            # Vercel functions can only write to /tmp, and /tmp is wiped between cold starts.
+            cases_db_path = Path("/tmp/sef_guard_cases.db")
+        else:
+            cases_db_path = project_root / "data" / "cases" / "sef_guard_cases.db"
 
     return Settings(
         project_root=project_root,

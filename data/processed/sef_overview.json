@@ -1,0 +1,189 @@
+{
+  "fy2023_summary": {
+    "aggregate_cash_execution_ratio_pct": 70.18,
+    "direct_school_share_of_total_exp_pct": 25.87,
+    "direct_school_spending_total_php": 8782488638.87,
+    "fiscal_year": 2023,
+    "general_administration_share_of_total_exp_pct": 67.57,
+    "general_administration_total_php": 22936041399.92,
+    "gross_positive_unspent_proxy_php": 17113255036.97,
+    "lgus_above_100pct_execution": 502,
+    "lgus_below_50pct_execution": 413,
+    "lgus_below_70pct_execution": 685,
+    "lgus_general_admin_ge_95pct": 745,
+    "lgus_negative_component_excluded": 2,
+    "lgus_zero_collections": 12,
+    "lgus_zero_execution_with_collections": 112,
+    "median_lgu_cash_execution_ratio_pct": 80.93,
+    "net_unspent_sef_proxy_php": 14424740128.01,
+    "positive_expenditure_lgus": 1593,
+    "reported_sef_collections_php": 48369336876.37,
+    "reported_sef_expenditures_php": 33944596748.36,
+    "reporting_lgus": 1715,
+    "valid_execution_ratio_lgus": 1701
+  },
+  "provenance": {
+    "geographic_grain": "National sum of reporting LGUs (with LGU median reported separately)",
+    "reference_period": "FY2023 primary benchmark (2018-2025 historical series; FY2025 preliminary)",
+    "source_authority": "BLGF LIFT via ICARE 2026 Open Data Repository",
+    "source_datasets": [
+      "lgu_sef_2009_2025.parquet",
+      "lgu_finance_1992_2025.parquet"
+    ],
+    "units": "Nominal PHP (not inflation-adjusted)"
+  },
+  "warnings": {
+    "carryover": "Values above 100% are retained because BLGF SEF sheets omit opening balances and LGUs legally draw down prior-year SEF carryovers.",
+    "general_administration_concentration": "Exploratory reporting-granularity flag (>=95% booked under General Administration). Likely reflects lump-sum BLGF LIFT reporting rather than proven administrative overhead; verify disaggregated DILG FDP Form 11 records before administrative action.",
+    "net_unspent_proxy": "Current-year net difference proxy. Does not fully account for opening balances, carryovers, or timing differences. Not an audited closing cash balance."
+  },
+  "world_bank_national_context": {
+    "disclosure_status": "PENDING_USER_DISCORD_DISCLOSURE",
+    "document_id": "P179209",
+    "geographic_grain": "National (Philippines) vs. EAP / LMC benchmarks",
+    "indicators": {
+      "human_capital_index": {
+        "all": 0.52,
+        "boys": 0.49,
+        "girls": 0.54,
+        "reference_period": "EdStats / WDI as of April 2024 brief"
+      },
+      "learning_adjusted_years_of_schooling": {
+        "all": 7.5,
+        "boys": 7.2,
+        "girls": 7.8,
+        "reference_period": "EdStats / WDI as of April 2024 brief"
+      },
+      "learning_deprivation_pct": {
+        "all_narrative": 90.0,
+        "all_table1": 90.4,
+        "benchmarks": "+57 pp worse than EAP; +32 pp worse than LMC",
+        "boys": 91.7,
+        "girls": 89.2,
+        "reference_period": "2019 (Grade 5 SEA-PLM, GLAD harmonization)"
+      },
+      "learning_poverty_pct": {
+        "all": 91.0,
+        "benchmarks": "+56 pp worse than EAP; +30 pp worse than LMC",
+        "boys": 92.0,
+        "girls": 90.0,
+        "reference_period": "Pre-COVID composite (2019 SEA-PLM + 2017 UIS ANER)"
+      },
+      "primary_expenditure_per_child_ppp_usd": {
+        "all": 988,
+        "benchmarks": "74% below EAP average; 19% above LMC average",
+        "reference_period": "2022 (UIS share-of-GDP method)",
+        "unit": "constant PPP$"
+      },
+      "schooling_deprivation_pct": {
+        "all": 5.0,
+        "benchmarks": "+3 pp worse than EAP; -3 pp better than LMC",
+        "boys": 5.1,
+        "girls": 4.8,
+        "reference_period": "2017 (UIS Primary ANER)"
+      }
+    },
+    "joined_to_lgu_records": false,
+    "limitations": [
+      "National-level context only; never assign 91% Learning Poverty to regions or LGUs.",
+      "Pre-COVID learning baseline (2019 SEA-PLM + 2017 UIS ANER); does not represent 2026 conditions.",
+      "Indicators span different reference years (2017, 2019, 2022) and are not a simultaneous observation.",
+      "USD 988 constant PPP$ is total government primary spending per child, not LGU SEF spending."
+    ],
+    "national_context_only": true,
+    "official_url": "https://documents1.worldbank.org/curated/en/099090524085540633/pdf/P179209-b0057b3a-fd8c-476a-a1c6-271b276117ff.pdf",
+    "source_id": "wb_phl_learning_poverty_brief_apr2024_v2",
+    "source_organization": "World Bank Group (EduAnalytics) & UNESCO Institute for Statistics (UIS)",
+    "title": "Philippines Learning Poverty Brief — April 2024, Version 2"
+  },
+  "yearly_series_2018_2025": [
+    {
+      "aggregate_cash_execution_ratio_pct": 60.97,
+      "fiscal_year": 2018,
+      "gross_positive_unspent_proxy_php": 13845947149.69,
+      "is_preliminary": false,
+      "median_lgu_cash_execution_ratio_pct": 73.86,
+      "net_unspent_sef_proxy_php": 13070928263.98,
+      "reported_sef_collections_php": 33489666228.08,
+      "reported_sef_expenditures_php": 20418737964.1,
+      "reporting_lgus": 1707
+    },
+    {
+      "aggregate_cash_execution_ratio_pct": 71.96,
+      "fiscal_year": 2019,
+      "gross_positive_unspent_proxy_php": 11433197247.43,
+      "is_preliminary": false,
+      "median_lgu_cash_execution_ratio_pct": 77.56,
+      "net_unspent_sef_proxy_php": 9974799606.37,
+      "reported_sef_collections_php": 35567358008.86,
+      "reported_sef_expenditures_php": 25592558402.49,
+      "reporting_lgus": 1702
+    },
+    {
+      "aggregate_cash_execution_ratio_pct": 71.98,
+      "fiscal_year": 2020,
+      "gross_positive_unspent_proxy_php": 12829453554.76,
+      "is_preliminary": false,
+      "median_lgu_cash_execution_ratio_pct": 68.34,
+      "net_unspent_sef_proxy_php": 9907914067.12,
+      "reported_sef_collections_php": 35364761660.54,
+      "reported_sef_expenditures_php": 25456847593.42,
+      "reporting_lgus": 1708
+    },
+    {
+      "aggregate_cash_execution_ratio_pct": 67.21,
+      "fiscal_year": 2021,
+      "gross_positive_unspent_proxy_php": 14599006082.25,
+      "is_preliminary": false,
+      "median_lgu_cash_execution_ratio_pct": 63.73,
+      "net_unspent_sef_proxy_php": 13042322906.37,
+      "reported_sef_collections_php": 39779935580.73,
+      "reported_sef_expenditures_php": 26737612674.36,
+      "reporting_lgus": 1710
+    },
+    {
+      "aggregate_cash_execution_ratio_pct": 67.51,
+      "fiscal_year": 2022,
+      "gross_positive_unspent_proxy_php": 15644844934.15,
+      "is_preliminary": false,
+      "median_lgu_cash_execution_ratio_pct": 68.06,
+      "net_unspent_sef_proxy_php": 13977006792.88,
+      "reported_sef_collections_php": 43024595350.12,
+      "reported_sef_expenditures_php": 29047588557.24,
+      "reporting_lgus": 1715
+    },
+    {
+      "aggregate_cash_execution_ratio_pct": 70.18,
+      "fiscal_year": 2023,
+      "gross_positive_unspent_proxy_php": 17113255036.97,
+      "is_preliminary": false,
+      "median_lgu_cash_execution_ratio_pct": 80.93,
+      "net_unspent_sef_proxy_php": 14424740128.01,
+      "reported_sef_collections_php": 48369336876.37,
+      "reported_sef_expenditures_php": 33944596748.36,
+      "reporting_lgus": 1715
+    },
+    {
+      "aggregate_cash_execution_ratio_pct": 80.06,
+      "fiscal_year": 2024,
+      "gross_positive_unspent_proxy_php": 13028360081.88,
+      "is_preliminary": false,
+      "median_lgu_cash_execution_ratio_pct": 87.7,
+      "net_unspent_sef_proxy_php": 10037591599.22,
+      "reported_sef_collections_php": 50351126110.07,
+      "reported_sef_expenditures_php": 40313534510.85,
+      "reporting_lgus": 1716
+    },
+    {
+      "aggregate_cash_execution_ratio_pct": 78.3,
+      "fiscal_year": 2025,
+      "gross_positive_unspent_proxy_php": 13891768743.38,
+      "is_preliminary": true,
+      "median_lgu_cash_execution_ratio_pct": 81.3,
+      "net_unspent_sef_proxy_php": 11062037843.0,
+      "reported_sef_collections_php": 50983256224.72,
+      "reported_sef_expenditures_php": 39921218381.72,
+      "reporting_lgus": 1716
+    }
+  ]
+}

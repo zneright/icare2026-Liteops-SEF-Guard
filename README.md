@@ -324,8 +324,30 @@ Case decisions are written to `data/cases/sef_guard_cases.db` (SQLite, git-ignor
 - **Missing data / `[FAIL] ICARE_REPO_PATH is missing`:** Confirm `.env` exists in the repo root (or `$env:ICARE_REPO_PATH` is set) and points to the folder containing `datasets/clean/`. Re-run `python -m backend.pipeline.build_artifacts`.
 - **A step shows "Not Found" or the 3D map falls back to 17 regions after updating:** restart Uvicorn so it loads the new routes (`/api/dss/plan`, `/api/dss/plan/curve`, `/api/dss/triage/sensitivity`, `/api/geo/*`), and run `python -m backend.pipeline.build_lgu_geo` once.
 - **The 3D map is blank or slow:** use the 2D button under the map; WebGL must be enabled in the browser.
-- **Frontend shows `API Offline`:** Ensure Uvicorn is running on `http://127.0.0.1:8000` and the frontend is accessed at `http://127.0.0.1:5173` or `http://localhost:5173` (backend CORS strictly permits only these two local Vite origins with `GET`-only access).
+- **Frontend shows `API Offline`:** Ensure Uvicorn is running on `http://127.0.0.1:8000` and the frontend is accessed at `http://127.0.0.1:5173` or `http://localhost:5173` (by default the backend CORS permits only these two local Vite origins; a deployed frontend is added with `SEF_GUARD_CORS_ORIGINS`).
 - **Frontend TypeScript or build errors:** Confirm Node.js `v20+` (`node -v`), run `npm install` inside `frontend/` (never install frontend packages in the repo root), and re-run `npm run build`.
+
+### Deploying to Vercel (frontend and backend)
+The repository deploys as **two Vercel projects** from the same GitHub repo. Deploy the backend first, because the frontend needs its URL.
+
+**Backend (FastAPI as a Python function)**
+1. Vercel → **Add New → Project** → import this repository.
+2. **Root Directory:** leave as the repo root (`./`). **Framework Preset:** Other. Leave build and output settings empty.
+3. Deploy. Vercel installs the root `requirements.txt` (runtime only: FastAPI, Pydantic, ReportLab), runs `api/index.py`, and `vercel.json` routes every path to it. The API reads the committed `data/processed/*.json`.
+4. Open `https://<backend>.vercel.app/api/health`; it should report the artifacts as loaded.
+5. After the frontend exists, add **Environment Variables** to this project and redeploy:
+   - `SEF_GUARD_CORS_ORIGINS` = `https://<frontend>.vercel.app` (comma-separate several)
+   - optional `SEF_GUARD_CORS_ORIGIN_REGEX` = `https://<frontend-project>-.*\.vercel\.app` to allow preview deployments
+
+**Frontend (Vite static site)**
+1. Vercel → **Add New → Project** → import the same repository again.
+2. **Root Directory:** `frontend`. Framework Vite is read from `frontend/vercel.json`.
+3. **Environment Variable:** `VITE_API_BASE_URL` = `https://<backend>.vercel.app` (no trailing slash). It is baked in at build time, so redeploy after changing it.
+4. Deploy, then add this URL to the backend's `SEF_GUARD_CORS_ORIGINS` (step 5 above).
+
+**Limits of the Vercel backend**
+- Case decisions are stored in `/tmp` on Vercel and are **lost on every cold start or redeploy**. Treat the live site as a demo. For a lasting case register, host the backend on a server with a disk and set `SEF_GUARD_CASES_DB`.
+- The data pipeline does not run on Vercel. To refresh the data, rebuild `data/processed/` locally (Step 4), commit it, and push.
 
 ---
 

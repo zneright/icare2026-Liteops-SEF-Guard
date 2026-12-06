@@ -1,0 +1,68 @@
+{
+  "analytical_artifact_hashes_sha256": {
+    "sef_diagnostic_metadata.json": "7aee8a515b2fddeb721d109c63f2eba536d332367603299726636c9abaafbe18",
+    "sef_lgu_profiles.json": "d5e0a5e8e8be1bb77519820048d52bb235386390822000d17545b0c098ea590d",
+    "sef_overview.json": "4ec02f9f8fe05ebdebc167811aa4084ae87db4394e6a9eda9b80634245ec0cbb",
+    "sef_poverty_peers.json": "202495f04daba489f9e7f989d6cb7df70bc108759641760016cd3267215a81e8",
+    "sef_regional_context.json": "095de0eb59de51ab1edde54746e9ad712c87ae59a18ce7573489285183997a30"
+  },
+  "deferred_datasets": [
+    "lgu_ari_2009_2025.parquet",
+    "national_edu_finance_2000_2024.parquet"
+  ],
+  "guards_verified": {
+    "poverty": {
+      "cluster_unit_counts_2023": {
+        "1": 0,
+        "2": 0,
+        "3": 6,
+        "4": 21,
+        "5": 23,
+        "6": 39
+      },
+      "maguindanao_huc_to_province_fixed": 2,
+      "typ23_clustered_units": 89,
+      "verified_province_aliases": {
+        "mountain province": "mt province",
+        "north cotabato": "cotabato"
+      }
+    },
+    "sef": {
+      "component_columns": [
+        "General Administration",
+        "Education Subsidiary Services",
+        "Elementary School",
+        "Secondary School",
+        "Vocational/Technical School",
+        "University/College Education School",
+        "Adult Education",
+        "Maintenance Of Sports Center, Athletic Fields, Playground",
+        "Manpower Development Management Tool",
+        "Others",
+        "Loan Amortization-Domestic(Debt Service-Principal)",
+        "Interest Payment-Domestic(Debt Service-Interest)"
+      ],
+      "component_columns_count": 12,
+      "sef_raw_rows": 57848,
+      "sef_tidy_rows": 28924,
+      "total_vs_12comp_max_abs_diff_php": 0.0
+    },
+    "sre": {
+      "sre_excluded_total_rows": 1,
+      "sre_fy2023_norm_rule": "era_2009_2025_already_raw_php",
+      "sre_fy2023_rows": 1716,
+      "sre_raw_rows": 57826
+    }
+  },
+  "methodology_lock": "docs/methodology/phase3/phase3_methodology_lock.md",
+  "pipeline_version": "1.0.0-stage1",
+  "source_checksums_sha256": {
+    "lgu_finance_1992_2025": "98606e461d138ebd4e58e23c3a719437e82237eb56396f00ff8e7ec4a7f4b393",
+    "lgu_sef_2009_2025": "77671f264a5e47c96473b2f50856048002693cfc98325c213cf0767b4efd0b96",
+    "prov_poverty_typology_urban_rural_2018_2023": "6a26bafb7afc1f4f3d5844e14c93550a95963f3cbbcec9e32369e66486e229e7",
+    "region_basic_ed_2004_2023": "19759c6d42168983dd8a2ca94dc78e3b2b6d5301f061478e9582089ff2afdcba",
+    "region_learning_literacy_2013_2024": "c42f2968f42fe86e2514265b410063722b7b81a49f1a050f3cd3373cf508cdc5",
+    "subnational_poverty_incidence_2018_2023": "fefdad0cd06b43a77a882f3f5818d7d709550e1938cfcfbc83165f8d966f6c40"
+  },
+  "world_bank_disclosure_status": "PENDING_USER_DISCORD_DISCLOSURE"
+}

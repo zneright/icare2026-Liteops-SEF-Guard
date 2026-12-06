@@ -1,0 +1,683 @@
+{
+  "provenance": {
+    "geographic_grain": "Administrative Region (17 standard regions; PHL national total and NIR excluded from balanced 17-region comparison)",
+    "reference_period": "FY2023 SEF | SY 2022-23 / 2023-24 Basic Ed | SY 2021-22 & 2022-23 NAT | 2024 FLEMMS",
+    "source_authority": "BLGF LIFT & PSA Philippine Statistical Yearbook Ch. 10 (DepEd / FLEMMS) via ICARE 2026",
+    "source_datasets": [
+      "lgu_sef_2009_2025.parquet",
+      "region_basic_ed_2004_2023.parquet",
+      "region_learning_literacy_2013_2024.parquet"
+    ]
+  },
+  "region_count": 17,
+  "regions": [
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 90.24,
+        "csr_jhs_total_pct": 85.79,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 63.1,
+        "ner_jhs_total_pct": 35.82,
+        "ner_shs_total_pct": 17.41,
+        "schools_elem_public_sy2023_24": 2253,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 18741
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 81.0,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 66.5,
+        "func_lit_2024_male_pct": 62.9,
+        "func_lit_2024_pct": 64.7,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 38.01,
+        "nat_g12_overall_mps": 38.49,
+        "nat_g6_english_mps": 35.99,
+        "nat_g6_math_mps": 30.97,
+        "nat_g6_overall_mps": 37.32,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "BARMM",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 81.95,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 53,
+        "median_lgu_cash_execution_ratio_pct": 59.17,
+        "net_unspent_sef_proxy_php": 11871512.97,
+        "reported_sef_collections_php": 65768350.78,
+        "reported_sef_expenditures_php": 53896837.81,
+        "reporting_lgus": 124
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 99.01,
+        "csr_jhs_total_pct": 95.01,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 91.5,
+        "ner_jhs_total_pct": 87.5,
+        "ner_shs_total_pct": 66.8,
+        "schools_elem_public_sy2023_24": 1542,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 10985
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 92.7,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 84.4,
+        "func_lit_2024_male_pct": 78.1,
+        "func_lit_2024_pct": 81.2,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 45.75,
+        "nat_g12_overall_mps": 43.99,
+        "nat_g6_english_mps": 42.94,
+        "nat_g6_math_mps": 36.68,
+        "nat_g6_overall_mps": 43.22,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "CAR",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 69.73,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 30,
+        "median_lgu_cash_execution_ratio_pct": 74.59,
+        "net_unspent_sef_proxy_php": 73942418.92,
+        "reported_sef_collections_php": 244254258.1,
+        "reported_sef_expenditures_php": 170311839.18,
+        "reporting_lgus": 83
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 94.21,
+        "csr_jhs_total_pct": 97.89,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 79.32,
+        "ner_jhs_total_pct": 82.86,
+        "ner_shs_total_pct": 68.69,
+        "schools_elem_public_sy2023_24": 527,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 39386
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 92.0,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 81.6,
+        "func_lit_2024_male_pct": 78.1,
+        "func_lit_2024_pct": 79.9,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 49.99,
+        "nat_g12_overall_mps": 43.77,
+        "nat_g6_english_mps": 45.49,
+        "nat_g6_math_mps": 39.97,
+        "nat_g6_overall_mps": 46.61,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "NCR",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 71.77,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 4,
+        "median_lgu_cash_execution_ratio_pct": 82.03,
+        "net_unspent_sef_proxy_php": 4912208220.55,
+        "reported_sef_collections_php": 17399401928.11,
+        "reported_sef_expenditures_php": 12487193707.56,
+        "reporting_lgus": 17
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 99.83,
+        "csr_jhs_total_pct": 95.01,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 89.53,
+        "ner_jhs_total_pct": 91.57,
+        "ner_shs_total_pct": 76.96,
+        "schools_elem_public_sy2023_24": 2418,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 26576
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 89.6,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 68.8,
+        "func_lit_2024_male_pct": 60.0,
+        "func_lit_2024_pct": 64.3,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 41.8,
+        "nat_g12_overall_mps": 38.15,
+        "nat_g6_english_mps": 43.15,
+        "nat_g6_math_mps": 41.22,
+        "nat_g6_overall_mps": 45.54,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region I",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 75.11,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 22,
+        "median_lgu_cash_execution_ratio_pct": 85.33,
+        "net_unspent_sef_proxy_php": 296116528.31,
+        "reported_sef_collections_php": 1189857044.59,
+        "reported_sef_expenditures_php": 893740516.28,
+        "reporting_lgus": 129
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 97.68,
+        "csr_jhs_total_pct": 92.49,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 91.99,
+        "ner_jhs_total_pct": 91.02,
+        "ner_shs_total_pct": 70.55,
+        "schools_elem_public_sy2023_24": 2210,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 20501
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 89.5,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 73.7,
+        "func_lit_2024_male_pct": 65.2,
+        "func_lit_2024_pct": 69.4,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 42.29,
+        "nat_g12_overall_mps": 41.29,
+        "nat_g6_english_mps": 44.51,
+        "nat_g6_math_mps": 42.37,
+        "nat_g6_overall_mps": 46.41,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region II",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 80.18,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 19,
+        "median_lgu_cash_execution_ratio_pct": 74.2,
+        "net_unspent_sef_proxy_php": 123934611.61,
+        "reported_sef_collections_php": 625189150.57,
+        "reported_sef_expenditures_php": 501254538.96,
+        "reporting_lgus": 98
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 100.0,
+        "csr_jhs_total_pct": 96.44,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 88.32,
+        "ner_jhs_total_pct": 86.21,
+        "ner_shs_total_pct": 68.65,
+        "schools_elem_public_sy2023_24": 3049,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 50041
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 92.8,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 75.7,
+        "func_lit_2024_male_pct": 70.4,
+        "func_lit_2024_pct": 73.0,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 42.23,
+        "nat_g12_overall_mps": 38.65,
+        "nat_g6_english_mps": 44.42,
+        "nat_g6_math_mps": 42.58,
+        "nat_g6_overall_mps": 46.66,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region III",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 70.42,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 17,
+        "median_lgu_cash_execution_ratio_pct": 83.8,
+        "net_unspent_sef_proxy_php": 1798178107.59,
+        "reported_sef_collections_php": 6078855515.72,
+        "reported_sef_expenditures_php": 4280677408.13,
+        "reporting_lgus": 137
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 100.0,
+        "csr_jhs_total_pct": 98.73,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 90.13,
+        "ner_jhs_total_pct": 88.01,
+        "ner_shs_total_pct": 66.99,
+        "schools_elem_public_sy2023_24": 2764,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 59780
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 92.6,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 80.0,
+        "func_lit_2024_male_pct": 74.6,
+        "func_lit_2024_pct": 77.3,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 46.72,
+        "nat_g12_overall_mps": 41.14,
+        "nat_g6_english_mps": 45.11,
+        "nat_g6_math_mps": 40.81,
+        "nat_g6_overall_mps": 47.32,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region IV-A",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 66.66,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 37,
+        "median_lgu_cash_execution_ratio_pct": 68.95,
+        "net_unspent_sef_proxy_php": 3736765867.81,
+        "reported_sef_collections_php": 11209376275.82,
+        "reported_sef_expenditures_php": 7472610408.01,
+        "reporting_lgus": 147
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 98.57,
+        "csr_jhs_total_pct": 89.32,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 91.87,
+        "ner_jhs_total_pct": 85.76,
+        "ner_shs_total_pct": 63.92,
+        "schools_elem_public_sy2023_24": 1913,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 19028
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 87.2,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 74.8,
+        "func_lit_2024_male_pct": 66.8,
+        "func_lit_2024_pct": 70.7,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 42.44,
+        "nat_g12_overall_mps": 40.92,
+        "nat_g6_english_mps": 45.27,
+        "nat_g6_math_mps": 44.99,
+        "nat_g6_overall_mps": 47.6,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region IV-B",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 62.62,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 19,
+        "median_lgu_cash_execution_ratio_pct": 85.19,
+        "net_unspent_sef_proxy_php": 198713330.75,
+        "reported_sef_collections_php": 531633706.34,
+        "reported_sef_expenditures_php": 332920375.59,
+        "reporting_lgus": 78
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 99.06,
+        "csr_jhs_total_pct": 85.26,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 87.8,
+        "ner_jhs_total_pct": 77.91,
+        "ner_shs_total_pct": 57.6,
+        "schools_elem_public_sy2023_24": 2130,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 22868
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 86.4,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 63.4,
+        "func_lit_2024_male_pct": 55.5,
+        "func_lit_2024_pct": 59.3,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 39.54,
+        "nat_g12_overall_mps": 39.58,
+        "nat_g6_english_mps": 41.76,
+        "nat_g6_math_mps": 39.46,
+        "nat_g6_overall_mps": 43.03,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region IX",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 60.74,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 17,
+        "median_lgu_cash_execution_ratio_pct": 96.43,
+        "net_unspent_sef_proxy_php": 166108279.79,
+        "reported_sef_collections_php": 423132401.5,
+        "reported_sef_expenditures_php": 257024121.71,
+        "reporting_lgus": 75
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 99.06,
+        "csr_jhs_total_pct": 89.86,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 90.77,
+        "ner_jhs_total_pct": 83.84,
+        "ner_shs_total_pct": 64.18,
+        "schools_elem_public_sy2023_24": 3172,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 38003
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 88.3,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 72.0,
+        "func_lit_2024_male_pct": 62.3,
+        "func_lit_2024_pct": 67.0,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 40.81,
+        "nat_g12_overall_mps": 39.43,
+        "nat_g6_english_mps": 38.65,
+        "nat_g6_math_mps": 34.97,
+        "nat_g6_overall_mps": 40.15,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region V",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 98.62,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 29,
+        "median_lgu_cash_execution_ratio_pct": 82.98,
+        "net_unspent_sef_proxy_php": 11439004.59,
+        "reported_sef_collections_php": 828366638.33,
+        "reported_sef_expenditures_php": 816927633.74,
+        "reporting_lgus": 120
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 99.7,
+        "csr_jhs_total_pct": 92.87,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 93.12,
+        "ner_jhs_total_pct": 91.55,
+        "ner_shs_total_pct": 69.09,
+        "schools_elem_public_sy2023_24": 3419,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 42048
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 89.6,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 74.8,
+        "func_lit_2024_male_pct": 66.6,
+        "func_lit_2024_pct": 70.6,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 40.27,
+        "nat_g12_overall_mps": 39.25,
+        "nat_g6_english_mps": 37.92,
+        "nat_g6_math_mps": 33.18,
+        "nat_g6_overall_mps": 38.56,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region VI",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 69.32,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 30,
+        "median_lgu_cash_execution_ratio_pct": 84.95,
+        "net_unspent_sef_proxy_php": 725701538.89,
+        "reported_sef_collections_php": 2365392466.96,
+        "reported_sef_expenditures_php": 1639690928.07,
+        "reporting_lgus": 139
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 100.0,
+        "csr_jhs_total_pct": 93.67,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 92.03,
+        "ner_jhs_total_pct": 86.99,
+        "ner_shs_total_pct": 68.65,
+        "schools_elem_public_sy2023_24": 2965,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 39965
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 92.2,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 70.2,
+        "func_lit_2024_male_pct": 65.1,
+        "func_lit_2024_pct": 67.6,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 44.25,
+        "nat_g12_overall_mps": 41.45,
+        "nat_g6_english_mps": 42.58,
+        "nat_g6_math_mps": 40.69,
+        "nat_g6_overall_mps": 44.34,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region VII",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 63.19,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 41,
+        "median_lgu_cash_execution_ratio_pct": 70.08,
+        "net_unspent_sef_proxy_php": 867073346.35,
+        "reported_sef_collections_php": 2355773588.1,
+        "reported_sef_expenditures_php": 1488700241.75,
+        "reporting_lgus": 136
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 98.67,
+        "csr_jhs_total_pct": 87.95,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 92.44,
+        "ner_jhs_total_pct": 84.3,
+        "ner_shs_total_pct": 63.59,
+        "schools_elem_public_sy2023_24": 3652,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 30782
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 85.1,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 67.0,
+        "func_lit_2024_male_pct": 57.0,
+        "func_lit_2024_pct": 61.8,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 45.08,
+        "nat_g12_overall_mps": 45.13,
+        "nat_g6_english_mps": 50.25,
+        "nat_g6_math_mps": 52.74,
+        "nat_g6_overall_mps": 53.64,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region VIII",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 66.36,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 46,
+        "median_lgu_cash_execution_ratio_pct": 78.7,
+        "net_unspent_sef_proxy_php": 157150029.25,
+        "reported_sef_collections_php": 467102476.19,
+        "reported_sef_expenditures_php": 309952446.94,
+        "reporting_lgus": 149
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 99.06,
+        "csr_jhs_total_pct": 89.94,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 88.09,
+        "ner_jhs_total_pct": 78.13,
+        "ner_shs_total_pct": 56.92,
+        "schools_elem_public_sy2023_24": 2184,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 26619
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 90.8,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 73.3,
+        "func_lit_2024_male_pct": 66.9,
+        "func_lit_2024_pct": 70.0,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 42.26,
+        "nat_g12_overall_mps": 41.92,
+        "nat_g6_english_mps": 46.6,
+        "nat_g6_math_mps": 46.04,
+        "nat_g6_overall_mps": 48.64,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region X",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 81.6,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 20,
+        "median_lgu_cash_execution_ratio_pct": 83.6,
+        "net_unspent_sef_proxy_php": 280524549.93,
+        "reported_sef_collections_php": 1524428653.04,
+        "reported_sef_expenditures_php": 1243904103.11,
+        "reporting_lgus": 98
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 100.0,
+        "csr_jhs_total_pct": 93.0,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 90.54,
+        "ner_jhs_total_pct": 86.18,
+        "ner_shs_total_pct": 66.36,
+        "schools_elem_public_sy2023_24": 1743,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 25808
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 90.3,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 70.3,
+        "func_lit_2024_male_pct": 63.2,
+        "func_lit_2024_pct": 66.7,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 39.93,
+        "nat_g12_overall_mps": 41.83,
+        "nat_g6_english_mps": 43.92,
+        "nat_g6_math_mps": 41.33,
+        "nat_g6_overall_mps": 45.07,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region XI",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 52.96,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 6,
+        "median_lgu_cash_execution_ratio_pct": 90.51,
+        "net_unspent_sef_proxy_php": 836194399.72,
+        "reported_sef_collections_php": 1777582130.58,
+        "reported_sef_expenditures_php": 941387730.86,
+        "reporting_lgus": 54
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 99.9,
+        "csr_jhs_total_pct": 91.44,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 88.1,
+        "ner_jhs_total_pct": 83.86,
+        "ner_shs_total_pct": 57.5,
+        "schools_elem_public_sy2023_24": 1742,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 23099
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 87.2,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 69.6,
+        "func_lit_2024_male_pct": 62.2,
+        "func_lit_2024_pct": 65.8,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 39.34,
+        "nat_g12_overall_mps": 38.67,
+        "nat_g6_english_mps": 41.76,
+        "nat_g6_math_mps": 40.68,
+        "nat_g6_overall_mps": 43.66,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region XII",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 87.14,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 13,
+        "median_lgu_cash_execution_ratio_pct": 79.52,
+        "net_unspent_sef_proxy_php": 103361338.63,
+        "reported_sef_collections_php": 803523603.45,
+        "reported_sef_expenditures_php": 700162264.82,
+        "reporting_lgus": 53
+      }
+    },
+    {
+      "basic_education": {
+        "csr_elem_total_pct": 99.17,
+        "csr_jhs_total_pct": 89.29,
+        "enrolment_reference_period": "SY 2022-2023",
+        "ner_elem_total_pct": 92.09,
+        "ner_jhs_total_pct": 85.98,
+        "ner_shs_total_pct": 62.8,
+        "schools_elem_public_sy2023_24": 1703,
+        "schools_reference_period": "SY 2023-2024",
+        "teachers_public_elem_sy2022_23": 17636
+      },
+      "geographic_grain": "Administrative Region",
+      "learning_and_literacy": {
+        "basic_lit_2024_pct": 87.9,
+        "flemms_reference_period": "2024 (Cross-Sectional Only)",
+        "func_lit_2024_female_pct": 67.0,
+        "func_lit_2024_male_pct": 59.5,
+        "func_lit_2024_pct": 63.1,
+        "nat_g10_g12_reference_period": "SY 2022-2023",
+        "nat_g10_overall_mps": 41.63,
+        "nat_g12_overall_mps": 44.28,
+        "nat_g6_english_mps": 42.46,
+        "nat_g6_math_mps": 41.65,
+        "nat_g6_overall_mps": 44.09,
+        "nat_g6_reference_period": "SY 2021-2022"
+      },
+      "region": "Region XIII",
+      "sef_fy2023": {
+        "aggregate_cash_execution_ratio_pct": 73.85,
+        "fiscal_year": 2023,
+        "lgus_below_50pct": 10,
+        "median_lgu_cash_execution_ratio_pct": 93.32,
+        "net_unspent_sef_proxy_php": 125457042.35,
+        "reported_sef_collections_php": 479698688.19,
+        "reported_sef_expenditures_php": 354241645.84,
+        "reporting_lgus": 78
+      }
+    }
+  ],
+  "warnings": {
+    "flemms_2024_break": "2024 FLEMMS functional literacy uses revised PSA comprehension criteria and is presented cross-sectionally only; do not compare raw 2019-to-2024 level differences.",
+    "nir_treatment": "NIR is excluded from the balanced 17-region comparison because it only appears in 2016 textbooks and 2024 FLEMMS.",
+    "regional_grain": "Strictly regional grain (17 standard regions). Do not infer municipality or LGU-level outcomes from regional statistics. Association does not establish causation."
+  }
+}

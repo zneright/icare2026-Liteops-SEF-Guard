@@ -1,0 +1,410 @@
+{
+  "peer_groups": [
+    {
+      "by_lgu_type": {
+        "City": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 0,
+          "note": "No valid observations in this group.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        },
+        "Municipality": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 0,
+          "note": "No valid observations in this group.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        },
+        "Province": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 0,
+          "note": "No valid observations in this group.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        }
+      },
+      "cash_execution_ratio_pct": {
+        "iqr": null,
+        "mean": null,
+        "median": null,
+        "n": 0,
+        "note": "No valid observations in this group.",
+        "p25": null,
+        "p75": null,
+        "sufficient_sample": false
+      },
+      "cluster_number": 1,
+      "cv_2023_reliability_distribution": {},
+      "group_id": "CLUSTER_1",
+      "is_ncr_contextual": false,
+      "label": "Cluster 1 (>= 50.0% family poverty; poorest tier)",
+      "lgu_count": 0,
+      "observed_provinces_2023": 0,
+      "status": "no_2023_provinces",
+      "total_rpt_sef_php": 0.0,
+      "total_sef_exp_php": 0.0
+    },
+    {
+      "by_lgu_type": {
+        "City": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 0,
+          "note": "No valid observations in this group.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        },
+        "Municipality": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 0,
+          "note": "No valid observations in this group.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        },
+        "Province": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 0,
+          "note": "No valid observations in this group.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        }
+      },
+      "cash_execution_ratio_pct": {
+        "iqr": null,
+        "mean": null,
+        "median": null,
+        "n": 0,
+        "note": "No valid observations in this group.",
+        "p25": null,
+        "p75": null,
+        "sufficient_sample": false
+      },
+      "cluster_number": 2,
+      "cv_2023_reliability_distribution": {},
+      "group_id": "CLUSTER_2",
+      "is_ncr_contextual": false,
+      "label": "Cluster 2 (40.0% - 49.9% family poverty)",
+      "lgu_count": 0,
+      "observed_provinces_2023": 0,
+      "status": "no_2023_provinces",
+      "total_rpt_sef_php": 0.0,
+      "total_sef_exp_php": 0.0
+    },
+    {
+      "by_lgu_type": {
+        "City": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 4,
+          "note": "Insufficient peer sample (n=4 < 10) — compare at full cluster level.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        },
+        "Municipality": {
+          "iqr": 91.03,
+          "mean": 107.76,
+          "median": 77.44,
+          "n": 68,
+          "note": null,
+          "p25": 8.97,
+          "p75": 100.0,
+          "sufficient_sample": true
+        },
+        "Province": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 4,
+          "note": "Insufficient peer sample (n=4 < 10) — compare at full cluster level.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        }
+      },
+      "cash_execution_ratio_pct": {
+        "iqr": 84.13,
+        "mean": 112.08,
+        "median": 80.45,
+        "n": 76,
+        "note": null,
+        "p25": 20.58,
+        "p75": 104.72,
+        "sufficient_sample": true
+      },
+      "cluster_number": 3,
+      "cv_2023_reliability_distribution": {
+        "> 0 but <=10": 78
+      },
+      "group_id": "CLUSTER_3",
+      "is_ncr_contextual": false,
+      "label": "Cluster 3 (30.0% - 39.9% family poverty)",
+      "lgu_count": 78,
+      "observed_provinces_2023": 6,
+      "status": "active",
+      "total_rpt_sef_php": 124587525.72,
+      "total_sef_exp_php": 95949225.35
+    },
+    {
+      "by_lgu_type": {
+        "City": {
+          "iqr": 54.83,
+          "mean": 111.48,
+          "median": 89.52,
+          "n": 40,
+          "note": null,
+          "p25": 57.81,
+          "p75": 112.64,
+          "sufficient_sample": true
+        },
+        "Municipality": {
+          "iqr": 67.5,
+          "mean": 92.26,
+          "median": 82.57,
+          "n": 378,
+          "note": null,
+          "p25": 45.34,
+          "p75": 112.84,
+          "sufficient_sample": true
+        },
+        "Province": {
+          "iqr": 52.97,
+          "mean": 70.3,
+          "median": 63.94,
+          "n": 21,
+          "note": null,
+          "p25": 36.75,
+          "p75": 89.72,
+          "sufficient_sample": true
+        }
+      },
+      "cash_execution_ratio_pct": {
+        "iqr": 66.25,
+        "mean": 92.96,
+        "median": 82.4,
+        "n": 439,
+        "note": null,
+        "p25": 45.41,
+        "p75": 111.67,
+        "sufficient_sample": true
+      },
+      "cluster_number": 4,
+      "cv_2023_reliability_distribution": {
+        "> 0 but <=10": 406,
+        "> 10 but <=20": 33
+      },
+      "group_id": "CLUSTER_4",
+      "is_ncr_contextual": false,
+      "label": "Cluster 4 (20.0% - 29.9% family poverty)",
+      "lgu_count": 439,
+      "observed_provinces_2023": 21,
+      "status": "active",
+      "total_rpt_sef_php": 3492625438.1,
+      "total_sef_exp_php": 2633825786.35
+    },
+    {
+      "by_lgu_type": {
+        "City": {
+          "iqr": 59.77,
+          "mean": 96.95,
+          "median": 89.01,
+          "n": 34,
+          "note": null,
+          "p25": 57.88,
+          "p75": 117.65,
+          "sufficient_sample": true
+        },
+        "Municipality": {
+          "iqr": 61.67,
+          "mean": 92.65,
+          "median": 82.14,
+          "n": 456,
+          "note": null,
+          "p25": 48.46,
+          "p75": 110.12,
+          "sufficient_sample": true
+        },
+        "Province": {
+          "iqr": 53.18,
+          "mean": 69.1,
+          "median": 66.07,
+          "n": 22,
+          "note": null,
+          "p25": 40.63,
+          "p75": 93.81,
+          "sufficient_sample": true
+        }
+      },
+      "cash_execution_ratio_pct": {
+        "iqr": 61.89,
+        "mean": 91.93,
+        "median": 81.96,
+        "n": 512,
+        "note": null,
+        "p25": 48.23,
+        "p75": 110.12,
+        "sufficient_sample": true
+      },
+      "cluster_number": 5,
+      "cv_2023_reliability_distribution": {
+        "> 0 but <=10": 203,
+        "> 10 but <=20": 319
+      },
+      "group_id": "CLUSTER_5",
+      "is_ncr_contextual": false,
+      "label": "Cluster 5 (10.0% - 19.9% family poverty)",
+      "lgu_count": 522,
+      "observed_provinces_2023": 23,
+      "status": "active",
+      "total_rpt_sef_php": 7109248327.69,
+      "total_sef_exp_php": 5126457912.45
+    },
+    {
+      "by_lgu_type": {
+        "City": {
+          "iqr": 48.78,
+          "mean": 88.88,
+          "median": 81.41,
+          "n": 55,
+          "note": null,
+          "p25": 57.72,
+          "p75": 106.5,
+          "sufficient_sample": true
+        },
+        "Municipality": {
+          "iqr": 45.21,
+          "mean": 88.25,
+          "median": 79.76,
+          "n": 568,
+          "note": null,
+          "p25": 56.85,
+          "p75": 102.06,
+          "sufficient_sample": true
+        },
+        "Province": {
+          "iqr": 41.51,
+          "mean": 60.36,
+          "median": 60.75,
+          "n": 34,
+          "note": null,
+          "p25": 37.16,
+          "p75": 78.67,
+          "sufficient_sample": true
+        }
+      },
+      "cash_execution_ratio_pct": {
+        "iqr": 45.66,
+        "mean": 86.86,
+        "median": 78.99,
+        "n": 657,
+        "note": null,
+        "p25": 56.04,
+        "p75": 101.7,
+        "sufficient_sample": true
+      },
+      "cluster_number": 6,
+      "cv_2023_reliability_distribution": {
+        "> 10 but <=20": 563,
+        "> 20": 96
+      },
+      "group_id": "CLUSTER_6",
+      "is_ncr_contextual": false,
+      "label": "Cluster 6 (< 10.0% family poverty; least poor tier)",
+      "lgu_count": 659,
+      "observed_provinces_2023": 39,
+      "status": "active",
+      "total_rpt_sef_php": 20243473656.75,
+      "total_sef_exp_php": 13601170116.65
+    },
+    {
+      "by_lgu_type": {
+        "City": {
+          "iqr": 49.95,
+          "mean": 96.25,
+          "median": 81.99,
+          "n": 16,
+          "note": null,
+          "p25": 50.43,
+          "p75": 100.38,
+          "sufficient_sample": true
+        },
+        "Municipality": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 1,
+          "note": "Insufficient peer sample (n=1 < 10) — compare at full cluster level.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        },
+        "Province": {
+          "iqr": null,
+          "mean": null,
+          "median": null,
+          "n": 0,
+          "note": "No valid observations in this group.",
+          "p25": null,
+          "p75": null,
+          "sufficient_sample": false
+        }
+      },
+      "cash_execution_ratio_pct": {
+        "iqr": 54.02,
+        "mean": 97.99,
+        "median": 82.03,
+        "n": 17,
+        "note": null,
+        "p25": 51.61,
+        "p75": 105.63,
+        "sufficient_sample": true
+      },
+      "cluster_number": 6,
+      "cv_2023_reliability_distribution": {
+        "NCR District Context (Cluster 6)": 17
+      },
+      "group_id": "NCR_CONTEXTUAL_CLUSTER_6",
+      "is_ncr_contextual": true,
+      "label": "NCR District Context (All 4 NCR Districts in Cluster 6, <10% poverty)",
+      "lgu_count": 17,
+      "observed_provinces_2023": 4,
+      "status": "active_ncr_contextual",
+      "total_rpt_sef_php": 17399401928.11,
+      "total_sef_exp_php": 12487193707.56
+    }
+  ],
+  "provenance": {
+    "geographic_grain": "LGU financial metrics grouped by Provincial Poverty Context (NCR separated)",
+    "reference_period": "FY2023 SEF grouped by 2023 PSA Provincial Poverty Clusters",
+    "source_authority": "BLGF LIFT & PSA Full Year Official Poverty Statistics (Tables 9 & 15, 2023) via ICARE 2026",
+    "source_datasets": [
+      "lgu_sef_2009_2025.parquet",
+      "prov_poverty_typology_urban_rural_2018_2023.parquet"
+    ]
+  },
+  "warnings": {
+    "empty_clusters": "PSA Table 15 Clusters 1 and 2 have zero observed provinces in 2023 and are preserved as empty (no fabricated peers).",
+    "huc_note": "Outside NCR, PSA provincial poverty excludes Highly Urbanized Cities; inherited provincial clusters are contextual only.",
+    "minimum_peer_rule": "Peer medians and IQRs are displayed only when n >= 10 valid LGUs.",
+    "provincial_context": "Provincial poverty context — not municipality-specific poverty measurement."
+  }
+}

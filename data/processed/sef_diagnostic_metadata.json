@@ -1,0 +1,38 @@
+{
+  "exploratory_sef_score": {
+    "admin_breakpoints_pct": {
+      "full_score_le": 10.0,
+      "zero_score_ge": 30.0
+    },
+    "default_enabled": false,
+    "default_weights": {
+      "admin_efficiency": 0.25,
+      "direct_school": 0.35,
+      "utilization": 0.4
+    },
+    "opt_in_only": true,
+    "warning": "Exploratory diagnostic simulation only — gated by General Administration Concentration Flag (>=95%). Not a legal standard, not a punitive pass/fail grade, and not a measure of corruption."
+  },
+  "human_review_policy": "All diagnostic flags route exclusively to human review by Local School Boards, DILG, DepEd, and BLGF. No automated punitive or enforcement decisions are generated.",
+  "methodology_version": "phase3-locked-1.0",
+  "pillars": [
+    {
+      "default_low_execution_threshold_pct": 50.0,
+      "id": "pillar_1_cash_execution",
+      "name": "Current-Year Cash Execution & Zero-Execution Flag",
+      "status": "Exploratory policy parameter — not a legal standard"
+    },
+    {
+      "default_ga_concentration_threshold_pct": 95.0,
+      "id": "pillar_2_reporting_disaggregation",
+      "name": "Reporting Disaggregation Status (General Administration Concentration Flag)",
+      "status": "Exploratory reporting-granularity flag — not proven overhead"
+    },
+    {
+      "id": "pillar_3_fiscal_and_regional_context",
+      "name": "Fiscal Scale (SRE TCOI) & Regional Education-Need Context",
+      "status": "Contextual — regional learning data never assigned to LGUs"
+    }
+  ],
+  "primary_architecture": "Non-Aggregated Three-Pillar Diagnostic Profile"
+}

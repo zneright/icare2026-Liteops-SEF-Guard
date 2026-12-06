@@ -22,6 +22,12 @@ import numpy as np
 import pandas as pd
 
 from backend.config import get_settings
+from backend.disclaimers import (  # noqa: F401  (re-exported for older imports)
+    CARRYOVER_WARNING,
+    GA_CONCENTRATION_WARNING,
+    NET_UNSPENT_WARNING,
+    PROVINCIAL_CONTEXT_WARNING,
+)
 
 
 SOURCE_REL_PATHS = {
@@ -68,13 +74,6 @@ STANDARD_17_REGIONS = [
     "Region XIII",
 ]
 
-NET_UNSPENT_WARNING = (
-    "Current-year net difference proxy. Does not fully account for opening balances, "
-    "carryovers, or timing differences. Not an audited closing cash balance."
-)
-PROVINCIAL_CONTEXT_WARNING = (
-    "Provincial poverty context — not municipality-specific poverty measurement."
-)
 REGIONAL_GRAIN_WARNING = (
     "Strictly regional grain (17 standard regions). Do not infer municipality or LGU-level "
     "outcomes from regional statistics. Association does not establish causation."
@@ -82,15 +81,6 @@ REGIONAL_GRAIN_WARNING = (
 FLEMMS_2024_WARNING = (
     "2024 FLEMMS functional literacy uses revised PSA comprehension criteria and is presented "
     "cross-sectionally only; do not compare raw 2019-to-2024 level differences."
-)
-GA_CONCENTRATION_WARNING = (
-    "Exploratory reporting-granularity flag (>=95% booked under General Administration). "
-    "Likely reflects lump-sum BLGF LIFT reporting rather than proven administrative overhead; "
-    "verify disaggregated DILG FDP Form 11 records before administrative action."
-)
-CARRYOVER_WARNING = (
-    "Values above 100% are retained because BLGF SEF sheets omit opening balances and LGUs "
-    "legally draw down prior-year SEF carryovers."
 )
 
 # Verified World Bank April 2024 v2 national contextual figures (P179209) — strictly national-only
