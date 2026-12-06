@@ -5,7 +5,7 @@
  */
 
 import React, { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, FolderOpen, Menu, Sparkles, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FolderOpen, Menu, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import type { TrackId } from "../../types/api";
 import { MapBackdrop } from "./MapBackdrop";
 
@@ -43,6 +43,76 @@ export interface ShellContext {
   onClear?: () => void;
 }
 
+export interface ShellRules {
+  execThreshold: number;
+  gaThreshold: number;
+  onChangeExecThreshold: (v: number) => void;
+  onChangeGaThreshold: (v: number) => void;
+}
+
+const EXEC_OPTIONS = Array.from({ length: 13 }, (_, i) => 30 + i * 5);
+const GA_OPTIONS = Array.from({ length: 11 }, (_, i) => 50 + i * 5);
+
+/** One rule setting for the whole system: every step reads these two cutoffs. */
+function RulesChip({ rules }: { rules: ShellRules }) {
+  const [open, setOpen] = useState(false);
+  const isDefault = rules.execThreshold === 50 && rules.gaThreshold === 95;
+  const sel = "rounded-md border border-white/15 bg-canvas px-2 py-1 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal";
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-label={`Rule settings: spending cutoff ${rules.execThreshold}%, General Administration cutoff ${rules.gaThreshold}%`}
+        data-tour="rules"
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums ${
+          isDefault ? "border-white/15 bg-white/[0.04] text-ink" : "border-earth/50 bg-earth-tint text-earth"
+        } hover:border-white/40`}
+      >
+        <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="hidden md:inline">Rules:</span> &lt;{rules.execThreshold}% · GA ≥{rules.gaThreshold}%
+      </button>
+      {open && (
+        <div role="dialog" aria-label="Rule settings" className="glass-strong absolute right-0 top-9 z-50 w-72 p-3 text-xs text-ink">
+          <div className="kicker">Rule settings · rulebook v1</div>
+          <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+            One setting for every step: the map, triage tracks, case files, the clinic plan and the PDFs all use these cutoffs.
+          </p>
+          <label className="mt-2.5 flex items-center justify-between gap-2">
+            <span>Spending cutoff (flag below)</span>
+            <select aria-label="Spending cutoff" className={sel} value={rules.execThreshold} onChange={(e) => rules.onChangeExecThreshold(Number(e.target.value))}>
+              {EXEC_OPTIONS.map((v) => <option key={v} value={v}>{v}%</option>)}
+            </select>
+          </label>
+          <label className="mt-2 flex items-center justify-between gap-2">
+            <span>General Administration (flag at or above)</span>
+            <select aria-label="General Administration cutoff" className={sel} value={rules.gaThreshold} onChange={(e) => rules.onChangeGaThreshold(Number(e.target.value))}>
+              {GA_OPTIONS.map((v) => <option key={v} value={v}>{v}%</option>)}
+            </select>
+          </label>
+          <div className="mt-3 flex items-center justify-between">
+            <button
+              type="button"
+              disabled={isDefault}
+              onClick={() => {
+                rules.onChangeExecThreshold(50);
+                rules.onChangeGaThreshold(95);
+              }}
+              className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] hover:bg-white/10 disabled:opacity-40"
+            >
+              Reset to 50% / 95%
+            </button>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-full bg-teal px-3 py-1 text-[11px] font-semibold text-canvas">
+              Done
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ApplicationShell({
   activeTab,
   onSelectTab,
@@ -53,6 +123,7 @@ export function ApplicationShell({
   activeCaseCount = 0,
   onOpenCasesTray,
   onStartTour,
+  rules,
   context,
   visited = [],
   apiConnected,
@@ -67,6 +138,7 @@ export function ApplicationShell({
   activeCaseCount?: number;
   onOpenCasesTray?: () => void;
   onStartTour?: () => void;
+  rules?: ShellRules;
   context?: ShellContext | null;
   visited?: WorkspaceTab[];
   apiConnected: boolean | null;
@@ -102,9 +174,11 @@ export function ApplicationShell({
               aria-label="SEF-Guard Home — Return to Situation Map"
               className="flex shrink-0 items-center gap-2.5 text-left"
             >
-              <span className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-teal to-sky text-xs font-extrabold tracking-tight text-canvas shadow-glow">
-                SG
-              </span>
+              <img
+                src="/sef-guard-logo.png"
+                alt="SEF-Guard logo"
+                className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_0_10px_rgba(20,184,166,0.35)]"
+              />
               <span className="hidden flex-col leading-tight sm:flex">
                 <span className="font-serif text-base font-bold tracking-tight text-white">SEF-Guard</span>
                 <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-teal">SEF decision support</span>
@@ -189,6 +263,8 @@ export function ApplicationShell({
                 )}
               </div>
             )}
+
+            {rules && <RulesChip rules={rules} />}
 
             {onStartTour && (
               <button

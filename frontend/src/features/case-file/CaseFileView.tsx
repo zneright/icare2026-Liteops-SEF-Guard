@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowLeft, Check, Download, History, Lock, Search, ShieldCheck } from "lucide-react";
 import { IS_HOSTED_DEMO, api } from "../../lib/api";
+import { LguProfileDrawer } from "../lgu-explorer/LguProfileDrawer";
 import { formatPct, formatPeerGroupShort, formatPhpCompact } from "../../lib/format";
 import type {
   CaseAuditEvent,
@@ -112,7 +113,8 @@ export function CaseFileView({
   gaThreshold,
   onPickLgu,
   onBackToQueue,
-  onOpenProfile,
+  onInspectPovertyPeers,
+  onInspectRegionalContext,
   onCasesChanged,
 }: {
   lguId: string | null;
@@ -120,7 +122,8 @@ export function CaseFileView({
   gaThreshold: number;
   onPickLgu: (lguId: string) => void;
   onBackToQueue: () => void;
-  onOpenProfile: (lguId: string) => void;
+  onInspectPovertyPeers?: (peerGroupId: string) => void;
+  onInspectRegionalContext?: (region: string) => void;
   onCasesChanged: () => void;
 }) {
   const [data, setData] = useState<LguTriageResponse | null>(null);
@@ -404,9 +407,17 @@ export function CaseFileView({
                 </div>
               </div>
             )}
-            <button type="button" onClick={() => onOpenProfile(t.lgu_id)} className="mt-3 text-xs font-medium text-forest hover:underline">
-              Open full LGU profile →
-            </button>
+            <details className="group mt-4 rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+              <summary className="cursor-pointer text-xs font-semibold text-ink marker:text-teal">
+                Full profile: spending breakdown, FY2018–FY2025 record, peers and formulas
+              </summary>
+              <LguProfileDrawer
+                embedded
+                lguId={t.lgu_id}
+                onInspectPovertyPeers={onInspectPovertyPeers}
+                onInspectRegionalContext={onInspectRegionalContext}
+              />
+            </details>
           </section>
 
           {/* C. Options */}

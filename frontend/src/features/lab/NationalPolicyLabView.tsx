@@ -30,7 +30,11 @@ export function NationalPolicyLabView({
   onOpenMap,
   onOpenDss,
   onOpenLibrary,
+  execThreshold = 50,
+  gaThreshold = 95,
 }: {
+  execThreshold?: number;
+  gaThreshold?: number;
   activeSubTab: LabSubTab;
   onSelectSubTab: (sub: LabSubTab) => void;
   highlightedPeerGroup?: string | null;
@@ -118,7 +122,7 @@ export function NationalPolicyLabView({
       )}
 
       {activeSubTab === "sources" && (
-        <DataPolicyLibraryView />
+        <DataPolicyLibraryView execThreshold={execThreshold} gaThreshold={gaThreshold} />
       )}
     </div>
   );

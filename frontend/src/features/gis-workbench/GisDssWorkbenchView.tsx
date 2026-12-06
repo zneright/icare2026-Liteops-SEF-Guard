@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  FileText,
   Layers,
   Search,
   SlidersHorizontal,
-  Sparkles,
 } from "lucide-react";
 import type { ExplorerFilterPreset } from "../../App";
 import { api } from "../../lib/api";
@@ -23,7 +21,6 @@ import type {
 } from "../../types/api";
 import { TRACK_META } from "../triage/trackMeta";
 import { ErrorState, LoadingSkeleton } from "../../components/ui/Primitives";
-import { Guided3DTourOverlay, type TourCameraTarget, type TourSpotlight } from "./Guided3DTourOverlay";
 import { GIS_METRICS, type GisMetricId } from "./gisMetrics";
 import { Philippines3DMap, type MapColorScheme, type MapHeightMode } from "./Philippines3DMap";
 import { RegionalIntelligencePanel } from "./RegionalIntelligencePanel";
@@ -147,10 +144,18 @@ export function GisDssWorkbenchView({
   onOpenLgu,
   onAnalyzeInDss,
   onOpenRegionalDss,
-  onOpenDssEngine,
   onOpenFullExplorer,
   onOpenNationalBrief,
+  execThreshold,
+  gaThreshold,
+  onChangeExecThreshold: setExecThreshold,
+  onChangeGaThreshold: setGaThreshold,
 }: {
+  /** Shared rule settings: the same cutoffs drive every step. */
+  execThreshold: number;
+  gaThreshold: number;
+  onChangeExecThreshold: (v: number) => void;
+  onChangeGaThreshold: (v: number) => void;
   onOpenLgu: (lguId: string) => void;
   onAnalyzeInDss: (lguId: string) => void;
   onOpenRegionalDss?: (regionName: string) => void;
@@ -158,29 +163,9 @@ export function GisDssWorkbenchView({
   onOpenFullExplorer: (preset: Omit<ExplorerFilterPreset, "nonce">) => void;
   onOpenNationalBrief: () => void;
 }) {
-  const [execThreshold, setExecThreshold] = useState(50);
-  const [gaThreshold, setGaThreshold] = useState(95);
-
   const [metricId, setMetricId] = useState<GisMetricId>("exec_pct");
   const [colorScheme, setColorScheme] = useState<MapColorScheme>("analytical_5step");
   const [heightMode, setHeightMode] = useState<MapHeightMode>("fiscal_scale");
-  const [showDssGuide, setShowDssGuide] = useState(true);
-  const [showTour, setShowTour] = useState(true);
-  const [tourCamera, setTourCamera] = useState<TourCameraTarget | null>(null);
-  const [tourSpotlight, setTourSpotlight] = useState<TourSpotlight>("none");
-  const [tourOrbitNonce, setTourOrbitNonce] = useState(0);
-
-  const handleTourCameraChange = useCallback((target: TourCameraTarget | null) => {
-    setTourCamera(target);
-  }, []);
-  const handleTourSpotlightChange = useCallback((spotlight: TourSpotlight) => {
-    setTourSpotlight(spotlight);
-  }, []);
-  const handleCloseTour = useCallback(() => {
-    setShowTour(false);
-    setTourCamera(null);
-    setTourSpotlight("none");
-  }, []);
 
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState("");
@@ -202,9 +187,8 @@ export function GisDssWorkbenchView({
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
 
-  const effectiveLeftOpen = showTour ? tourSpotlight === "left" : leftOpen;
-  const effectiveRightOpen = showTour ? tourSpotlight === "right" : rightOpen;
-  const effectiveShowTopGuide = !showTour && showDssGuide;
+  const effectiveLeftOpen = leftOpen;
+  const effectiveRightOpen = rightOpen;
 
   const [regionalData, setRegionalData] = useState<RegionalContextResponse | null>(null);
   const [diagData, setDiagData] = useState<DiagnosticsSimulationResponse | null>(null);
@@ -348,8 +332,6 @@ export function GisDssWorkbenchView({
     );
   }
 
-  const spotlightRing =
-    "border-teal-300 ring-2 ring-teal-300/80 shadow-[0_0_56px_rgba(20,184,166,0.5)] sef-spot-pulse";
   const idleBorder = "border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.7)]";
 
   return (
@@ -400,9 +382,6 @@ export function GisDssWorkbenchView({
             setHoverLguId(id);
             onOpenLgu(id);
           }}
-          tourCamera={tourCamera}
-          orbitNonce={tourOrbitNonce}
-          hideControls={showTour}
           onChangeBasemap={setBasemap}
           onChange3D={setTerrain3D}
         />
@@ -419,95 +398,7 @@ export function GisDssWorkbenchView({
           heightMode={heightMode}
           selectedRegion={region}
           onSelectRegion={setRegion}
-          tourCamera={tourCamera}
-          tourOrbitNonce={tourOrbitNonce}
-          hideControls={showTour}
         />
-      )}
-
-      {showTour && (
-        <Guided3DTourOverlay
-          onCameraChange={handleTourCameraChange}
-          onSpotlightChange={handleTourSpotlightChange}
-          onToggleOrbit={() => setTourOrbitNonce((n) => n + 1)}
-          heightMode={heightMode}
-          onChangeHeightMode={setHeightMode}
-          onClose={handleCloseTour}
-          onOpenDssEngine={onOpenDssEngine}
-        />
-      )}
-
-      {/* Top guide */}
-      {!showTour && (
-        <div className="pointer-events-none absolute left-1/2 top-4 z-20 hidden w-[min(600px,calc(100%-740px))] -translate-x-1/2 xl:block">
-          {effectiveShowTopGuide ? (
-            <section
-              aria-label="What SEF-Guard DSS Does"
-              className="sef-guide-in pointer-events-auto rounded-2xl border border-teal-300/30 bg-[#0B1320]/94 px-4 py-3 text-slate-100 shadow-[0_20px_60px_rgba(0,0,0,0.7)] backdrop-blur-xl"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-teal-300">
-                    Why SEF-Guard? · FY2023 Special Education Fund
-                  </div>
-                  <div className="mt-0.5 font-serif text-sm font-extrabold text-white">
-                    ₱14.42B went unspent across 1,715 LGUs
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                    Helps <strong className="text-white">DepEd, DILG, DBM &amp; school boards</strong> pick where{" "}
-                    <strong className="text-teal-300">60–90-day diagnostic clinics</strong> should start. Always
-                    non-punitive.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowDssGuide(false)}
-                  aria-label="Hide DSS workflow guide"
-                  className="shrink-0 rounded-full border border-white/15 px-2.5 py-0.5 text-[11px] font-medium text-slate-300 transition-colors hover:border-white/40 hover:bg-white/10 hover:text-white"
-                >
-                  Hide
-                </button>
-              </div>
-              <div className="mt-2.5 grid grid-cols-4 gap-1.5 text-center text-[11px] tabular-nums">
-                {[
-                  ["₱48.37B", "Collected", "border-white/10 bg-white/5 text-white"],
-                  ["₱14.42B", "Unspent", "border-amber-400/30 bg-amber-400/10 text-amber-300"],
-                  ["413", "LGUs < 50% spent", "border-rose-400/30 bg-rose-400/10 text-rose-300"],
-                  ["745", "GA ≥ 95% flag", "border-orange-400/30 bg-orange-400/10 text-orange-300"],
-                ].map(([v, l, c]) => (
-                  <div key={l} className={`rounded-xl border px-1.5 py-1.5 ${c}`}>
-                    <div className="font-bold">{v}</div>
-                    <div className="text-[10px] opacity-75">{l}</div>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 grid grid-cols-4 gap-1.5 border-t border-white/10 pt-2 text-[11px]">
-                {[
-                  ["1 · Set controls", "Layer & cutoff", "text-teal-300"],
-                  ["2 · Click a region", "Filters the map", "text-amber-300"],
-                  ["3 · Pick a town", "From the queue", "text-rose-300"],
-                  ["4 · Case file", "Decide & record", "text-emerald-300"],
-                ].map(([t, s, c]) => (
-                  <div key={t} className="rounded-lg bg-white/5 px-2 py-1">
-                    <span className={`font-bold ${c}`}>{t}</span>
-                    <div className="text-[10px] text-slate-400">{s}</div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ) : (
-            <div className="flex justify-center">
-              <button
-                type="button"
-                onClick={() => setShowDssGuide(true)}
-                aria-label="Show DSS workflow guide"
-                className="sef-guide-in pointer-events-auto rounded-full border border-teal-300/40 bg-[#070F1D]/88 px-4 py-1.5 text-[11px] font-semibold text-teal-300 shadow-lg backdrop-blur-xl transition-all duration-200 hover:border-teal-200 hover:bg-slate-800/90"
-              >
-                ? Why SEF-Guard · 4-step guide
-              </button>
-            </div>
-          )}
-        </div>
       )}
 
       {/* ================= LEFT PANEL ================= */}
@@ -515,8 +406,7 @@ export function GisDssWorkbenchView({
         <aside
           aria-label="Analysis Criteria and Filter HUD"
           aria-hidden={!effectiveLeftOpen}
-          className={`max-h-[calc(100vh-195px)] w-[340px] origin-top-left overflow-y-auto rounded-2xl border bg-[#0B1320]/94 p-4 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${SLIM_SCROLLBAR} ${showTour && tourSpotlight === "left" ? spotlightRing : idleBorder
-            } ${effectiveLeftOpen
+          className={`max-h-[calc(100vh-195px)] w-[340px] origin-top-left overflow-y-auto rounded-2xl border bg-[#0B1320]/94 p-4 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${SLIM_SCROLLBAR} ${idleBorder} ${effectiveLeftOpen
               ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
               : "pointer-events-none invisible -translate-x-8 scale-95 opacity-0 blur-sm"
             }`}
@@ -532,15 +422,6 @@ export function GisDssWorkbenchView({
                 </p>
               </div>
               <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setShowTour(true)}
-                  aria-label="Replay Guided 3D Tour"
-                  className="inline-flex items-center gap-1 rounded-full border border-teal-300/40 bg-teal-400/15 px-2.5 py-1 text-[10px] font-bold text-teal-100 transition-all hover:bg-teal-400/30"
-                >
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  Tour
-                </button>
                 <button
                   type="button"
                   onClick={() => setLeftOpen(false)}
@@ -906,7 +787,7 @@ export function GisDssWorkbenchView({
           </div>
         </aside>
 
-        {!showTour && !leftOpen && (
+        {!leftOpen && (
           <button
             type="button"
             onClick={() => setLeftOpen(true)}
@@ -926,8 +807,7 @@ export function GisDssWorkbenchView({
           aria-label="Triage Queue"
           data-tour="map-queue"
           aria-hidden={!effectiveRightOpen}
-          className={`flex max-h-[calc(100vh-110px)] w-[368px] origin-top-right flex-col overflow-hidden rounded-2xl border bg-[#0B1320]/94 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${showTour && tourSpotlight === "right" ? spotlightRing : idleBorder
-            } ${effectiveRightOpen
+          className={`flex max-h-[calc(100vh-110px)] w-[368px] origin-top-right flex-col overflow-hidden rounded-2xl border bg-[#0B1320]/94 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${idleBorder} ${effectiveRightOpen
               ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
               : "pointer-events-none invisible translate-x-8 scale-95 opacity-0 blur-sm"
             }`}
@@ -1028,9 +908,9 @@ export function GisDssWorkbenchView({
                       onMouseEnter={() => setHoverLguId(item.lgu_id)}
                       onMouseLeave={() => setHoverLguId(null)}
                       onClick={() => {
+                        // Row click stays on the map (See); the Case file button opens it (Decide).
                         if (useTerrain) setFocusLguId(item.lgu_id);
                         else if (!region) setRegion(item.region);
-                        onOpenLgu(item.lgu_id);
                       }}
                       style={{ borderLeftColor: sev.hex, animationDelay: `${Math.min(idx, 12) * 35}ms` }}
                       className="sef-row-in group cursor-pointer rounded-xl border border-white/5 border-l-[3px] bg-white/[0.03] px-3 py-2.5 transition-all duration-200 hover:-translate-y-px hover:border-white/15 hover:bg-white/[0.08] hover:shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
@@ -1079,18 +959,6 @@ export function GisDssWorkbenchView({
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              onOpenLgu(item.lgu_id);
-                            }}
-                            aria-label={`Open profile for ${item.lgu_name}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-all hover:border-white/40 hover:bg-white/10 hover:text-white"
-                          >
-                            <FileText className="h-3 w-3" aria-hidden="true" />
-                            Profile
-                          </button>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
                               onAnalyzeInDss(item.lgu_id);
                             }}
                             aria-label={`Open case file for ${item.lgu_name}`}
@@ -1108,7 +976,7 @@ export function GisDssWorkbenchView({
           </div>
         </aside>
 
-        {!showTour && !rightOpen && (
+        {!rightOpen && (
           <button
             type="button"
             onClick={() => setRightOpen(true)}

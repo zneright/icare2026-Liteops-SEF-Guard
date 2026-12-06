@@ -216,9 +216,12 @@ export function LguProfileDrawer({
   onInspectPovertyPeers,
   onInspectRegionalContext,
   onOpenDss,
+  embedded = false,
 }: {
   lguId: string;
-  onClose: () => void;
+  /** Embedded inside the Case File: no modal frame, header or verdict tab. */
+  embedded?: boolean;
+  onClose?: () => void;
   onInspectPovertyPeers?: (peerGroupId: string) => void;
   onInspectRegionalContext?: (region: string) => void;
   onOpenDss?: (lguId: string) => void;
@@ -226,7 +229,8 @@ export function LguProfileDrawer({
   const [detail, setDetail] = useState<LGUDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<DrawerTab>("decision");
+  const firstTab: DrawerTab = embedded ? "spending" : "decision";
+  const [activeTab, setActiveTab] = useState<DrawerTab>(firstTab);
 
   const checkedItems: string[] = [];
   const reviewOutcome = "Pending";
@@ -235,13 +239,13 @@ export function LguProfileDrawer({
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    setActiveTab("decision");
+    setActiveTab(firstTab);
     setCopied(false);
-  }, [lguId]);
+  }, [lguId, firstTab]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onClose?.();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -299,17 +303,18 @@ export function LguProfileDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/35"
-      role="dialog"
-      aria-modal="true"
-      aria-label="LGU Profile Details"
+      className={embedded ? "" : "fixed inset-0 z-50 flex justify-end bg-black/35"}
+      role={embedded ? "region" : "dialog"}
+      aria-modal={embedded ? undefined : "true"}
+      aria-label={embedded ? "Full LGU profile" : "LGU Profile Details"}
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (!embedded && e.target === e.currentTarget) onClose?.();
       }}
     >
-      <div className="flex h-full w-full max-w-2xl flex-col bg-canvas shadow-xl">
+      <div className={embedded ? "flex flex-col" : "flex h-full w-full max-w-2xl flex-col bg-canvas shadow-xl"}>
         {/* Drawer Header */}
-        <div className="border-b border-border bg-surface px-5 pt-4">
+        <div className={embedded ? "" : "border-b border-border bg-surface px-5 pt-4"}>
+          {!embedded && (
           <div className="flex items-start justify-between gap-2 pb-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -340,7 +345,8 @@ export function LguProfileDrawer({
             </button>
           </div>
 
-          {lgu && onOpenDss && (
+          )}
+          {!embedded && lgu && onOpenDss && (
             <div className="pb-2">
               <button
                 type="button"
@@ -357,11 +363,16 @@ export function LguProfileDrawer({
           {lgu && (
             <div role="tablist" aria-label="LGU profile sections" className="flex gap-1 border-t border-border pt-2">
               {(
-                [
-                  { id: "decision", label: "1. Decision & Action" },
-                  { id: "spending", label: "2. Spending & History" },
-                  { id: "peers", label: "3. Peers & Formulas" },
-                ] as Array<{ id: DrawerTab; label: string }>
+                (embedded
+                  ? [
+                      { id: "spending", label: "Spending & History" },
+                      { id: "peers", label: "Peers & Formulas" },
+                    ]
+                  : [
+                      { id: "decision", label: "1. Decision & Action" },
+                      { id: "spending", label: "2. Spending & History" },
+                      { id: "peers", label: "3. Peers & Formulas" },
+                    ]) as Array<{ id: DrawerTab; label: string }>
               ).map((tab) => {
                 const active = activeTab === tab.id;
                 return (
@@ -386,7 +397,7 @@ export function LguProfileDrawer({
         </div>
 
         {/* Drawer Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+        <div className={embedded ? "space-y-4 pt-4" : "flex-1 space-y-4 overflow-y-auto p-5"}>
           {loading && <LoadingSkeleton rows={5} />}
           {error && <ErrorState message={error} />}
 

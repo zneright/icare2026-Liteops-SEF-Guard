@@ -26,9 +26,6 @@ const ClinicPlannerView = lazy(() =>
 const NationalPolicyLabView = lazy(() =>
   import("./features/lab/NationalPolicyLabView").then((m) => ({ default: m.NationalPolicyLabView }))
 );
-const LguProfileDrawer = lazy(() =>
-  import("./features/lgu-explorer/LguProfileDrawer").then((m) => ({ default: m.LguProfileDrawer }))
-);
 
 function StepFallback() {
   return (
@@ -65,19 +62,19 @@ export function App() {
   const [labSubTab, setLabSubTab] = useState<LabSubTab>("summary");
   const [tabHistory, setTabHistory] = useState<WorkspaceTab[]>([]);
   const [apiConnected, setApiConnected] = useState<boolean | null>(null);
-  const [selectedLguId, setSelectedLguId] = useState<string | null>(null);
   const [caseLguId, setCaseLguId] = useState<string | null>(null);
   const [triagePreset, setTriagePreset] = useState<TriagePreset | null>(null);
   const [highlightedPeerGroup, setHighlightedPeerGroup] = useState<string | null>(null);
   const [highlightedRegion, setHighlightedRegion] = useState<string | null>(null);
   const [execThreshold, setExecThreshold] = useState(50);
-  const gaThreshold = 95;
+  const [gaThreshold, setGaThreshold] = useState(95);
 
   const [cases, setCases] = useState<CaseRecord[]>([]);
   const [casesVersion, setCasesVersion] = useState(0);
   const [casesTrayOpen, setCasesTrayOpen] = useState(false);
   const [visited, setVisited] = useState<WorkspaceTab[]>(["map"]);
-  const [guideOpen, setGuideOpen] = useState(false);
+  // The guide opens on entry at its welcome card (the single onboarding path).
+  const [guideOpen, setGuideOpen] = useState(true);
   const [caseContext, setCaseContext] = useState<{ name: string; sub: string; track: TrackId } | null>(null);
 
   useEffect(() => {
@@ -136,7 +133,6 @@ export function App() {
   };
 
   const handleReturnHome = () => {
-    setSelectedLguId(null);
     setTabHistory([]);
     setHighlightedPeerGroup(null);
     setHighlightedRegion(null);
@@ -152,7 +148,6 @@ export function App() {
   };
 
   const handleGoBack = () => {
-    setSelectedLguId(null);
     setTabHistory((prev) => {
       if (prev.length === 0) {
         setActiveTab("map");
@@ -164,7 +159,6 @@ export function App() {
   };
 
   const openTriage = (preset: Omit<ExplorerFilterPreset, "nonce">) => {
-    setSelectedLguId(null);
     setTriagePreset({
       search: preset.search,
       region: preset.region,
@@ -177,29 +171,20 @@ export function App() {
     pushTab("triage");
   };
 
-  const handleOpenLgu = (lguId: string) => {
-    if (!lguId) return;
-    setCasesTrayOpen(false);
-    setSelectedLguId(lguId);
-  };
-
   const openCaseFile = (lguId: string) => {
     if (!lguId) return;
     setCasesTrayOpen(false);
-    setSelectedLguId(null);
     setCaseLguId(lguId);
     pushTab("case");
   };
 
   const handleInspectPovertyPeers = (peerGroupId?: string) => {
-    setSelectedLguId(null);
     setHighlightedPeerGroup(peerGroupId ?? null);
     setLabSubTab("peers");
     pushTab("lab");
   };
 
   const handleInspectRegionalContext = (region?: string) => {
-    setSelectedLguId(null);
     setHighlightedRegion(region ?? null);
     setLabSubTab("education");
     pushTab("lab");
@@ -226,6 +211,12 @@ export function App() {
       activeCaseCount={activeCases.length}
       onOpenCasesTray={() => setCasesTrayOpen(true)}
       onStartTour={() => setGuideOpen(true)}
+      rules={{
+        execThreshold,
+        gaThreshold,
+        onChangeExecThreshold: setExecThreshold,
+        onChangeGaThreshold: setGaThreshold,
+      }}
       visited={visited}
       context={
         caseLguId && caseContext
@@ -243,8 +234,12 @@ export function App() {
       <Suspense fallback={<StepFallback />}>
       {activeTab === "map" && (
         <GisDssWorkbenchView
-          onOpenLgu={handleOpenLgu}
+          onOpenLgu={openCaseFile}
           onAnalyzeInDss={openCaseFile}
+          execThreshold={execThreshold}
+          gaThreshold={gaThreshold}
+          onChangeExecThreshold={setExecThreshold}
+          onChangeGaThreshold={setGaThreshold}
           onOpenRegionalDss={(region) => openTriage({ region, originLabel: `Situation Map (${region})` })}
           onOpenDssEngine={() => pushTab("triage")}
           onOpenFullExplorer={openTriage}
@@ -273,7 +268,8 @@ export function App() {
           gaThreshold={gaThreshold}
           onPickLgu={setCaseLguId}
           onBackToQueue={() => pushTab("triage")}
-          onOpenProfile={handleOpenLgu}
+          onInspectPovertyPeers={handleInspectPovertyPeers}
+          onInspectRegionalContext={handleInspectRegionalContext}
           onCasesChanged={handleCasesChanged}
         />
       )}
@@ -295,6 +291,8 @@ export function App() {
             setLabSubTab("sources");
             pushTab("lab");
           }}
+          execThreshold={execThreshold}
+          gaThreshold={gaThreshold}
         />
       )}
 
@@ -308,17 +306,6 @@ export function App() {
         />
       )}
 
-      {selectedLguId && (
-        <Suspense fallback={null}>
-        <LguProfileDrawer
-          lguId={selectedLguId}
-          onClose={() => setSelectedLguId(null)}
-          onInspectPovertyPeers={handleInspectPovertyPeers}
-          onInspectRegionalContext={handleInspectRegionalContext}
-          onOpenDss={openCaseFile}
-        />
-        </Suspense>
-      )}
 
       {casesTrayOpen && (
         <div

@@ -13,7 +13,7 @@ import {
   SEVERITY_MISSING_HEX,
 } from "../../lib/severityScale";
 import type { RegionalItem } from "../../types/api";
-import type { TourCameraTarget } from "./Guided3DTourOverlay";
+import type { TourCameraTarget } from "./mapCamera";
 import { GIS_METRICS, type GisMetricId } from "./gisMetrics";
 
 export type MapColorScheme = "policy_tiers" | "analytical_5step";

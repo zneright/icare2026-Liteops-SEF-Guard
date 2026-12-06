@@ -667,16 +667,16 @@ describe("SEF-Guard Five-Step Workspace", () => {
     vi.spyOn(api, "getGeoProvinces").mockRejectedValue(new ApiError(503, "not built"));
   });
 
-  it("Situation Map: renders map, workflow guide, cutoff presets, metric layers, region intelligence, triage queue, and cleans up on unmount", async () => {
+  it("Situation Map: renders map, shared rule setting, metric layers, region intelligence, queue to Case File, and cleans up on unmount", async () => {
     mockMapRemove.mockClear();
     mockFlyTo.mockClear();
     const { unmount } = render(<App />);
     await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: /Skip tour/i }));
     expect(screen.getByRole("heading", { name: "Map controls" })).toBeInTheDocument();
-    expect(screen.getByLabelText("What SEF-Guard DSS Does")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Hide DSS workflow guide/i }));
-    expect(screen.getByRole("button", { name: /Show DSS workflow guide/i })).toBeInTheDocument();
+    // One onboarding path: the old map tour and workflow panel are gone
+    expect(screen.queryByLabelText("What SEF-Guard DSS Does")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Replay Guided 3D Tour/i })).not.toBeInTheDocument();
     expect(screen.getByText(/NAMRIA \/ PSA \/ UN OCHA/i)).toBeInTheDocument();
     expect(screen.getByLabelText("Interactive Map Color-Coding Legend")).toBeInTheDocument();
     expect(getExecutionSeverity(30, 50).hex).toBe(SEVERITY_5STEP_HEX[0]);
@@ -695,6 +695,11 @@ describe("SEF-Guard Five-Step Workspace", () => {
     await waitFor(() =>
       expect(api.getDiagnostics).toHaveBeenCalledWith(expect.objectContaining({ exec_threshold_pct: 65 }))
     );
+    // The map's controls drive the single shared rule setting shown in the header
+    expect(screen.getByRole("button", { name: /Rule settings: spending cutoff 65%, General Administration cutoff 95%/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Rule settings:/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Reset to 50% \/ 95%/i }));
+    expect(screen.getByRole("button", { name: /Rule settings: spending cutoff 50%/i })).toBeInTheDocument();
 
     for (const layer of [/SEF Collections \(₱\)/i, /Grade 6 NAT \(MPS\)/i, /2024 FLEMMS \(%\)/i, /SHS NER \(%\)/i, /SEF Execution \(%\)/i]) {
       const btn = screen.getByRole("button", { name: layer });
@@ -716,10 +721,11 @@ describe("SEF-Guard Five-Step Workspace", () => {
 
     const queue = screen.getByLabelText("Triage Queue");
     await waitFor(() => expect(within(queue).getByText(/Hold clinic · urgent/i)).toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: /Open profile for Bacolod-Kalawi/i }));
-    await waitFor(() => expect(screen.getByRole("dialog", { name: /LGU Profile Details/i })).toBeInTheDocument());
-    expect(await screen.findByLabelText("Peer Comparison Visual Bar")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Print Brief/i })).toBeInTheDocument();
+    // Every LGU opens in one place: the Case File, with the full profile folded inside it
+    expect(screen.queryByRole("button", { name: /Open profile for/i })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
+    expect(await screen.findByRole("region", { name: /Full LGU profile/i })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: /LGU Profile Details/i })).not.toBeInTheDocument();
 
     unmount();
     expect(mockMapRemove).toHaveBeenCalled();
@@ -871,16 +877,13 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(within(tray).getByRole("link", { name: /Case register \(CSV\)/i })).toBeInTheDocument();
   });
 
-  it("LGU drawer Open Case File and cross-view filters route into the Triage Queue", async () => {
+  it("Map queue opens the Case File and cross-view filters route into the Triage Queue", async () => {
     render(<App />);
     fireEvent.click(await screen.findByRole("button", { name: /Skip tour/i }));
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Open profile for Bacolod-Kalawi/i })).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i })).toBeInTheDocument()
     );
-    fireEvent.click(screen.getByRole("button", { name: /Open profile for Bacolod-Kalawi/i }));
-    await waitFor(() => expect(screen.getByRole("dialog", { name: /LGU Profile Details/i })).toBeInTheDocument());
-    expect(screen.getByLabelText("Case File handoff")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: /Open Case File/i })[0]);
+    fireEvent.click(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
     await waitFor(() => expect(api.getLguTriage).toHaveBeenCalledWith(BK_ID, 50, 95));
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
@@ -936,48 +939,23 @@ describe("SEF-Guard Five-Step Workspace", () => {
     await waitFor(() => expect(api.getLguTriage).toHaveBeenCalledWith(BK_ID, 50, 95));
   });
 
-  it("Guided 3D Tour: launches on entry, spotlights each panel across 5 steps, closes cleanly, and replays", async () => {
-    mockFlyTo.mockClear();
+  it("Guide: the welcome card opens on entry, Start leads into the tour, Skip closes it, and it can be reopened", async () => {
     render(<App />);
-    await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: /SEF-Guard Guided 3D Tour/i })).toBeInTheDocument()
-    );
-    const leftPanel = screen.getByLabelText("Analysis Criteria and Filter HUD");
-    const rightPanel = screen.getByLabelText("Triage Queue");
+    const guide = await screen.findByRole("dialog", { name: "Guided tour" });
+    expect(within(guide).getByText(/Welcome · SEF-Guard/i)).toBeInTheDocument();
+    expect(within(guide).getByText(/of school money went unspent/i)).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: /SEF-Guard Guided 3D Tour/i })).not.toBeInTheDocument();
 
-    expect(screen.getByText(/of school money went unspent/i)).toBeInTheDocument();
-    expect(leftPanel.className).toContain("opacity-0");
-    expect(rightPanel.className).toContain("opacity-0");
+    fireEvent.click(within(guide).getByRole("button", { name: /Start the tour/i }));
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Five steps, left to right/);
 
-    fireEvent.click(screen.getByRole("button", { name: /Start the tour/i }));
-    expect(screen.getByText(/Tall = more money/i)).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole("button", { name: /^Next$/i }));
-    expect(screen.getByText(/Pick a layer\. Set your cutoff\./i)).toBeInTheDocument();
-    expect(leftPanel.className).toContain("opacity-100");
-    expect(rightPanel.className).toContain("opacity-0");
-
-    fireEvent.click(screen.getByRole("button", { name: /^Next$/i }));
-    expect(screen.getByText(/Biggest gaps against poverty peers, first\./i)).toBeInTheDocument();
-    expect(leftPanel.className).toContain("opacity-0");
-    expect(rightPanel.className).toContain("opacity-100");
-
-    fireEvent.click(screen.getByRole("button", { name: /^Next$/i }));
-    expect(screen.getByText(/A verdict, options, and a recorded decision\./i)).toBeInTheDocument();
-    expect(leftPanel.className).toContain("opacity-0");
-    expect(rightPanel.className).toContain("opacity-0");
-    expect(mockFlyTo).toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: /Launch 3D map/i }));
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: /SEF-Guard Guided 3D Tour/i })).not.toBeInTheDocument()
-    );
-    expect(leftPanel.className).toContain("opacity-100");
-    expect(rightPanel.className).toContain("opacity-100");
-    fireEvent.click(screen.getByRole("button", { name: /Replay Guided 3D Tour/i }));
-    await waitFor(() =>
-      expect(screen.getByRole("dialog", { name: /SEF-Guard Guided 3D Tour/i })).toBeInTheDocument()
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Start guided tour/i }));
+    const reopened = await screen.findByRole("dialog", { name: "Guided tour" });
+    fireEvent.click(within(reopened).getByRole("button", { name: /Skip tour/i }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
   });
 
   it("Situation Map (terrain): one column per LGU, track legend filters, plan overlay, and the queue lights up columns", async () => {
@@ -1014,10 +992,12 @@ describe("SEF-Guard Five-Step Workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: /Skip tour/i }));
     fireEvent.click(screen.getByRole("button", { name: /Start guided tour/i }));
     const guide = await screen.findByRole("dialog", { name: "Guided tour" });
-    expect(within(guide).getByText("Five steps, left to right")).toBeInTheDocument();
+    expect(within(guide).getByText(/Welcome · SEF-Guard/i)).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Five steps, left to right/);
 
-    // → through the map stops into Step 2
-    for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
+    // → through the map stops (including the shared rule setting) into Step 2
+    for (let i = 0; i < 5; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(screen.getByRole("heading", { name: "Triage Queue" })).toBeInTheDocument());
     expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Four tracks, one rulebook/);
 

@@ -17,12 +17,14 @@ export interface GuideStop {
 }
 
 export const GUIDE_STOPS: GuideStop[] = [
+  { tab: "map", anchor: null, title: "₱14.42B of school money went unspent in FY2023", body: "LGUs collected ₱48.37B in Special Education Fund taxes for public schools, and ₱14.42B of it was not spent. SEF-Guard helps DepEd, DILG, DBM and local school boards decide where to start helping, never to punish. Take the tour of the five steps, or skip it and explore." },
   { tab: "map", anchor: "stepper", title: "Five steps, left to right", body: "See where money sits unspent, sort LGUs into tracks, decide one LGU's case, plan the clinics you can run, then check the evidence. The guide walks each one." },
   { tab: "map", anchor: "map-canvas", title: "One column per LGU", body: "Each column is a city, municipality or province on the terrain. Height is the unspent SEF; colour is its rulebook track: violet check filing, red hold clinic, blue fix reporting, green monitor." },
   { tab: "map", anchor: "map-layers", title: "Change the view", body: "Switch between terrain and satellite, raise the columns by peso gap instead of unspent money, or drop to a flat 2D map on slow machines." },
-  { tab: "map", anchor: "map-queue", title: "Start from the biggest gaps", body: "The queue on the right lists LGUs below their poverty peers, largest peso gap first. Hover a row to fly the camera there; open its case file to decide." },
+  { tab: "map", anchor: "rules", title: "One rule setting for every step", body: "The spending and General Administration cutoffs live here. The map, the tracks, every case file, the clinic plan and the PDFs all use them, so the numbers always agree. Change them once; everything updates." },
+  { tab: "map", anchor: "map-queue", title: "Start from the biggest gaps", body: "The queue on the right lists LGUs below their poverty peers, largest peso gap first. Click a row to fly the camera there; press Case file to decide." },
   { tab: "triage", anchor: "triage-tracks", title: "Four tracks, one rulebook", body: "Every LGU lands on exactly one track. Click a card to filter the queue. Urgent and chronic counts show where the backlog is oldest." },
-  { tab: "triage", anchor: "triage-cutoff", title: "How strict is the cutoff?", body: "Move the spending cutoff and watch the chart: it shows how many LGUs would need a clinic at every cutoff from 30% to 90%, so the choice is visible, not hidden." },
+  { tab: "triage", anchor: "triage-cutoff", title: "How strict is the cutoff?", body: "The chart shows how many LGUs would need a clinic at every cutoff from 30% to 90%, so the choice is visible, not hidden. Changing the cutoff here changes the shared rule setting for every step." },
   { tab: "triage", anchor: "triage-table", title: "The queue", body: "Sorted by pesos below the poverty-peer median. Open any row's case file to see the evidence and record a decision." },
   { tab: "case", anchor: "case-verdict", title: "The verdict and what would change it", body: "The track, why it fired, and the exact spending that would move the LGU to Monitor. It is a prompt to verify, never a finding of wrongdoing." },
   { tab: "case", anchor: "case-evidence", title: "Evidence over time", body: "Execution from FY2018 to FY2025 against the cutoff and the poverty-peer band, plus where the LGU sits among its peers." },
@@ -170,7 +172,7 @@ export function MissionGuide({
       >
         <div className="flex items-start justify-between gap-2">
           <div className="kicker">
-            Step {stepNo} of 5 · {idx + 1}/{GUIDE_STOPS.length}
+            {idx === 0 ? "Welcome · SEF-Guard" : `Step ${stepNo} of 5 · ${idx}/${GUIDE_STOPS.length - 1}`}
           </div>
           <div className="flex items-center gap-1">
             <button
@@ -207,22 +209,31 @@ export function MissionGuide({
         </div>
 
         <div className="mt-3 flex items-center justify-between">
-          <button
-            type="button"
-            onClick={() => go(-1)}
-            disabled={idx === 0}
-            className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10 disabled:opacity-40"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            Back
-          </button>
+          {idx === 0 ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+            >
+              Skip tour
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Back
+            </button>
+          )}
           {idx < GUIDE_STOPS.length - 1 ? (
             <button
               type="button"
               onClick={() => go(1)}
               className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-teal to-sky px-3.5 py-1.5 text-xs font-semibold text-canvas shadow-glow"
             >
-              Next
+              {idx === 0 ? "Start the tour" : "Next"}
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           ) : (

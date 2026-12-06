@@ -10,7 +10,6 @@ import { GEOJSON_PROVENANCE } from "../../data/phRegions17Meta";
 import { api } from "../../lib/api";
 import {
   downloadNationalBriefHtml,
-  downloadRegionalBriefHtml,
   exportPovertyPeersCsv,
   exportRegionalCsv,
   triggerFileDownload,
@@ -143,7 +142,7 @@ const POLICY_DOCUMENTS = [
   },
 ];
 
-export function DataPolicyLibraryView() {
+export function DataPolicyLibraryView({ execThreshold = 50, gaThreshold = 95 }: { execThreshold?: number; gaThreshold?: number } = {}) {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [regional, setRegional] = useState<RegionalContextResponse | null>(null);
@@ -285,7 +284,7 @@ export function DataPolicyLibraryView() {
       <section aria-label="Generated Analytical Reports" className="rounded-xl border border-forest/25 bg-surface p-5 shadow-sm">
         <div className="flex items-center gap-2">
           <FileText className="h-4 w-4 text-forest" aria-hidden="true" />
-          <h2 className="text-base font-bold text-ink">Generate Printable Analytical Briefs (HTML / Save-as-PDF)</h2>
+          <h2 className="text-base font-bold text-ink">Reports and downloads</h2>
         </div>
         <p className="mt-1 text-xs text-ink-muted">
           Every generated brief includes reporting periods, geographic grain, verified figures, source citations, and an explicit non-official disclaimer.
@@ -312,9 +311,9 @@ export function DataPolicyLibraryView() {
 
           <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
             <div>
-              <div className="font-semibold text-sky">2. Regional Fiscal &amp; Education Brief</div>
+              <div className="font-semibold text-sky">2. Region action report (PDF)</div>
               <p className="mt-1 text-ink-muted">
-                Select any of the 17 standard regions for a combined FY2023 SEF + separate regional education brief.
+                Pick a region: its track mix, clinic and filing-check candidates and regional education context, at the current rule settings ({execThreshold}% / {gaThreshold}%).
               </p>
               <select
                 aria-label="Select region for Regional Brief"
@@ -329,22 +328,23 @@ export function DataPolicyLibraryView() {
                 ))}
               </select>
             </div>
-            <button
-              type="button"
-              disabled={!selectedRegionObj}
-              onClick={() => selectedRegionObj && downloadRegionalBriefHtml(selectedRegionObj)}
-              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-sky px-3 py-1.5 font-medium text-canvas hover:opacity-90 disabled:opacity-50"
+            <a
+              href={selectedRegion ? api.getRegionPdfUrl(selectedRegion, execThreshold, gaThreshold) : undefined}
+              aria-disabled={!selectedRegionObj}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-sky px-3 py-1.5 font-medium text-canvas hover:opacity-90 aria-disabled:pointer-events-none aria-disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Download {selectedRegion} Brief
-            </button>
+              Download {selectedRegion} report (PDF)
+            </a>
           </div>
 
           <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
             <div>
               <div className="font-semibold text-teal">3. LGU action plan (PDF)</div>
               <p className="mt-1 text-ink-muted">
-                Open any LGU's Case File and download its action plan, or use Print Brief in the LGU profile.
+                Open any LGU's Case File and download its action plan PDF: verdict, evidence, options, the recorded decision and a sign-off box.
               </p>
             </div>
             <button

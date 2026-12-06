@@ -16,7 +16,7 @@ import { Box, Compass, Mountain, Pause, Play, RotateCcw, Satellite } from "lucid
 import { formatPct, formatPhpCompact } from "../../lib/format";
 import type { GeoLguPoint, GeoProvincesResponse, TrackId } from "../../types/api";
 import { TRACK_META } from "../triage/trackMeta";
-import type { TourCameraTarget } from "./Guided3DTourOverlay";
+import type { TourCameraTarget } from "./mapCamera";
 
 export type HeightBy = "unspent" | "gap";
 export type Basemap = "terrain" | "satellite";
