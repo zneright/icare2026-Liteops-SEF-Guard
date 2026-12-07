@@ -194,7 +194,7 @@ Verified directly against `backend/requirements.txt` and `frontend/package.json`
 | **Frontend DSS** | React `19.1.0`, TypeScript `5.8.3`, Vite `6.3.5`, Tailwind CSS `3.4.17`, Recharts `3.11.3`, MapLibre GL `6.21.0` (3D terrain, Terrarium DEM), Lucide React `0.511.0` |
 | **Reports** | ReportLab `5.1.3` with bundled Noto Sans (SIL OFL) |
 | **Deployment** | Vercel: static Vite frontend (`frontend/`) and the API as a Python function (`api/index.py`, runtime-only `requirements.txt`) |
-| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (50 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (11 workflow tests) |
+| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (52 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (12 workflow tests) |
 | **Policy Note & Visuals** | Deterministic Python SVG generator (`scripts/phase6/generate_policy_note_assets.py`), `pypdf 7.2.0`, `pdfplumber 0.11.11`, local headless Edge PDF rendering |
 
 ---
@@ -259,6 +259,19 @@ All headline figures below are reproduced directly from `data/processed/*.json` 
 
 5. **Separate National Contextual Benchmark (World Bank–UIS `P179209`, April 2024 v2 — National Only):**
    - Pre-COVID Learning Poverty estimated at **91%** (Boys 92%, Girls 90%), driven by **90.4% Learning Deprivation** (SEA-PLM 2019) vs. **5.0% Schooling Deprivation** (UIS ANER 2017), alongside **HCI 0.52**, **LAYS 7.5 years**, and **USD 988 per child (constant PPP$, 2022)**. Never joined to LGU or regional records.
+
+### Policy Recommendations, linked to the findings above
+
+| Finding | Recommendation (lead agencies) | How the DSS operationalizes it |
+|---|---|---|
+| 1. ₱14.42B net unspent; 413 LGUs below 50% | **Joint DepEd–DILG–DBM Local School Board execution diagnostic clinics (60–90 days)** that find the cause first: late board budget, procurement under RA 12009, reporting lag or planned saving (RA 7160 Secs. 99–100, 272) | Hold-clinic track, evidence-picked recommended action, clinic capacity options and decision memo |
+| 1. 112 LGUs report ₱0 spent despite collections | **Verify the filing before any clinic** (BLGF with the treasurer and DILG field officer) | Check-filing track; never counted as low spending |
+| 2. 67.57% of spending booked as General Administration | **Report SEF spending by school category** so the public can see what it bought | Fix-reporting track and reporting reconciliation option |
+| 3. 19.2× tax-base gap across poverty clusters | **Compare each LGU only with its PSA poverty peers**, consistent with RA 11292 Sec. 5(a) ("LGUs may not be similarly situated"); pilot as a non-punitive SGLG diagnostic first | Peer medians in every Case File, the DILG assessment sheet and the LGU benchmark |
+| 4. Execution-lag vs resource-constrained regions | **Technical help where money sits unspent; review national support where local money is used and need remains** (DBM, DepEd planning) | DBM regional quadrant; regional figures only |
+| All | **Publish plain-language results for citizens** through the Local School Board and the DILG Full Disclosure Policy Portal | Public town scorecard with questions to ask the board |
+
+Each recommendation is a prompt for human review. None is a finding of wrongdoing.
 
 ---
 
@@ -329,10 +342,10 @@ Open **`http://127.0.0.1:5173`** (or `http://localhost:5173`) in your browser.
 
 ### Step 7 — Run Automated Verification Checks
 ```powershell
-# From repository root (50 backend tests: pipeline integrity, provenance, API, rulebook, triage, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
+# From repository root (52 backend tests: pipeline integrity, provenance, API, rulebook, triage, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
 .\.venv\Scripts\pytest.exe -v tests\
 
-# From frontend/ (11 workflow tests + TypeScript production build):
+# From frontend/ (12 workflow tests + TypeScript production build):
 cd frontend
 npm test
 npm run build
@@ -391,6 +404,7 @@ All five primary parquet datasets are accessed strictly read-only via `ICARE_REP
 - **World Bank Group & UNESCO Institute for Statistics (UIS) (April 2024, Version 2):** *Philippines Learning Poverty Brief* (Document ID: `P179209`), stored read-only at [docs/sources/worldbank_philippines_learning_poverty_brief_apr2024_v2_P179209.pdf](docs/sources/worldbank_philippines_learning_poverty_brief_apr2024_v2_P179209.pdf).
 - **Strict Governance Boundary:** Used **solely as a separate national-level contextual reference**; never joined to LGU or regional records.
 - **Map layers (display only, not analysed):** LGU and province boundaries from [`faeldon/philippines-json-maps`](https://github.com/faeldon/philippines-json-maps) (MIT; derived from PSA/NAMRIA/UN OCHA); elevation from AWS Terrain Tiles (Terrarium; Mapzen/USGS and others); basemap and hillshade tiles from Esri (World Imagery, World Hillshade Dark, Dark Gray Canvas). Attribution is shown on the map itself.
+- **Legal references (cited in the app, linked to official text):** RA 7160 Local Government Code, Secs. 98–100, 235, 272 ([Lawphil](https://lawphil.net/statutes/repacts/ra1991/ra_7160_1991.html)); RA 11292 SGLG Act, Secs. 5(a), 7(a), 7(e) ([Lawphil](https://lawphil.net/statutes/repacts/ra2019/ra_11292_2019.html)); RA 12009 New Government Procurement Act ([Lawphil](https://lawphil.net/statutes/repacts/ra2024/ra_12009_2024.html)); DepEd–DBM–DILG–DOF Joint Circular No. 01, s. 2025 ([DBM](https://www.dbm.gov.ph/index.php/joint-circulars?view=article&id=3897%3Ajoint-circular-no-1-s-2025-deped-dbm-dilg-dof&catid=390)); DILG Full Disclosure Policy Portal ([fdpp.dilg.gov.ph](https://fdpp.dilg.gov.ph/fdpp/about)).
 - **ICARE Supplemental-Data Disclosure Status:** **PENDING USER CONFIRMATION** *(disclosure to ICARE organizers/participants in the official Discord channel per Technical Guidelines §IV.4 must be completed by the team before final submission).*
 
 ---
