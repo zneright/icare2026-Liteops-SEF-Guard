@@ -139,6 +139,8 @@
   <img src="sef-guard-logo.png" alt="" width="120">
   <div style="font-size:44px;font-weight:800;color:#fff">SEF-Guard · Official Trailer</div>
   <button id="go" disabled style="opacity:.5">Loading… <span id="ld">0</span>%</button>
+  <button id="rec" disabled style="opacity:.5;background:linear-gradient(90deg,#f87171,#fbbf24)">⬇ Record &amp; download video</button>
+  <div id="recnote" style="max-width:780px">"Record &amp; download": when Chrome asks, choose <b>this tab</b> and click <b>Share</b>. The trailer plays full screen and the video file downloads automatically when it ends.</div>
   <div class="hint">4:22, with an original trailer score generated live in your browser (turn the volume up).<br>
   To record: press <b>Win + Alt + R</b> (Xbox Game Bar), click Play, and press <b>Win + Alt + R</b> again when it ends.<br>
   Keys: <b>Space</b> pause · <b>R</b> restart. Add <b>?t=60</b> to the address to start at 60 seconds.</div>
@@ -149,6 +151,7 @@
 /* ===================== TRAILER SCORE: original, synthesized live (no samples, no copyright) ===================== */
 const BPM = 128, BEAT = 60 / BPM, STEP = BEAT / 4;
 const TOTAL = 262;
+let REC_DEST = null;
 let ctx, master, schedTimer, startAt = 0, nextStep = 0, paused = false, pausedAt = 0, NOISE, REV;
 const PROG = [[45,48,52,57],[41,45,48,53],[48,52,55,60],[43,47,50,55]]; // vi–IV–I–V: epic, uplifting
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -206,7 +209,7 @@ function scheduler() { while (startAt + nextStep * STEP < ctx.currentTime + .15)
 function songTime() { return paused ? pausedAt : Math.max(0, ctx.currentTime - startAt); }
 function startMusic(from) {
   master = ctx.createGain(); master.gain.value = .75;
-  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; master.connect(comp).connect(ctx.destination);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; master.connect(comp).connect(ctx.destination); if (REC_DEST) comp.connect(REC_DEST);
   REV = reverb();
   startAt = ctx.currentTime + .1 - from; nextStep = Math.ceil(from / STEP);
   clearInterval(schedTimer); schedTimer = setInterval(scheduler, 25);
@@ -324,7 +327,7 @@ addEventListener("resize", fit); fit();
 [...new Set(SCENES.flatMap((s) => (s.html().match(/shots\/[\w]+\.jpg/g) || [])))].forEach((u) => { const i = new Image(); i.src = u; });
 const CLIP = []; for (let k = 0; k < ORBIT_N; k++) { const i = new Image(); i.src = `clips/orbit/${String(k).padStart(3, "0")}.jpg`; CLIP.push(i); }
 (function waitLoad() { const all = [...document.images, ...CLIP]; const imgs = [...new Set(SCENES.flatMap((s) => (s.html().match(/shots\/[\w]+\.jpg/g) || [])))].map((u) => { const i = new Image(); i.src = u; return i; });
-  const list = all.concat(imgs); const tick = () => { const done = list.filter((i) => i.complete).length; const b = document.getElementById("go"); if (!b) return; if (done >= list.length) { b.disabled = false; b.style.opacity = 1; b.textContent = "▶ Play (full screen)"; } else { document.getElementById("ld").textContent = Math.round(100 * done / list.length); setTimeout(tick, 200); } }; tick(); })();
+  const list = all.concat(imgs); const tick = () => { const done = list.filter((i) => i.complete).length; const b = document.getElementById("go"); if (!b) return; if (done >= list.length) { b.disabled = false; b.style.opacity = 1; b.textContent = "▶ Play (full screen)"; const r = document.getElementById("rec"); r.disabled = false; r.style.opacity = 1; } else { document.getElementById("ld").textContent = Math.round(100 * done / list.length); setTimeout(tick, 200); } }; tick(); })();
 
 function grainUrl() { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); const d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c.toDataURL(); }
 const GRAIN = grainUrl();
@@ -359,6 +362,24 @@ function play(from) {
   paused = false; cur = -1; startMusic(from);
   if (!looping) { looping = true; requestAnimationFrame(frame); }
 }
+document.getElementById("rec").onclick = async () => {
+  try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
+  let screen;
+  try { screen = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30, width: 1920, height: 1080 }, audio: false, preferCurrentTab: true, selfBrowserSurface: "include" }); }
+  catch (e) { alert("Recording was cancelled. Choose this tab and click Share to record."); return; }
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  REC_DEST = ctx.createMediaStreamDestination();
+  const stream = new MediaStream([...screen.getVideoTracks(), ...REC_DEST.stream.getAudioTracks()]);
+  const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+  const mime = types.find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || "";
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12000000 });
+  const chunks = []; rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  rec.onstop = () => { const blob = new Blob(chunks, { type: mime || "video/webm" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "SEF-Guard_Trailer_Liteops." + (mime.includes("mp4") ? "mp4" : "webm"); document.body.appendChild(a); a.click(); screen.getTracks().forEach((t) => t.stop()); };
+  document.getElementById("start").remove(); document.body.classList.add("playing");
+  await new Promise((r) => setTimeout(r, 700)); fit();
+  rec.start(1000); play(0);
+  setTimeout(() => rec.state !== "inactive" && rec.stop(), (parseFloat(new URLSearchParams(location.search).get("recsec")) || TOTAL + 1.5) * 1000);
+};
 document.getElementById("go").onclick = () => {
   document.getElementById("start").remove(); document.body.classList.add("playing");
   try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
