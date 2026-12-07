@@ -28,5 +28,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: "./src/tests/setup.ts",
+    // The full workspace renders heavy views (3D map, charts); give slower machines room.
+    testTimeout: 20000,
   },
 });

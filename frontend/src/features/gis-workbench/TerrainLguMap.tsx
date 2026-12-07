@@ -17,6 +17,7 @@ import type { GeoLguPoint, GeoProvincesResponse, TrackId } from "../../types/api
 import { TRACK_META } from "../triage/trackMeta";
 import type { TourCameraTarget } from "./mapCamera";
 import { markBoot } from "../../lib/boot";
+import type { RegionLayer, RegionProps } from "./regionLayer";
 import {
   BASE_LAYERS,
   BASE_SOURCES,
@@ -79,7 +80,12 @@ export function TerrainLguMap({
   hideControls = false,
   onChangeBasemap,
   onChange3D,
+  regionLayer = null,
+  onSelectRegion,
 }: {
+  /** When set, the map shows the 17 regions on the same terrain instead of the LGU columns. */
+  regionLayer?: RegionLayer | null;
+  onSelectRegion?: (region: string) => void;
   points: GeoLguPoint[];
   provinces: GeoProvincesResponse | null;
   heightBy: HeightBy;
@@ -104,6 +110,15 @@ export function TerrainLguMap({
   const [webglFailed, setWebglFailed] = useState(false);
   const [tilesFailed, setTilesFailed] = useState(false);
   const [hover, setHover] = useState<HoverInfo | null>(null);
+  const [regionHover, setRegionHover] = useState<{ x: number; y: number; p: RegionProps } | null>(null);
+  const regionMode = !!regionLayer;
+  const regionRef = useRef(regionLayer);
+  regionRef.current = regionLayer;
+  const onSelectRegionRef = useRef(onSelectRegion);
+  onSelectRegionRef.current = onSelectRegion;
+  const selectedRegionRef = useRef(selectedRegion);
+  selectedRegionRef.current = selectedRegion;
+  const markersRef = useRef<maplibregl.Marker[]>([]);
   const [orbiting, setOrbiting] = useState(false);
   const [preset, setPreset] = useState<PresetId>("ph");
   const hoverIdRef = useRef<number | null>(null);
@@ -168,6 +183,7 @@ export function TerrainLguMap({
             ...(BASE_SOURCES as unknown as Record<string, never>),
             provinces: { type: "geojson", data: (provRef.current ?? { type: "FeatureCollection", features: [] }) as never },
             lgus: { type: "geojson", data: lguRef.current as never },
+            regions: { type: "geojson", data: (regionRef.current?.geojson ?? { type: "FeatureCollection", features: [] }) as never },
           },
           layers: [
             ...(BASE_LAYERS as unknown as never[]),
@@ -195,6 +211,43 @@ export function TerrainLguMap({
               type: "line",
               source: "provinces",
               paint: { "line-color": "#9FB0C4", "line-opacity": 0.28, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.4, 9, 1.2] },
+            },
+            {
+              id: "reg-fill",
+              type: "fill",
+              source: "regions",
+              layout: { visibility: "none" },
+              paint: { "fill-color": ["get", "color"], "fill-opacity": 0.4, "fill-color-transition": { duration: 450, delay: 0 } },
+            },
+            {
+              id: "reg-3d",
+              type: "fill-extrusion",
+              source: "regions",
+              layout: { visibility: "none" },
+              paint: {
+                "fill-extrusion-color": ["case", ["boolean", ["feature-state", "hover"], false], "#FDE68A", ["get", "color"]],
+                "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 5, ["get", "h"], 8, ["*", ["get", "h"], 0.3], 10, ["*", ["get", "h"], 0.12]],
+                "fill-extrusion-base": 0,
+                "fill-extrusion-opacity": 0.6,
+                "fill-extrusion-vertical-gradient": true,
+                "fill-extrusion-height-transition": { duration: 700, delay: 0 },
+                "fill-extrusion-color-transition": { duration: 450, delay: 0 },
+              },
+            },
+            {
+              id: "reg-line",
+              type: "line",
+              source: "regions",
+              layout: { visibility: "none" },
+              paint: { "line-color": "#CBD5E1", "line-opacity": 0.6, "line-width": 1.1 },
+            },
+            {
+              id: "reg-sel",
+              type: "line",
+              source: "regions",
+              layout: { visibility: "none" },
+              filter: ["==", ["get", "sefRegion"], "__none__"],
+              paint: { "line-color": "#2DD4BF", "line-width": 3.5, "line-blur": 1.5 },
             },
             {
               id: "lgu-cols",
@@ -312,6 +365,38 @@ export function TerrainLguMap({
         onSelectRef.current(p.lgu_id);
       }
     };
+    let regHoverId: number | null = null;
+    const onRegionMove = (e: maplibregl.MapLayerMouseEvent) => {
+      const f = e.features?.[0];
+      if (!f || f.id === undefined) return;
+      const id = Number(f.id);
+      if (regHoverId !== null && regHoverId !== id) call(map, "setFeatureState", { source: "regions", id: regHoverId }, { hover: false });
+      regHoverId = id;
+      call(map, "setFeatureState", { source: "regions", id }, { hover: true });
+      const props = regionRef.current?.geojson.features[id]?.properties;
+      if (props) setRegionHover({ x: e.point.x, y: e.point.y, p: props });
+      const canvas = call(map, "getCanvas") as HTMLCanvasElement | undefined;
+      if (canvas) canvas.style.cursor = "pointer";
+    };
+    const onRegionLeave = () => {
+      if (regHoverId !== null) call(map, "setFeatureState", { source: "regions", id: regHoverId }, { hover: false });
+      regHoverId = null;
+      setRegionHover(null);
+      const canvas = call(map, "getCanvas") as HTMLCanvasElement | undefined;
+      if (canvas) canvas.style.cursor = "";
+    };
+    const onRegionClick = (e: maplibregl.MapLayerMouseEvent) => {
+      const f = e.features?.[0];
+      const name = f && f.id !== undefined ? regionRef.current?.geojson.features[Number(f.id)]?.properties.sefRegion : "";
+      if (!name) return;
+      setOrbiting(false);
+      onSelectRegionRef.current?.(selectedRegionRef.current === name ? "" : name);
+    };
+    for (const layer of ["reg-3d", "reg-fill"]) {
+      map.on("mousemove", layer, onRegionMove);
+      map.on("mouseleave", layer, onRegionLeave);
+      map.on("click", layer, onRegionClick);
+    }
     for (const layer of ["lgu-cols", "lgu-flat"]) {
       map.on("mousemove", layer, onMove);
       map.on("mouseleave", layer, onLeave);
@@ -351,12 +436,79 @@ export function TerrainLguMap({
     const map = mapRef.current;
     if (!map || !loaded) return;
     call(map, "setTerrain", is3D ? TERRAIN : null);
-    call(map, "setLayoutProperty", "lgu-cols", "visibility", is3D ? "visible" : "none");
-    call(map, "setLayoutProperty", "lgu-flat", "visibility", is3D ? "none" : "visible");
     if (!is3D) setOrbiting(false);
     call(map, "easeTo", { pitch: is3D ? PRESETS[preset].pitch : 0, bearing: is3D ? PRESETS[preset].bearing : 0, duration: 800, easing: ease });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [is3D, loaded]);
+
+  /* ---------- level: LGU columns or regions, on the same map ---------- */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) return;
+    const vis = (id: string, on: boolean) => call(map, "setLayoutProperty", id, "visibility", on ? "visible" : "none");
+    vis("lgu-cols", !regionMode && is3D);
+    vis("lgu-flat", !regionMode && !is3D);
+    vis("prov-fill", !regionMode);
+    vis("reg-3d", regionMode && is3D);
+    vis("reg-fill", regionMode);
+    vis("reg-line", regionMode);
+    vis("reg-sel", regionMode);
+    call(map, "setPaintProperty", "reg-fill", "fill-opacity", is3D ? 0.3 : 0.7);
+    setHover(null);
+    setRegionHover(null);
+  }, [regionMode, is3D, loaded]);
+
+  useEffect(() => {
+    if (!loaded || !regionLayer) return;
+    const src = call(mapRef.current, "getSource", "regions") as maplibregl.GeoJSONSource | undefined;
+    src?.setData?.(regionLayer.geojson as never);
+  }, [regionLayer, loaded]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    call(mapRef.current, "setFilter", "reg-sel", ["==", ["get", "sefRegion"], selectedRegion || "__none__"]);
+  }, [selectedRegion, loaded]);
+
+  // Region labels: name and current metric, clickable.
+  useEffect(() => {
+    const map = mapRef.current;
+    markersRef.current.forEach((m) => m.remove());
+    markersRef.current = [];
+    if (!map || !regionLayer) return;
+    for (const f of regionLayer.geojson.features) {
+      const name = f.properties.sefRegion;
+      const c = regionLayer.centers.get(name);
+      if (!name || !c) continue;
+      const sel = name === selectedRegion;
+      const el = document.createElement("button");
+      el.type = "button";
+      el.setAttribute("aria-label", `Select ${name}`);
+      el.className = `pointer-events-auto flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-md transition-all duration-300 hover:scale-105 ${
+        sel
+          ? "border border-teal-200 bg-teal-600/95 text-white shadow-[0_0_24px_rgba(45,212,191,0.7)]"
+          : f.properties.dim
+            ? "border border-white/5 bg-[#070F1D]/45 text-slate-500"
+            : "border border-white/15 bg-[#070F1D]/82 text-slate-100 shadow-lg hover:border-teal-400/70"
+      }`;
+      const dot = document.createElement("span");
+      dot.style.cssText = `width:6px;height:6px;border-radius:9999px;display:inline-block;background:${f.properties.color};box-shadow:0 0 8px ${f.properties.color}`;
+      const label = document.createElement("span");
+      label.textContent = name;
+      const val = document.createElement("span");
+      val.style.cssText = "opacity:.85;font-weight:500;font-variant-numeric:tabular-nums";
+      val.textContent = f.properties.metricDisplay;
+      el.append(dot, label, val);
+      el.onclick = (ev) => {
+        ev.stopPropagation();
+        setOrbiting(false);
+        onSelectRegionRef.current?.(selectedRegionRef.current === name ? "" : name);
+      };
+      const marker = new maplibregl.Marker({ element: el, anchor: "center" }).setLngLat(c).addTo(map);
+      markersRef.current.push(marker);
+    }
+  }, [regionLayer, selectedRegion]);
+
+  useEffect(() => () => markersRef.current.forEach((m) => m.remove()), []);
 
   /* ---------- selection & focus ---------- */
   useEffect(() => {
@@ -396,7 +548,11 @@ export function TerrainLguMap({
     if (!map || tourCamera) return;
     if (selectedRegion) {
       const pts = points.filter((p) => p.region === selectedRegion);
-      if (!pts.length) return;
+      if (!pts.length) {
+        const c = regionRef.current?.centers.get(selectedRegion);
+        if (c) call(map, "flyTo", { center: c, zoom: selectedRegion === "NCR" ? 9.4 : 7.3, pitch: is3D ? 58 : 0, bearing: is3D ? -14 : 0, duration: 1300, easing: ease });
+        return;
+      }
       const lons = pts.map((p) => p.lon);
       const lats = pts.map((p) => p.lat);
       setOrbiting(false);
@@ -475,7 +631,7 @@ export function TerrainLguMap({
         ref={containerRef}
         data-testid="philippines-3d-map"
         data-tour="map-canvas"
-        aria-label="3D terrain map with one column per LGU"
+        aria-label={regionMode ? "3D terrain map of the 17 regions" : "3D terrain map with one column per LGU"}
         className="h-full w-full"
       />
 
@@ -488,7 +644,30 @@ export function TerrainLguMap({
         }}
       />
 
-      {hp && hover && (
+      {regionHover && (
+        <div
+          className="pointer-events-none absolute z-30 w-60 -translate-x-1/2 -translate-y-[calc(100%+14px)]"
+          style={{ left: regionHover.x, top: regionHover.y }}
+        >
+          <div className="glass-strong p-3 text-xs" style={{ boxShadow: `0 18px 50px rgba(0,0,0,.7), 0 0 26px ${regionHover.p.color}44` }}>
+            <div className="text-sm font-bold text-white">{regionHover.p.sefRegion}</div>
+            <div className="text-[10px] text-slate-400">{regionHover.p.fullName}</div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5 tabular-nums">
+              <div className="rounded-lg bg-white/5 px-2 py-1">
+                <div className="text-[9px] uppercase tracking-wider text-slate-400">{regionLayer?.title.split(" · ")[0]}</div>
+                <div className="font-bold text-white">{regionHover.p.metricDisplay}</div>
+              </div>
+              <div className="rounded-lg bg-white/5 px-2 py-1">
+                <div className="text-[9px] uppercase tracking-wider text-slate-400">Height</div>
+                <div className="font-bold text-teal-300">{regionHover.p.heightDisplay}</div>
+              </div>
+            </div>
+            <div className="mt-1.5 text-[10px] text-teal">Click to fly in and filter the queue to this region</div>
+          </div>
+        </div>
+      )}
+
+      {hp && hover && !regionMode && (
         <div
           className="pointer-events-none absolute z-30 w-64 -translate-x-1/2 -translate-y-[calc(100%+14px)]"
           style={{ left: hover.x, top: hover.y }}

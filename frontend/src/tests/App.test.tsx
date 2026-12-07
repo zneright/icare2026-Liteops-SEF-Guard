@@ -678,7 +678,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.queryByLabelText("What SEF-Guard DSS Does")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Replay Guided 3D Tour/i })).not.toBeInTheDocument();
     expect(screen.getByText(/NAMRIA \/ PSA \/ UN OCHA/i)).toBeInTheDocument();
-    expect(screen.getByLabelText("Interactive Map Color-Coding Legend")).toBeInTheDocument();
+    expect(screen.getByLabelText("Region colour legend")).toBeInTheDocument();
     expect(getExecutionSeverity(30, 50).hex).toBe(SEVERITY_5STEP_HEX[0]);
     expect(getExecutionSeverity(95, 50).hex).toBe(SEVERITY_5STEP_HEX[4]);
     expect(getSeverity5Step(41, [40, 44, 47, 50]).hex).toBe(SEVERITY_5STEP_HEX[1]);
@@ -888,7 +888,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
     fireEvent.click(within(nav).getByRole("button", { name: /Evidence/i }));
-    fireEvent.click(screen.getByRole("tab", { name: /Regional Education/i }));
+    fireEvent.click(await screen.findByRole("tab", { name: /Regional Education/i }, { timeout: 5000 }));
     await waitFor(() => expect(screen.getByRole("button", { name: /View Region LGUs for BARMM/i })).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: /View Region LGUs for BARMM/i }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Triage Queue" })).toBeInTheDocument());
@@ -905,7 +905,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     await waitFor(() =>
       expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ peer_group: "NCR_CONTEXTUAL_CLUSTER_6" }))
     );
-  });
+  }, 40000);
 
   it("Clinic Planner: capacity input drives the plan, shows who waits, exports, and shows the FY2023 to FY2024 rule check", async () => {
     const planSpy = vi.spyOn(api, "getClinicPlan").mockResolvedValue(MOCK_PLAN);

@@ -22,7 +22,7 @@ import type {
 import { TRACK_META } from "../triage/trackMeta";
 import { ErrorState, LoadingSkeleton } from "../../components/ui/Primitives";
 import { GIS_METRICS, type GisMetricId } from "./gisMetrics";
-import { Philippines3DMap, type MapColorScheme, type MapHeightMode } from "./Philippines3DMap";
+import { useRegionLayer, type MapColorScheme, type MapHeightMode } from "./regionLayer";
 import { RegionalIntelligencePanel } from "./RegionalIntelligencePanel";
 import { TerrainLguMap, TRACK_HEX, type Basemap, type HeightBy } from "./TerrainLguMap";
 import type { TourCameraTarget } from "./mapCamera";
@@ -198,7 +198,7 @@ export function GisDssWorkbenchView({
   const [regionalData, setRegionalData] = useState<RegionalContextResponse | null>(null);
   const [diagData, setDiagData] = useState<DiagnosticsSimulationResponse | null>(null);
   const [lguData, setLguData] = useState<TriageListResponse | null>(null);
-  const [loadingRegional, setLoadingRegional] = useState(true);
+  const [, setLoadingRegional] = useState(true);
   const [loadingLgus, setLoadingLgus] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -269,6 +269,16 @@ export function GisDssWorkbenchView({
   })();
 
   const useTerrain = mapLevel === "lgu" && !!geo && geo.match_report.level === "lgu";
+  const [bandFilter, setBandFilter] = useState<number | null>(null);
+  useEffect(() => setBandFilter(null), [metricId, colorScheme]);
+  const regionLayer = useRegionLayer({
+    regions: regionalData?.regions ?? null,
+    metricId,
+    execThreshold,
+    colorScheme,
+    heightMode,
+    bandFilter,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -374,11 +384,11 @@ export function GisDssWorkbenchView({
         }
       `}</style>
 
-      <div key={useTerrain ? "lgu" : "region"} className="sef-level-3d absolute inset-0">
-      {useTerrain && geo ? (
+      {/* One map for both levels: the LGU columns or the 17 regions, on the same 3D terrain. */}
+      <div className="sef-level-3d absolute inset-0">
         <TerrainLguMap
           tourCamera={guideCamera}
-          points={geo.points}
+          points={geo?.points ?? []}
           provinces={provinces}
           heightBy={heightBy}
           basemap={basemap}
@@ -394,27 +404,9 @@ export function GisDssWorkbenchView({
           }}
           onChangeBasemap={setBasemap}
           onChange3D={setTerrain3D}
-        />
-      ) : loadingRegional || !regionalData ? (
-        <div className="flex h-full items-center justify-center p-8 text-sm text-slate-300">
-          Loading 3D Philippine Geospatial Intelligence Layer…
-        </div>
-      ) : (
-        <Philippines3DMap
-          regions={regionalData.regions}
-          metricId={metricId}
-          execThreshold={execThreshold}
-          colorScheme={colorScheme}
-          heightMode={heightMode}
-          selectedRegion={region}
+          regionLayer={useTerrain ? null : regionLayer}
           onSelectRegion={setRegion}
-          tourCamera={guideCamera}
-          basemap={basemap}
-          onChangeBasemap={setBasemap}
-          is3D={terrain3D}
-          onChange3D={setTerrain3D}
         />
-      )}
       </div>
 
       {/* ================= LEFT PANEL ================= */}
@@ -599,6 +591,49 @@ export function GisDssWorkbenchView({
                   ]}
                 />
               </div>
+
+              {regionLayer && (
+                <div aria-label="Region colour legend" className="rounded-xl border border-white/10 bg-black/20 p-2.5">
+                  <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <span>{regionLayer.title}</span>
+                    {bandFilter !== null && (
+                      <button type="button" onClick={() => setBandFilter(null)} className="normal-case text-teal-300 hover:underline">
+                        Show all
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2 flex h-1.5 overflow-hidden rounded-full">
+                    {regionLayer.bands.map((b) => (
+                      <span
+                        key={b.label}
+                        className="h-full flex-1"
+                        style={{ background: b.color, opacity: bandFilter === null || bandFilter === b.index ? 1 : 0.25 }}
+                      />
+                    ))}
+                  </div>
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {regionLayer.bands.map((b) => {
+                      const on = bandFilter === b.index;
+                      return (
+                        <button
+                          key={b.label}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setBandFilter(on ? null : b.index)}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                            on ? "border-white bg-white/15 text-white" : "border-white/10 bg-white/5 text-slate-200 hover:border-white/30"
+                          }`}
+                        >
+                          <span className="h-2 w-2 rounded-full" style={{ background: b.color, boxShadow: `0 0 6px ${b.color}` }} />
+                          {b.label}
+                          <span className="rounded-full bg-black/40 px-1 font-mono text-[9px] text-slate-300">{b.count}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-1.5 text-[10px] text-slate-500">Height = {regionLayer.heightLabel} · tap a band to isolate it</div>
+                </div>
+              )}
 
               {activeMetric.isFlemms2024 && (
                 <div className="rounded-xl border border-sky-400/30 bg-sky-950/50 p-2.5 text-[11px] leading-relaxed text-sky-200">
