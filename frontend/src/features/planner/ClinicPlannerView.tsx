@@ -10,7 +10,7 @@ import type { ClinicPlanResponse, PlanQueryParams, PlanRule, ValidationResponse 
 import { ErrorState, LoadingSkeleton, PageHeader } from "../../components/ui/Primitives";
 import { REGIONS } from "../triage/trackMeta";
 import { CoverageCurve, LiftChart } from "./PlannerCharts";
-import { POLICY_OPTIONS, PolicyOptions, metricsOf, type PolicyDecision, type PolicyOption } from "./PolicyOptions";
+import { POLICY_OPTIONS, PolicyOptions, metricsOf, type Objective, type PolicyDecision, type PolicyOption } from "./PolicyOptions";
 
 const RULE_LABELS: Record<PlanRule, string> = {
   peer_gap: "Gap to poverty peers (₱)",
@@ -165,7 +165,11 @@ export function ClinicPlannerView({
 
   const activeOption = POLICY_OPTIONS.find((o) => o.rule === rule && o.chronicFirst === chronicFirst)?.id ?? null;
 
-  const chooseOption = (o: PolicyOption, plans: Record<PolicyOption["id"], ClinicPlanResponse>) => {
+  const chooseOption = (
+    o: PolicyOption,
+    plans: Record<PolicyOption["id"], ClinicPlanResponse>,
+    why: { recommendedId: PolicyOption["id"]; objective: Objective["id"]; reasons: string[]; warnings: string[] }
+  ) => {
     setRule(o.rule);
     setChronicFirst(o.chronicFirst);
     const chosen = plans[o.id];
@@ -185,6 +189,7 @@ export function ClinicPlannerView({
       ruleVersion: chosen.rule_version,
       caveats: chosen.caveats,
       chosenAt: new Date().toISOString(),
+      ...why,
     });
   };
 
@@ -291,6 +296,9 @@ export function ClinicPlannerView({
           activeId={activeOption}
           chosenId={decision && decision.clinics === clinics && decision.scope === (region || "National") ? decision.option.id : null}
           onChoose={chooseOption}
+          onApplyRegionCap={(cap) => setRegionCap(cap > 0 ? cap : "")}
+          onSetClinics={(n) => setClinics(n)}
+          onSetRegion={(r) => setRegion(r)}
         />
         {decision && (
           <div className="-mt-2 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-forest/40 bg-forest/10 px-4 py-2.5 text-xs text-ink">

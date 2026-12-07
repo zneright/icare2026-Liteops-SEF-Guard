@@ -4,7 +4,7 @@
  * Model output comes from GET /api/dss/triage/lgu/{id}; decisions go to /api/cases. */
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowLeft, Check, Download, History, Lock, Search, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Check, Download, History, Lock, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { IS_HOSTED_DEMO, api } from "../../lib/api";
 import { LguProfileDrawer } from "../lgu-explorer/LguProfileDrawer";
 import { formatPct, formatPeerGroupShort, formatPhpCompact } from "../../lib/format";
@@ -14,6 +14,7 @@ import type {
   CaseStatus,
   LGUDetailResponse,
   LguTriageResponse,
+  Recommendation,
   TriageItem,
 } from "../../types/api";
 import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from "../../components/ui/Primitives";
@@ -135,7 +136,13 @@ export function CaseFileView({
   // Decision form
   const [chosenOption, setChosenOption] = useState("");
   const [assignedOffice, setAssignedOffice] = useState("");
-  const [actorOffice, setActorOffice] = useState("");
+  const [actorOffice, setActorOffice] = useState(() => {
+    try {
+      return window.localStorage.getItem(ACTOR_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  });
   const [dueDate, setDueDate] = useState("");
   const [notes, setNotes] = useState("");
   const [disposition, setDisposition] = useState("");
@@ -181,10 +188,12 @@ export function CaseFileView({
   useEffect(() => {
     if (!data) return;
     const recommended = data.options.find((o) => o.recommended)?.option_id ?? data.options[0]?.option_id ?? "";
-    setChosenOption(activeCase?.chosen_option ?? recommended);
-    setAssignedOffice(activeCase?.assigned_office ?? "");
-    setDueDate(activeCase?.due_date ?? "");
-    setNotes(activeCase?.notes ?? "");
+    const rec = data.recommendation;
+    setChosenOption(activeCase?.chosen_option ?? rec?.option_id ?? recommended);
+    // No case yet: pre-fill from the evidence-based recommendation so nothing has to be typed
+    setAssignedOffice(activeCase?.assigned_office ?? rec?.lead_office ?? "");
+    setDueDate(activeCase?.due_date ?? rec?.due_date ?? "");
+    setNotes(activeCase?.notes ?? rec?.suggested_note ?? "");
     setDisposition(activeCase?.disposition ?? "");
     setChecks(activeCase?.checklist ?? []);
     setSaveError(null);
@@ -235,13 +244,48 @@ export function CaseFileView({
   const comp = detail?.lgu.expenditure_components_php ?? {};
   const compTotal = Object.values(comp).reduce<number>((a, v) => a + (v ?? 0), 0);
 
+  const rememberActor = (office: string) => {
+    try {
+      window.localStorage.setItem(ACTOR_KEY, office);
+    } catch {
+      /* private mode */
+    }
+  };
+
+  /** One click: open a case exactly as recommended, with the evidence as the note. */
+  const acceptRecommendation = async () => {
+    const rec = data.recommendation;
+    if (!rec) return;
+    setSaveError(null);
+    setSavedMsg(null);
+    setSaving(true);
+    const actor = actorOffice.trim().length >= 2 ? actorOffice.trim() : DEFAULT_ACTOR;
+    try {
+      const c = await api.createCase({
+        lgu_id: t.lgu_id,
+        chosen_option: rec.option_id,
+        assigned_office: rec.lead_office,
+        actor_office: actor,
+        due_date: rec.due_date,
+        notes: rec.suggested_note,
+        exec_threshold_pct: execThreshold,
+        ga_threshold_pct: gaThreshold,
+      });
+      rememberActor(actor);
+      setSavedMsg(`Recommendation accepted. Case ${c.case_id} opened.`);
+      onCasesChanged();
+      setReloadKey((k) => k + 1);
+    } catch (err) {
+      setSaveError((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const submit = async (status?: CaseStatus) => {
     setSaveError(null);
     setSavedMsg(null);
-    if (actorOffice.trim().length < 2) {
-      setSaveError("Enter your office or role (not a personal name) before saving.");
-      return;
-    }
+    const actor = actorOffice.trim().length >= 2 ? actorOffice.trim() : DEFAULT_ACTOR;
     setSaving(true);
     try {
       if (!activeCase) {
@@ -254,16 +298,17 @@ export function CaseFileView({
           lgu_id: t.lgu_id,
           chosen_option: chosenOption,
           assigned_office: assignedOffice.trim(),
-          actor_office: actorOffice.trim(),
+          actor_office: actor,
           due_date: dueDate || null,
           notes: notes.trim() || null,
           exec_threshold_pct: execThreshold,
           ga_threshold_pct: gaThreshold,
         });
+        rememberActor(actor);
         setSavedMsg(`Case ${c.case_id} opened.`);
       } else {
         const c = await api.updateCase(activeCase.case_id, {
-          actor_office: actorOffice.trim(),
+          actor_office: actor,
           status,
           chosen_option: chosenOption,
           assigned_office: assignedOffice.trim() || undefined,
@@ -312,6 +357,14 @@ export function CaseFileView({
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">
+          {data.recommendation && (
+            <RecommendedAction
+              rec={data.recommendation}
+              activeCase={activeCase}
+              saving={saving}
+              onAccept={() => void acceptRecommendation()}
+            />
+          )}
           {/* A. Verdict */}
           <section aria-label="Verdict" data-tour="case-verdict" className={`relative overflow-hidden rounded-2xl border bg-surface/80 p-5 shadow-glass backdrop-blur ${meta.card}`}>
             <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${meta.dot}`} />
@@ -422,7 +475,7 @@ export function CaseFileView({
 
           {/* C. Options */}
           <section aria-label="Options" className="glass p-5">
-            <SectionTitle letter="C" title="Options for this track" hint="pick one; the first is the rulebook's recommendation" />
+            <SectionTitle letter="C" title="Options for this track" hint="the recommended one is picked from this LGU's evidence; you can choose another" />
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {options.map((o) => {
                 const selected = o.option_id === chosenOption;
@@ -527,7 +580,7 @@ export function CaseFileView({
               </label>
               <label className="block text-[11px] font-medium text-ink">
                 Recorded by (office or role)
-                <input className={`mt-1 ${inputCls}`} value={actorOffice} onChange={(e) => setActorOffice(e.target.value)} placeholder="e.g. DILG Regional Office" />
+                <input className={`mt-1 ${inputCls}`} value={actorOffice} onChange={(e) => setActorOffice(e.target.value)} placeholder={`optional · defaults to “${DEFAULT_ACTOR}”`} />
               </label>
             </div>
 
@@ -597,5 +650,105 @@ export function CaseFileView({
         </div>
       </div>
     </div>
+  );
+}
+
+const ACTOR_KEY = "sef-guard-actor-office";
+const DEFAULT_ACTOR = "SEF-Guard reviewer";
+
+const CONFIDENCE_CLS: Record<Recommendation["confidence"], string> = {
+  high: "border-forest/40 bg-forest/15 text-forest",
+  medium: "border-earth/40 bg-earth-tint text-earth",
+  low: "border-coral/40 bg-coral/10 text-coral",
+};
+
+function RecommendedAction({
+  rec,
+  activeCase,
+  saving,
+  onAccept,
+}: {
+  rec: Recommendation;
+  activeCase: CaseRecord | null;
+  saving: boolean;
+  onAccept: () => void;
+}) {
+  const due = new Date(rec.due_date + "T00:00:00").toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
+  return (
+    <section
+      aria-label="Recommended action"
+      data-tour="case-recommendation"
+      className="relative overflow-hidden rounded-2xl border border-teal/40 bg-gradient-to-br from-teal/15 via-surface/80 to-sky/10 p-5 shadow-glass backdrop-blur"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="kicker inline-flex items-center gap-1.5 text-teal">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Recommended action · from this LGU's own figures
+          </div>
+          <h2 className="mt-1 text-lg font-semibold text-ink">{rec.title}</h2>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Lead: {rec.lead_office} · due {due} ({rec.duration_days} days)
+          </p>
+        </div>
+        <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${CONFIDENCE_CLS[rec.confidence]}`} title={rec.confidence_reason}>
+          {rec.confidence[0].toUpperCase() + rec.confidence.slice(1)} confidence
+        </span>
+      </div>
+
+      <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-5">
+        <div className="md:col-span-3">
+          <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Why</div>
+          <ul className="mt-1 space-y-1 text-xs text-ink">
+            {rec.why.map((w) => (
+              <li key={w} className="flex gap-1.5">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" aria-hidden="true" />
+                <span>{w}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <dl className="space-y-1.5 text-xs md:col-span-2">
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Success looks like</dt>
+            <dd className="text-ink">{rec.success_target}</dd>
+          </div>
+          <div>
+            <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Proof to collect</dt>
+            <dd className="text-ink">{rec.verification_doc}</dd>
+          </div>
+          {rec.mentors.length > 0 && (
+            <div>
+              <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Peer mentors (same poverty group, spend well)</dt>
+              <dd className="text-ink">
+                {rec.mentors
+                  .map((m) => `${m.lgu_name}, ${m.province}${m.execution_ratio_pct != null ? ` (${m.execution_ratio_pct.toFixed(0)}%)` : ""}`)
+                  .join(" · ")}
+              </dd>
+            </div>
+          )}
+        </dl>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {activeCase ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-forest/20 px-3 py-1.5 text-xs font-semibold text-forest">
+            <Check className="h-3.5 w-3.5" aria-hidden="true" /> Case {activeCase.case_id} is open
+            {activeCase.chosen_option === rec.option_id ? " on this recommendation" : " on another option"}
+          </span>
+        ) : (
+          <button
+            type="button"
+            disabled={saving}
+            onClick={onAccept}
+            className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal to-sky px-4 py-2 text-xs font-semibold text-canvas shadow-glow hover:brightness-110 disabled:opacity-50"
+          >
+            <Check className="h-3.5 w-3.5" aria-hidden="true" /> Accept recommendation and open case
+          </button>
+        )}
+        <span className="text-[11px] text-ink-muted">
+          Nothing to type: office, due date and evidence note are filled in. To change anything, use C and D below.
+        </span>
+      </div>
+    </section>
   );
 }

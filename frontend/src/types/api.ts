@@ -547,11 +547,40 @@ export interface CaseRecord {
   updated_at: string;
 }
 
+export interface PeerMentor {
+  lgu_id: string;
+  lgu_name: string;
+  lgu_type: string;
+  province: string;
+  region: string;
+  execution_ratio_pct: number | null;
+}
+
+/** One action picked from the LGU's own evidence; accepting it needs no typing. */
+export interface Recommendation {
+  option_id: string;
+  title: string;
+  lead_office: string;
+  legal_basis: string;
+  duration_days: number;
+  effort_person_days: number;
+  verification_doc: string;
+  due_date: string;
+  success_target: string;
+  why: string[];
+  confidence: "high" | "medium" | "low";
+  confidence_reason: string;
+  mentors: PeerMentor[];
+  suggested_note: string;
+}
+
 export interface LguTriageResponse {
   thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
   triage: TriageItem;
   track_definition: { order: number; label: string; verb: string; severity: string; description: string };
   counterfactuals: Counterfactual[];
+  /** Absent on older API builds. */
+  recommendation?: Recommendation;
   options: InterventionOption[];
   cases: CaseRecord[];
   safeguards: string[];

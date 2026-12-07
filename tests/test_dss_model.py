@@ -221,3 +221,38 @@ def test_scrub_pii() -> None:
     assert scrub_pii("mail juan.cruz@deped.gov.ph now") == "mail [REDACTED] now"
     assert scrub_pii("call +63 917 123 4567") == "call [REDACTED]"
     assert scrub_pii(None) == ""
+
+
+def test_recommendation_comes_from_evidence(api_client: TestClient) -> None:
+    lgu_id = _lgu_id(api_client, search="Manila City")
+    body = api_client.get(f"/api/dss/triage/lgu/{quote(lgu_id, safe='')}").json()
+    rec = body["recommendation"]
+    # Urgent, large backlog: a full joint clinic, never mentoring
+    assert rec["option_id"] == "joint_clinic"
+    assert rec["lead_office"] and rec["due_date"] and rec["success_target"]
+    assert len(rec["why"]) >= 3 and rec["confidence"] in {"high", "medium", "low"}
+    assert [o["option_id"] for o in body["options"] if o["recommended"]] == ["joint_clinic"]
+
+
+def test_recommend_picks_mentoring_for_small_first_time_lag() -> None:
+    from backend.dss.triage import recommend
+
+    t = {
+        "track": "hold_clinic",
+        "urgency": "standard",
+        "execution_pct": 42.0,
+        "peer_median_execution_pct": 70.0,
+        "net_unspent_php": 3_000_000.0,
+        "peer_gap_php": 2_000_000.0,
+        "threshold_gap_php": 500_000.0,
+        "chronic": {"years_evaluated": 3, "years_below_cutoff": 1, "is_chronic": False},
+    }
+    mentor = {"lgu_id": "x", "lgu_name": "Peer Town"}
+    rec = recommend(t, [mentor], exec_threshold_pct=50.0)
+    assert rec["option_id"] == "peer_mentoring"
+    assert rec["mentors"][0]["lgu_name"] == "Peer Town"
+    assert any("Peer Town" in w for w in rec["why"])
+    # Without a mentor to name, fall back to the clinic
+    assert recommend(t, [], exec_threshold_pct=50.0)["option_id"] == "joint_clinic"
+    chronic = {**t, "chronic": {"years_evaluated": 3, "years_below_cutoff": 3, "is_chronic": True}}
+    assert recommend(chronic, [mentor], exec_threshold_pct=50.0)["option_id"] == "joint_clinic"

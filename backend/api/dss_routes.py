@@ -21,9 +21,10 @@ from pydantic import BaseModel, Field
 from backend.dss.cases import STATUSES, CaseConflictError, CaseError, CaseStore
 from backend.dss.planner import PRIORITY_RULES, build_plan, plan_curve
 from backend.dss.rulebook import load_rulebook
-from backend.dss.triage import SORT_KEYS, counterfactuals, options_for, sensitivity, summarize, triage_all, triage_record
+from backend.dss.triage import SORT_KEYS, counterfactuals, options_for, recommend, sensitivity, summarize, triage_all, triage_record
 from backend.dss.validation import backtest
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
+from backend.services.dss_engine import _find_peer_mentors
 from backend.services.pdf_report import render_plan_report
 
 router = APIRouter(prefix="/api", tags=["SEF-Guard DSS"])
@@ -137,12 +138,19 @@ def get_lgu_triage(
     rec = _lgu_or_404(request, lgu_id)
     t = triage_record(rec, exec_thr, ga_thr)
     rb = load_rulebook()
+    mentors: list[dict[str, Any]] = []
+    if t["track"] == "hold_clinic":
+        peer_group = (rec.get("poverty_peer_context") or {}).get("peer_group_id")
+        if peer_group:
+            mentors = _find_peer_mentors(_records(request), rec["lgu_id"], peer_group, rec["lgu_type"], limit=3)
+    rec_action = recommend(t, mentors, exec_threshold_pct=exec_thr)
     return {
         "thresholds": {"exec_threshold_pct": exec_thr, "ga_threshold_pct": ga_thr},
         "triage": t,
         "track_definition": rb["tracks"][t["track"]],
         "counterfactuals": counterfactuals(rec, t, exec_thr, ga_thr),
-        "options": options_for(t),
+        "recommendation": rec_action,
+        "options": options_for(t, rec_action["option_id"]),
         "cases": _cases(request).list(lgu_id=lgu_id),
         "safeguards": rb["safeguards"],
     }

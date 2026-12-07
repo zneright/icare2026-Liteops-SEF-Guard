@@ -444,6 +444,22 @@ const MOCK_LGU_TRIAGE: LguTriageResponse = {
       text: "If verified FY2023 spending reaches 50% (PHP 40.0M total, PHP 30.0M more than reported), the track changes to Monitor.",
     },
   ],
+  recommendation: {
+    option_id: "joint_clinic",
+    title: "Joint LSB–SDO budget-execution clinic",
+    lead_office: "DepEd SDO with DILG",
+    legal_basis: "DepEd-DBM-DILG-DOF JC No. 01, s. 2025",
+    duration_days: 60,
+    effort_person_days: 6,
+    verification_doc: "Revised SEF budget and procurement plan",
+    due_date: "2027-02-05",
+    success_target: "FY2024 SEF execution at or above 62% (peer median or cutoff, whichever is higher).",
+    why: ["Spent 12.0% of its FY2023 SEF; the rulebook cutoff is 50%.", "Below the cutoff in 3 of 3 years checked (FY2021–FY2023)."],
+    confidence: "high",
+    confidence_reason: "Three years of filings agree.",
+    mentors: [],
+    suggested_note: "Accepted the SEF-Guard recommendation: Joint LSB–SDO budget-execution clinic.",
+  },
   options: [
     {
       option_id: "joint_clinic",
@@ -848,24 +864,26 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.getByRole("link", { name: /Action plan \(PDF\)/i })).toBeInTheDocument();
     expect(screen.getByText(/never findings of wrongdoing/i)).toBeInTheDocument();
 
-    // Saving without an office is blocked client-side
+    // The evidence-based recommendation pre-fills the form, so nothing has to be typed
+    const rec = screen.getByLabelText("Recommended action");
+    expect(within(rec).getByText(/Below the cutoff in 3 of 3 years/)).toBeInTheDocument();
+    expect(within(rec).getByText(/High confidence/)).toBeInTheDocument();
     const decision = screen.getByLabelText("Decision");
-    fireEvent.click(within(decision).getByRole("button", { name: /Open case/i }));
-    expect(within(decision).getByRole("alert")).toHaveTextContent(/office or role/i);
+    expect(within(decision).getByLabelText(/Office responsible/i)).toHaveValue("DepEd SDO with DILG");
+    expect(within(decision).getByLabelText(/Due date/i)).toHaveValue("2027-02-05");
 
-    fireEvent.change(within(decision).getByLabelText(/Office responsible/i), { target: { value: "DepEd SDO Lanao del Sur" } });
-    fireEvent.change(within(decision).getByLabelText(/Recorded by/i), { target: { value: "DILG BARMM" } });
     vi.spyOn(api, "listCases").mockResolvedValue({ ...EMPTY_CASES, total: 1, items: [MOCK_CASE] });
     vi.spyOn(api, "getLguTriage").mockResolvedValue({ ...MOCK_LGU_TRIAGE, cases: [MOCK_CASE] });
-    fireEvent.click(within(decision).getByRole("button", { name: /Open case/i }));
+    fireEvent.click(within(rec).getByRole("button", { name: /Accept recommendation and open case/i }));
 
     await waitFor(() =>
       expect(createSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           lgu_id: BK_ID,
           chosen_option: "joint_clinic",
-          assigned_office: "DepEd SDO Lanao del Sur",
-          actor_office: "DILG BARMM",
+          assigned_office: "DepEd SDO with DILG",
+          due_date: "2027-02-05",
+          actor_office: expect.any(String),
         })
       )
     );
@@ -941,12 +959,18 @@ describe("SEF-Guard Five-Step Workspace", () => {
     const options = screen.getByLabelText("Policy options");
     expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ rule: "peer_gap_pct", chronic_first: false }));
     expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ rule: "peer_gap", chronic_first: true }));
+    const recOpt = await within(options).findByLabelText("Recommended option");
+    expect(within(recOpt).getByText(/scores highest/)).toBeInTheDocument();
+    fireEvent.click(within(options).getByRole("button", { name: "Cover the most money" }));
+    expect(within(options).getByRole("button", { name: "Cover the most money" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(await within(options).findByRole("button", { name: /Choose option Equity/i }));
-    expect(within(options).getByText("Chosen")).toBeInTheDocument();
+    expect(within(options).getAllByText("Chosen").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: /write the decision memo/i }));
     const memo = await screen.findByLabelText("Decision memo");
     expect(within(memo).getByRole("heading", { name: /using B · Equity/i })).toBeInTheDocument();
     expect(within(memo).getByRole("button", { name: /Print or save as PDF/i })).toBeInTheDocument();
+    // The memo writes its own reasons from the evidence
+    expect((within(memo).getByLabelText(/Why this option/i) as HTMLTextAreaElement).value).toMatch(/chose Equity over the recommended|scores highest/);
 
     fireEvent.click(within(screen.getByRole("navigation", { name: "Primary navigation" })).getByRole("button", { name: /Options/i }));
     fireEvent.click(within(await screen.findByLabelText("Selected LGUs")).getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));

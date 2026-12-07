@@ -277,8 +277,8 @@ def counterfactuals(
     return out
 
 
-def options_for(triage: dict[str, Any]) -> list[dict[str, Any]]:
-    """The alternatives a reviewer chooses between, first one recommended."""
+def options_for(triage: dict[str, Any], recommended_id: str | None = None) -> list[dict[str, Any]]:
+    """The alternatives a reviewer chooses between; the evidence-based pick (or the first) is recommended."""
     rb = load_rulebook()
     gap = triage["peer_gap_php"] or triage["threshold_gap_php"]
     effects = {
@@ -305,7 +305,7 @@ def options_for(triage: dict[str, Any]) -> list[dict[str, Any]]:
         out.append(
             {
                 "option_id": oid,
-                "recommended": idx == 0,
+                "recommended": oid == recommended_id if recommended_id else idx == 0,
                 **opt,
                 "expected_effect": effects[oid],
             }
@@ -383,3 +383,104 @@ def sensitivity(
             }
         )
     return out
+
+
+def recommend(
+    triage: dict[str, Any],
+    mentors: list[dict[str, Any]] | None = None,
+    exec_threshold_pct: float | None = None,
+    today: Any = None,
+) -> dict[str, Any]:
+    """One recommended action picked from this LGU's own evidence, ready to accept without typing.
+
+    The rulebook lists the options per track; this picks among them from the numbers:
+    a small, first-time lag with a named peer mentor gets mentoring instead of a full clinic.
+    """
+    from datetime import date, timedelta
+
+    rb = load_rulebook()
+    d = rb["defaults"]
+    track = triage["track"]
+    ex = triage["execution_pct"]
+    peer = triage["peer_median_execution_pct"]
+    chronic = triage["chronic"]
+    years_below = int(chronic.get("years_below_cutoff") or 0)
+    years_eval = int(chronic.get("years_evaluated") or 0)
+    cutoff = float(exec_threshold_pct if exec_threshold_pct is not None else d["exec_threshold_pct"])
+    unspent = triage["net_unspent_php"] or 0.0
+    gap = triage["peer_gap_php"] or triage["threshold_gap_php"] or 0.0
+    mentors = mentors or []
+
+    option_id = rb["track_options"][track][0]
+    if (
+        track == "hold_clinic"
+        and triage["urgency"] != "urgent"
+        and not chronic.get("is_chronic")
+        and years_below <= 1
+        and unspent < float(d["high_backlog_php"])
+        and ex is not None
+        and ex >= cutoff - 20.0
+        and mentors
+    ):
+        option_id = "peer_mentoring"
+    opt = rb["options"][option_id]
+
+    why: list[str] = []
+    if ex is not None:
+        why.append(f"Spent {ex:.1f}% of its FY2023 SEF; the rulebook cutoff is {cutoff:g}%.")
+    if peer is not None and ex is not None:
+        why.append(f"LGUs in the same poverty peer group spent a median {peer:.1f}%; this LGU is {abs(peer - ex):.1f} points {'below' if ex < peer else 'above'} them.")
+    if years_eval:
+        why.append(f"Below the cutoff in {years_below} of {years_eval} years checked (FY2021–FY2023).")
+    if unspent > 0:
+        why.append(f"{fmt_php(unspent)} collected but not spent in FY2023.")
+    if gap and track == "hold_clinic":
+        why.append(f"Reaching the peer median would put about {fmt_php(gap)} more into schools.")
+    if option_id == "peer_mentoring":
+        why.append(
+            f"A first-time lag within 20 points of the cutoff and no large backlog, so a peer mentor ({mentors[0]['lgu_name']}) costs less than a full clinic."
+        )
+    elif option_id == "joint_clinic":
+        why.append("The lag is repeated, deep or large in pesos, so a joint clinic with DepEd, DILG and the LSB is warranted over mentoring.")
+    elif option_id == "verify_filing":
+        why.append("The figures may be a filing gap, not a spending gap; confirm them before any clinic.")
+    elif option_id == "reporting_reconciliation":
+        why.append("Most spending sits in General Administration; the categories need reconciling, not a clinic.")
+    elif option_id == "routine_monitoring":
+        why.append("No rule is triggered; keep it in the regular review.")
+
+    if track == "hold_clinic" and peer is not None:
+        target_pct = max(peer, cutoff)
+        target = f"FY2024 SEF execution at or above {target_pct:.0f}% (peer median or cutoff, whichever is higher)."
+    elif track == "check_filing":
+        target = "A signed SEF report that matches the treasurer's books."
+    elif track == "fix_reporting":
+        target = f"General Administration share below {d['ga_threshold_pct']:g}% with spending shown by school category."
+    else:
+        target = "Stays above the cutoff in the next reporting year."
+
+    if years_eval >= 3 and track != "check_filing":
+        confidence, conf_why = "high", "Three years of filings agree."
+    elif years_eval >= 2:
+        confidence, conf_why = "medium", f"Only {years_eval} years of filings to compare."
+    else:
+        confidence, conf_why = "low", "One year of data or a possible filing gap; verify first."
+
+    start = today or date.today()
+    due = start + timedelta(days=int(opt["duration_days"]))
+    return {
+        "option_id": option_id,
+        "title": opt["title"],
+        "lead_office": opt["lead_office"],
+        "legal_basis": opt["legal_basis"],
+        "duration_days": opt["duration_days"],
+        "effort_person_days": opt["effort_person_days"],
+        "verification_doc": opt["verification_doc"],
+        "due_date": due.isoformat(),
+        "success_target": target,
+        "why": why,
+        "confidence": confidence,
+        "confidence_reason": conf_why,
+        "mentors": mentors[:3],
+        "suggested_note": f"Accepted the SEF-Guard recommendation: {opt['title']}. " + " ".join(why[:3]),
+    }

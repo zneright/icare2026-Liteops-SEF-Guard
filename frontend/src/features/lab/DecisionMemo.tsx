@@ -2,10 +2,23 @@
  * Records the option chosen in step 3, the alternatives that were not chosen, the shared rule settings,
  * the office's own reasons and the caveats, and exports it as a printable one-page memo. Nothing is sent anywhere. */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ClipboardCheck, Download, Printer } from "lucide-react";
 import { formatPct, formatPhpCompact } from "../../lib/format";
-import { POLICY_OPTIONS, type OptionMetrics, type PolicyDecision } from "../planner/PolicyOptions";
+import { OBJECTIVES, POLICY_OPTIONS, type OptionMetrics, type PolicyDecision } from "../planner/PolicyOptions";
+
+/** Who carries out each clinic and what proves it happened (rulebook option joint_clinic). */
+const CLINIC_ROLES = [
+  "DepEd Schools Division Office: convenes the clinic and reviews the SEF budget with the Local School Board.",
+  "DILG Field Office: checks the LSB met and the plan was adopted.",
+  "DBM / Local Budget Officer: confirms the revised SEF obligation and disbursement schedule.",
+  "Proof (rulebook): approved LSB SEF budget, Annual Procurement Plan and clinic minutes, then the next SEF report.",
+];
+
+/** The reasons the evidence gives, written out so the office need not type any. */
+export function autoReason(d: PolicyDecision): string {
+  return d.reasons.join(" ");
+}
 
 const ROWS: Array<[string, (m: OptionMetrics) => string]> = [
   ["LGUs reached", (m) => `${m.selected} of ${m.eligible}`],
@@ -49,7 +62,10 @@ th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:to
 <h2>Decision</h2>
 <div class="box">Run <strong>${d.clinics}</strong> spending clinics (${esc(d.scope)}${d.regionCap ? `, at most ${d.regionCap} per region` : ""}) using <strong>${esc(d.option.label)}</strong>. ${esc(d.option.plainWhy)}</div>
 <h2>Why this option</h2>
-<p>${esc(reason || "(No reason recorded.)")}</p>
+<p class="meta">Objective: ${esc(OBJECTIVES.find((o) => o.id === d.objective)?.label ?? d.objective)} · recommended by the evidence: ${esc(POLICY_OPTIONS.find((o) => o.id === d.recommendedId)?.label ?? "")}</p>
+<p>${esc(reason || autoReason(d))}</p>
+${d.warnings.length ? `<h2>Points to watch</h2><ul>${d.warnings.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
+<h2>Who carries it out</h2><ul>${CLINIC_ROLES.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
 <h2>Options compared (same capacity, same rulebook)</h2>
 <table><thead><tr><th></th>${head}</tr></thead><tbody>${rows}</tbody></table>
 <h2>Rule settings</h2>
@@ -63,6 +79,10 @@ th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:to
 export function DecisionMemo({ decision, onGoToOptions }: { decision: PolicyDecision | null; onGoToOptions: () => void }) {
   const [office, setOffice] = useState("");
   const [reason, setReason] = useState("");
+  // Each new decision starts with the reasons the evidence gives; the office may edit them
+  useEffect(() => {
+    setReason(decision ? autoReason(decision) : "");
+  }, [decision]);
 
   if (!decision) {
     return (
@@ -142,9 +162,25 @@ export function DecisionMemo({ decision, onGoToOptions }: { decision: PolicyDeci
         </table>
       </div>
 
+      {decision.warnings.length > 0 && (
+        <ul aria-label="Points to watch" className="mt-3 space-y-1 text-[11px] text-ink">
+          {decision.warnings.map((w) => (
+            <li key={w} className="rounded-lg border border-earth/40 bg-earth-tint px-3 py-1.5">⚠ {w}</li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[11px] text-ink">
+        <div className="font-semibold">Who carries it out</div>
+        <ul className="mt-1 space-y-0.5 text-ink-muted">
+          {CLINIC_ROLES.map((r) => (
+            <li key={r}>• {r}</li>
+          ))}
+        </ul>
+      </div>
+
       <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
         <label className="text-[11px] font-medium text-ink">
-          Prepared by (office)
+          Prepared by (office) <span className="font-normal text-ink-muted">(optional)</span>
           <input
             value={office}
             onChange={(e) => setOffice(e.target.value)}
@@ -153,12 +189,12 @@ export function DecisionMemo({ decision, onGoToOptions }: { decision: PolicyDeci
           />
         </label>
         <label className="text-[11px] font-medium text-ink md:col-span-2">
-          Why this option (your office's reasons)
+          Why this option <span className="font-normal text-ink-muted">(written from the evidence; edit if you like)</span>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            rows={2}
-            placeholder="e.g. We prioritise reaching small municipalities this cycle; large LGUs are covered by the DBM review."
+            rows={4}
+            placeholder="Reasons from the evidence"
             className="mt-1 block w-full rounded border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink"
           />
         </label>
