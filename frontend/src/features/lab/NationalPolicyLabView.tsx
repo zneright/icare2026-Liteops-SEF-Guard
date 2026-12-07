@@ -11,10 +11,13 @@ import { OverviewView } from "../overview/OverviewView";
 import { PovertyPeersView } from "../poverty-peers/PovertyPeersView";
 import { RegionalContextView } from "../regional-context/RegionalContextView";
 import { DataPolicyLibraryView } from "../library/DataPolicyLibraryView";
+import { DecisionMemo } from "./DecisionMemo";
+import type { PolicyDecision } from "../planner/PolicyOptions";
 
-export type LabSubTab = "summary" | "peers" | "education" | "sources";
+export type LabSubTab = "decision" | "summary" | "peers" | "education" | "sources";
 
 const SUB_TABS: Array<{ id: LabSubTab; label: string }> = [
+  { id: "decision", label: "Decision memo" },
   { id: "summary", label: "National Summary" },
   { id: "peers", label: "Fair Poverty Peers" },
   { id: "education", label: "Regional Education" },
@@ -32,7 +35,11 @@ export function NationalPolicyLabView({
   onOpenLibrary,
   execThreshold = 50,
   gaThreshold = 95,
+  decision = null,
+  onGoToOptions,
 }: {
+  decision?: PolicyDecision | null;
+  onGoToOptions?: () => void;
   execThreshold?: number;
   gaThreshold?: number;
   activeSubTab: LabSubTab;
@@ -49,10 +56,10 @@ export function NationalPolicyLabView({
       {/* Clear 1-Line Purpose Header */}
       <div className="rounded-xl border border-border bg-surface px-4 py-3">
         <div className="text-[11px] font-bold uppercase tracking-wider text-forest">
-          Step 5 · Evidence
+          Step 4 · Decide &amp; Export
         </div>
         <p className="mt-0.5 text-xs text-ink-muted">
-          Big-picture evidence behind every triage track and case file: national FY2023 SEF totals, fair poverty-peer comparisons, 17-region education context, and auditable government data downloads.
+          Record the option you chose and why, then export the memo. The evidence behind it sits in the other tabs: national FY2023 SEF totals, fair poverty peers, regional education context, and the data downloads.
         </p>
       </div>
 
@@ -83,6 +90,10 @@ export function NationalPolicyLabView({
           );
         })}
       </div>
+
+      {activeSubTab === "decision" && (
+        <DecisionMemo decision={decision} onGoToOptions={() => onGoToOptions?.()} />
+      )}
 
       {activeSubTab === "summary" && (
         <OverviewView

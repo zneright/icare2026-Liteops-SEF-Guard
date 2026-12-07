@@ -13,7 +13,9 @@ export type GuideMockKind =
   | "verdict"
   | "evidence"
   | "decision"
-  | "curve";
+  | "curve"
+  | "options"
+  | "memo";
 
 const TRACKS = [
   { label: "Check filing", color: "#A78BFA" },
@@ -83,9 +85,9 @@ export function GuideMock({ kind }: { kind: GuideMockKind }) {
       );
     case "steps":
       return (
-        <Frame caption="The five steps">
+        <Frame caption="The four steps">
           <ol className="flex items-center gap-1 text-[10px]">
-            {["Map", "Triage", "Case", "Plan", "Evidence"].map((s, i) => (
+            {["Situation", "Priorities", "Options", "Decide"].map((s, i) => (
               <li key={s} className="flex flex-1 items-center gap-1">
                 <span
                   className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold ${
@@ -206,6 +208,48 @@ export function GuideMock({ kind }: { kind: GuideMockKind }) {
           <div className="mt-2 flex items-center justify-between text-[10px]">
             <span className="rounded bg-white/[0.06] px-2 py-0.5 text-slate-300">Office: Schools Division Office</span>
             <span className="rounded-full bg-gradient-to-r from-teal to-sky px-2.5 py-0.5 font-semibold text-canvas">Open case</span>
+          </div>
+        </Frame>
+      );
+    case "options":
+      return (
+        <Frame caption="Example · same 40 clinics, three rankings">
+          <div className="grid grid-cols-3 gap-1.5 text-[9px]">
+            {[
+              ["A · Peso gap", "90%", "6", false],
+              ["B · Equity", "42%", "26", true],
+              ["C · Chronic", "38%", "12", false],
+            ].map(([l, peso, muni, pick], i) => (
+              <div
+                key={String(l)}
+                className={`gm-pop rounded-lg border p-1.5 ${pick ? "border-teal/60 bg-teal/10" : "border-white/10 bg-white/[0.03]"}`}
+                style={{ animationDelay: `${i * 80}ms` }}
+              >
+                <div className="font-semibold text-white">{l}</div>
+                <div className="mt-1 text-slate-400">₱ gap covered</div>
+                <div className="text-xs font-bold text-white">{peso}</div>
+                <div className="text-slate-400">Municipalities</div>
+                <div className="text-xs font-bold text-white">{muni}</div>
+                {pick && <div className="mt-1 rounded-full bg-teal px-1.5 text-center font-bold text-canvas">Chosen</div>}
+              </div>
+            ))}
+          </div>
+        </Frame>
+      );
+    case "memo":
+      return (
+        <Frame caption="Example memo · stays on your computer">
+          <div className="rounded-md bg-[#F8FAFC] p-2 text-[9px] leading-snug text-slate-800">
+            <div className="font-serif text-[11px] font-bold">Decision memo: SEF spending clinics</div>
+            <div className="mt-1 border-l-2 border-teal-600 bg-teal-50 px-1.5 py-0.5">
+              Run <b>40</b> clinics using <b>B · Equity</b>.
+            </div>
+            <div className="mt-1 grid grid-cols-4 gap-0.5 text-[8px]">
+              {["", "A", "B ✓", "C", "LGUs", "40", "40", "40", "Munis", "6", "26", "12"].map((c, i) => (
+                <span key={i} className={`rounded-sm px-0.5 ${i % 4 === 2 ? "bg-teal-100 font-bold" : "bg-slate-100"}`}>{c}</span>
+              ))}
+            </div>
+            <div className="mt-1 text-slate-500">Why · Rule settings · Caveats · LGUs selected</div>
           </div>
         </Frame>
       );

@@ -15,6 +15,7 @@ import { STATUS_LABELS, TRACK_META, humanizeId, isActiveCase } from "./features/
 import { MissionGuide } from "./features/guide/MissionGuide";
 import type { TourCameraTarget } from "./features/gis-workbench/mapCamera";
 import { BootLoader } from "./components/layout/BootLoader";
+import type { PolicyDecision } from "./features/planner/PolicyOptions";
 import { markBoot } from "./lib/boot";
 
 // Each step is its own chunk: the 3D map (maplibre) and the charts (recharts) load only when needed.
@@ -62,7 +63,8 @@ const FLAG_TO_TRACK: Record<string, TrackId> = {
 
 export function App() {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("map");
-  const [labSubTab, setLabSubTab] = useState<LabSubTab>("summary");
+  const [labSubTab, setLabSubTab] = useState<LabSubTab>("decision");
+  const [decision, setDecision] = useState<PolicyDecision | null>(null);
   const [tabHistory, setTabHistory] = useState<WorkspaceTab[]>([]);
   const [apiConnected, setApiConnected] = useState<boolean | null>(null);
   const [caseLguId, setCaseLguId] = useState<string | null>(null);
@@ -287,7 +289,17 @@ export function App() {
       )}
 
       {activeTab === "planner" && (
-        <ClinicPlannerView execThreshold={execThreshold} gaThreshold={gaThreshold} onOpenCaseFile={openCaseFile} />
+        <ClinicPlannerView
+          execThreshold={execThreshold}
+          gaThreshold={gaThreshold}
+          onOpenCaseFile={openCaseFile}
+          decision={decision}
+          onDecide={setDecision}
+          onGoToDecide={() => {
+            setLabSubTab("decision");
+            pushTab("lab");
+          }}
+        />
       )}
 
       {activeTab === "lab" && (
@@ -305,6 +317,8 @@ export function App() {
           }}
           execThreshold={execThreshold}
           gaThreshold={gaThreshold}
+          decision={decision}
+          onGoToOptions={() => pushTab("planner")}
         />
       )}
       </div>

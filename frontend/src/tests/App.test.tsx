@@ -734,7 +734,8 @@ describe("SEF-Guard Five-Step Workspace", () => {
   it("Evidence: renders National Summary, Fair Poverty Peers, and Regional Education sub-tabs", async () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Evidence/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
+    fireEvent.click(await screen.findByRole("tab", { name: /National Summary/i }));
 
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "National Intelligence Overview" })).toBeInTheDocument()
@@ -761,8 +762,8 @@ describe("SEF-Guard Five-Step Workspace", () => {
   it("Data & Downloads: renders integrity console, dataset catalog, policy links, and the case register export", async () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Evidence/i }));
-    fireEvent.click(screen.getByRole("tab", { name: /Data & Downloads/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
+    fireEvent.click(await screen.findByRole("tab", { name: /Data & Downloads/i }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Data & Policy Library" })).toBeInTheDocument());
     expect(screen.getByLabelText("Live FastAPI Backend and Reproducible Integrity Console")).toBeInTheDocument();
     expect(screen.getByText(/Verified Dataset Catalog \(6 Categories\)/i)).toBeInTheDocument();
@@ -781,7 +782,8 @@ describe("SEF-Guard Five-Step Workspace", () => {
     vi.spyOn(api, "getOverview").mockRejectedValue(new Error("Unable to connect to SEF-Guard backend"));
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Evidence/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
+    fireEvent.click(await screen.findByRole("tab", { name: /National Summary/i }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(screen.getByText(/Backend Data Unavailable/i)).toBeInTheDocument();
   });
@@ -789,7 +791,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
   it("Triage Queue: track cards filter the queue, rows show track, chronic and peer gap, and open the Case File", async () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Triage Queue/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Priorities/i }));
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Triage Queue" })).toBeInTheDocument());
     const tracks = screen.getByLabelText("Triage tracks");
@@ -887,7 +889,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     await waitFor(() => expect(api.getLguTriage).toHaveBeenCalledWith(BK_ID, 50, 95));
 
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Evidence/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
     fireEvent.click(await screen.findByRole("tab", { name: /Regional Education/i }, { timeout: 5000 }));
     await waitFor(() => expect(screen.getByRole("button", { name: /View Region LGUs for BARMM/i })).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: /View Region LGUs for BARMM/i }));
@@ -912,7 +914,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     vi.spyOn(api, "getValidation").mockResolvedValue(MOCK_VALIDATION);
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Clinic Planner/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Options/i }));
 
     await waitFor(() => expect(screen.getByRole("heading", { name: "Clinic Planner" })).toBeInTheDocument());
     await waitFor(() => expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ clinics: 40, rule: "peer_gap", chronic_first: false })));
@@ -935,7 +937,19 @@ describe("SEF-Guard Five-Step Workspace", () => {
     await waitFor(() => expect(within(validation).getByText("4.21×")).toBeInTheDocument());
     expect(within(validation).getByText(/not a causal evaluation/i)).toBeInTheDocument();
 
-    fireEvent.click(within(screen.getByLabelText("Selected LGUs")).getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
+    // Policy options: the same capacity ranked three ways, then one is chosen and carried into the memo
+    const options = screen.getByLabelText("Policy options");
+    expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ rule: "peer_gap_pct", chronic_first: false }));
+    expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ rule: "peer_gap", chronic_first: true }));
+    fireEvent.click(await within(options).findByRole("button", { name: /Choose option Equity/i }));
+    expect(within(options).getByText("Chosen")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /write the decision memo/i }));
+    const memo = await screen.findByLabelText("Decision memo");
+    expect(within(memo).getByRole("heading", { name: /using B · Equity/i })).toBeInTheDocument();
+    expect(within(memo).getByRole("button", { name: /Print or save as PDF/i })).toBeInTheDocument();
+
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Primary navigation" })).getByRole("button", { name: /Options/i }));
+    fireEvent.click(within(await screen.findByLabelText("Selected LGUs")).getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
     await waitFor(() => expect(api.getLguTriage).toHaveBeenCalledWith(BK_ID, 50, 95));
   });
 
@@ -947,7 +961,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.queryByRole("dialog", { name: /SEF-Guard Guided 3D Tour/i })).not.toBeInTheDocument();
 
     fireEvent.click(within(guide).getByRole("button", { name: /Start the tour/i }));
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Five steps, left to right/);
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Four questions, left to right/);
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
@@ -985,7 +999,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.getByRole("button", { name: /SEF Execution \(%\)/i })).toBeInTheDocument();
   }, 40000);
 
-  it("Mission guide: walks all five steps with the keyboard, spotlights anchors, and writes nothing", async () => {
+  it("Mission guide: walks all four steps with the keyboard, spotlights anchors, and writes nothing", async () => {
     const createSpy = vi.spyOn(api, "createCase");
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
@@ -994,14 +1008,14 @@ describe("SEF-Guard Five-Step Workspace", () => {
     const guide = await screen.findByRole("dialog", { name: "Guided tour" });
     expect(within(guide).getByText(/Welcome · SEF-Guard/i)).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Five steps, left to right/);
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Four questions, left to right/);
 
     // → through the map stops (including the shared rule setting) into Step 2
-    for (let i = 0; i < 5; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
+    for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(screen.getByRole("heading", { name: "Triage Queue" })).toBeInTheDocument());
     expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Four tracks, one rulebook/);
 
-    for (let i = 0; i < 6; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
+    for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(screen.getByRole("heading", { name: "Clinic Planner" })).toBeInTheDocument());
 
     fireEvent.keyDown(window, { key: "Escape" });

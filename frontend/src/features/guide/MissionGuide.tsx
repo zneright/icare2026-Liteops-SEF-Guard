@@ -23,22 +23,18 @@ export interface GuideStop {
 }
 
 export const GUIDE_STOPS: GuideStop[] = [
-  { tab: "map", anchor: null, camera: { center: [122.4, 11.6], zoom: 4.85, pitch: 52, bearing: -12 }, mock: "welcome", title: "₱14.42B of school money went unspent in FY2023", body: "LGUs collected ₱48.37B in Special Education Fund taxes for public schools, and ₱14.42B of it was not spent. SEF-Guard helps DepEd, DILG, DBM and local school boards decide where to start helping, never to punish. Take the tour of the five steps, or skip it and explore." },
-  { tab: "map", anchor: "stepper", camera: { center: [121.6, 12.6], zoom: 5.35, pitch: 58, bearing: 18 }, mock: "steps", title: "Five steps, left to right", body: "See where money sits unspent, sort LGUs into tracks, decide one LGU's case, plan the clinics you can run, then check the evidence. The guide walks each one." },
+  { tab: "map", anchor: null, camera: { center: [122.4, 11.6], zoom: 4.85, pitch: 52, bearing: -12 }, mock: "welcome", title: "₱14.42B of school money went unspent in FY2023", body: "LGUs collected ₱48.37B in Special Education Fund taxes for public schools, and ₱14.42B of it was not spent. SEF-Guard helps DepEd, DILG, DBM and local school boards decide where to start helping, never to punish. Take the tour of the four steps, or skip it and explore." },
+  { tab: "map", anchor: "stepper", camera: { center: [121.6, 12.6], zoom: 5.35, pitch: 58, bearing: 18 }, mock: "steps", title: "Four questions, left to right", body: "Where is the gap? Who needs what? Which policy option? What do we decide? Each step answers one question; any LGU opens in its own case file along the way." },
   { tab: "map", anchor: "map-canvas", camera: { center: [124.25, 7.75], zoom: 7.6, pitch: 68, bearing: -28 }, title: "One column per LGU", body: "Each column is a city, municipality or province on the terrain. Height is the unspent SEF; colour is its rulebook track: violet check filing, red hold clinic, blue fix reporting, green monitor." },
-  { tab: "map", anchor: "map-layers", camera: { center: [121.1, 15.6], zoom: 6.4, pitch: 60, bearing: 24 }, title: "Change the view", body: "Switch between terrain and satellite, raise the columns by peso gap instead of unspent money, or drop to a flat 2D map on slow machines." },
   { tab: "map", anchor: "rules", camera: { center: [123.6, 10.6], zoom: 6.6, pitch: 62, bearing: -16 }, mock: "rules", title: "One rule setting for every step", body: "The spending and General Administration cutoffs live here. The map, the tracks, every case file, the clinic plan and the PDFs all use them, so the numbers always agree. Change them once; everything updates." },
   { tab: "map", anchor: "map-queue", camera: { center: [121.02, 14.58], zoom: 8.6, pitch: 66, bearing: 32 }, title: "Start from the biggest gaps", body: "The queue on the right lists LGUs below their poverty peers, largest peso gap first. Click a row to fly the camera there; press Case file to decide." },
   { tab: "triage", anchor: "triage-tracks", mock: "tracks", title: "Four tracks, one rulebook", body: "Every LGU lands on exactly one track. Click a card to filter the queue. Urgent and chronic counts show where the backlog is oldest." },
-  { tab: "triage", anchor: "triage-cutoff", title: "How strict is the cutoff?", body: "The chart shows how many LGUs would need a clinic at every cutoff from 30% to 90%, so the choice is visible, not hidden. Changing the cutoff here changes the shared rule setting for every step." },
   { tab: "triage", anchor: "triage-table", title: "The queue", body: "Sorted by pesos below the poverty-peer median. Open any row's case file to see the evidence and record a decision." },
   { tab: "case", anchor: "case-verdict", mock: "verdict", title: "The verdict and what would change it", body: "The track, why it fired, and the exact spending that would move the LGU to Monitor. It is a prompt to verify, never a finding of wrongdoing." },
-  { tab: "case", anchor: "case-evidence", mock: "evidence", title: "Evidence over time", body: "Execution from FY2018 to FY2025 against the cutoff and the poverty-peer band, plus where the LGU sits among its peers." },
   { tab: "case", anchor: "case-decision", mock: "decision", title: "Record the decision", body: "Choose an option, name the office responsible (an office, never a person) and open a case. Every change is kept in an append-only audit trail." },
-  { tab: "planner", anchor: "planner-inputs", title: "How many clinics can you run?", body: "Set the clinics available and an optional cap per region. The planner fills them greedily: urgent LGUs first, then the largest peso gap." },
-  { tab: "planner", anchor: "planner-curve", mock: "curve", title: "What each extra clinic buys", body: "The curve shows the share of the peso gap covered as clinics are added. The first few clinics cover most of the money; the tail is long." },
+  { tab: "planner", anchor: "planner-options", mock: "options", title: "Compare the options, then choose", body: "The same clinics ranked three ways: biggest peso gap, equity (furthest below peers) and chronic first. See who each reaches and who waits. No option is neutral, so choose the one your office can defend." },
   { tab: "planner", anchor: "planner-validation", title: "Does the rule hold up?", body: "The FY2023 rule is checked against FY2024: how many flagged LGUs were still low a year later, compared with the rest." },
-  { tab: "lab", anchor: "lab-tabs", title: "Check the evidence", body: "National figures, fair poverty peers, regional education context and every data source with its download. Regional indicators are context only." },
+  { tab: "lab", anchor: "decision-memo", mock: "memo", title: "Record the decision", body: "The decision memo records the chosen option, the options you did not take, the rule settings, your reasons and the caveats. Print it or save it as a PDF for the meeting." },
   { tab: "lab", anchor: "cases", title: "Your cases", body: "Open cases are counted here on every step. The register downloads as CSV with the full audit trail on the server." },
 ];
 
@@ -152,7 +148,7 @@ export function MissionGuide({
     else cardStyle = { left: Math.max(12, window.innerWidth - w - 24), bottom: 24 };
   }
 
-  const stepNo = ["map", "triage", "case", "planner", "lab"].indexOf(stop.tab) + 1;
+  const stepNo = ({ map: 1, triage: 2, case: 2, planner: 3, lab: 4 } as const)[stop.tab];
 
   // Portal to <body>: a transformed or backdrop-filtered ancestor would otherwise
   // become the containing block for these fixed elements and shift them off the anchor.
@@ -187,7 +183,7 @@ export function MissionGuide({
       >
         <div className="flex items-start justify-between gap-2">
           <div className="kicker">
-            {idx === 0 ? "Welcome · SEF-Guard" : `Step ${stepNo} of 5 · ${idx}/${GUIDE_STOPS.length - 1}`}
+            {idx === 0 ? "Welcome · SEF-Guard" : `Step ${stepNo} of 4 · ${idx}/${GUIDE_STOPS.length - 1}`}
           </div>
           <div className="flex items-center gap-1">
             <button

@@ -18,13 +18,13 @@ Under Republic Act No. 7160 (Local Government Code of 1991, Sections 98–100, 2
 At the same time, **413 LGUs (24.3%)** executed below 50% (including **112 LGUs** reporting ₱0 expenditure despite positive collections), while **₱22.94 billion (67.57%)** of total reported SEF spending was booked under *General Administration*—with **745 of 1,593 positive-expenditure LGUs (46.77%)** recording ≥95% under that single category. Raw national rankings fail to separate legitimate multi-year carryovers, lump-sum reporting practices, and severe property-tax base inequality across provinces.
 
 ### The SEF-Guard Solution
-**SEF-Guard** is an open-source, reproducible, **human-reviewed Decision Support System (DSS)**. It turns Bureau of Local Government Finance (BLGF), Philippine Statistics Authority (PSA) and Department of Education (DepEd) data into five steps:
+**SEF-Guard** is an open-source, reproducible, **human-reviewed Decision Support System (DSS)**. It turns Bureau of Local Government Finance (BLGF), Philippine Statistics Authority (PSA) and Department of Education (DepEd) data into four steps, each answering one policy question:
 
-1. **Situation Map** — A 3D map of the 17 regions (SEF execution, collections, NAT, 2024 FLEMMS, SHS NER) with a cutoff slider, a regional panel, and a live Triage Queue sidebar.
-2. **Triage Queue** — Every one of the 1,715 FY2023 LGUs is placed on exactly one track by a published, versioned rulebook ([backend/dss/rulebook_v1.json](backend/dss/rulebook_v1.json)): **Check filing**, **Hold clinic**, **Fix reporting**, or **Monitor**. LGUs are ranked by the peso gap against LGUs with the same poverty level, and chronic cases (below the cutoff in FY2021, FY2022 and FY2023) are marked.
-3. **Case File** — For one LGU: the verdict and the rule behind it, **what would change it** (counterfactuals), the evidence (peer median, FY2018–2025 history, where spending was booked), the intervention options with lead office and legal basis, and the **decision your office records** as a case with an append-only audit trail and a PDF action plan.
-4. **Clinic Planner** — "We can run N clinics this cycle." SEF-Guard fills them from the Hold clinic track in a fixed order (urgent first, then peso gap), with an optional cap per region, and shows who waits and why. It also shows the **FY2023 → FY2024 check of the rules**: LGUs flagged on FY2023 data were about 4× more likely to still be below the cutoff a year later.
-5. **Evidence** — National summary, PSA poverty-peer clusters, regional education context, data downloads, and the case register (CSV).
+1. **Situation — where is the gap?** One 3D terrain map with two levels: one column per LGU (height = unspent SEF, colour = rulebook track) or the 17 regions (SEF execution, collections, NAT, 2024 FLEMMS, SHS NER as context only). The spending and General Administration cutoffs are one shared **Rule settings** chip used by every step.
+2. **Priorities — who needs what?** Every one of the 1,715 FY2023 LGUs is placed on exactly one track by a published, versioned rulebook ([backend/dss/rulebook_v1.json](backend/dss/rulebook_v1.json)): **Check filing**, **Hold clinic**, **Fix reporting**, or **Monitor**, ranked by the peso gap against LGUs with the same poverty level, with chronic cases (below the cutoff in FY2021, FY2022 and FY2023) marked. Any LGU opens in its **Case File**: the verdict and the rule behind it, **what would change it** (counterfactuals), the evidence (peer median, FY2018–2025 history, where spending was booked), the intervention options with lead office and legal basis, and the **decision your office records** as a case with an append-only audit trail and a PDF action plan.
+3. **Options — which policy option?** "We can run N clinics this cycle." The same capacity is ranked three ways side by side: **A · biggest peso gap**, **B · equity** (furthest below poverty peers in percentage points) and **C · chronic first**, showing LGUs and municipalities reached, peso gap covered, regions reached and who waits. With 40 clinics, A covers 90% of the Hold-clinic peso gap but reaches 6 municipalities; B covers 42% and reaches 26. The office chooses one; the planner then lists who is selected and who waits, and shows the **FY2023 → FY2024 check of the rules** (LGUs flagged on FY2023 data were about 4× more likely to still be below the cutoff a year later).
+4. **Decide & Export — what do we decide?** A **decision memo** records the chosen option, the options not taken, the rule settings, the office's reasons and the caveats, and prints or saves as a PDF. The evidence sits beside it: national summary, PSA poverty-peer clusters, regional education context, data downloads, and the case register (CSV).
+
 
 **Intended Beneficiaries:** Public elementary and secondary school learners, teachers, Local School Boards, LGU treasurers and planners, DepEd regional and division offices, the Department of the Interior and Local Government (DILG) Seal of Good Local Governance (SGLG) Secretariat, the Department of Budget and Management (DBM), and civil society transparency observers.
 
@@ -94,13 +94,13 @@ The DSS has three parts: a **model base** (the rulebook, triage, counterfactuals
 - The rules, in order: no filing or ₱0 reported spend → **Check filing**; execution below the cutoff → **Hold clinic** (urgent if net unspent ≥ ₱50M or chronic); General Administration share at or above its cutoff → **Fix reporting**; otherwise **Monitor**.
 
 #### Step 2 — Regional Education-Need and SEF Context
-In **Evidence → Regional Education**, users compare regional FY2023 SEF execution against **separate** regional education indicators across the 17 standard administrative regions (excluding the Philippines national total and Negros Island Region [NIR] for balanced comparison):
+In **Decide & Export → Regional Education**, users compare regional FY2023 SEF execution against **separate** regional education indicators across the 17 standard administrative regions (excluding the Philippines national total and Negros Island Region [NIR] for balanced comparison):
 - Grade 6 NAT Overall Mean Percentage Score (MPS) — **SY 2021–2022**
 - Grade 10 NAT Overall MPS — **SY 2022–2023**
 - 2024 FLEMMS Functional Literacy — **2024 (Cross-Sectional Only; revised PSA methodology, not comparable to 2019)**
 - Elementary and Senior High School (SHS) Net Enrolment Rates — **SY 2022–2023**
 
-All relationships are strictly exploratory and non-causal. The World Bank–UIS Philippines Learning Poverty Brief (`P179209`) is displayed only as a separate national-context reference in **Evidence → National Summary** and is never joined to LGU or regional rows.
+All relationships are strictly exploratory and non-causal. The World Bank–UIS Philippines Learning Poverty Brief (`P179209`) is displayed only as a separate national-context reference in **Decide & Export → National Summary** and is never joined to LGU or regional rows.
 
 #### Step 3 — LGU Screening and Poverty-Cluster Peer Benchmarking
 Users inspect individual LGU profiles and compare them against structural peers:
@@ -109,7 +109,7 @@ Users inspect individual LGU profiles and compare them against structural peers:
 - **General Administration Concentration Flag (≥95%):** Interpreted strictly as a **reporting-granularity flag** indicating likely lump-sum BLGF Environment for Local Government Unit Integrated Financial Tools (LIFT) booking—not verified administrative overhead.
 - **Official PSA 2023 Six-Cluster Taxonomy:** Preserves all six official PSA Table 15 clusters (Clusters 1 and 2 have zero observed provinces in 2023 and remain transparently empty), separates NCR as *NCR District Context (Cluster 6)*, shows peer medians and interquartile ranges (P25–P75) only where `n ≥ 10`, displays PSA `CV > 20%` reliability warnings, and reminds users that provincial poverty context is not municipality-specific poverty.
 
-#### Step 4 — Case File, Clinic Plan and Human Decision
+#### Case File, Options and the Human Decision
 Every track is a **prompt for human verification**, never an automated verdict. In the **Case File**, an office:
 1. Reads the verdict, the rule that fired, and what would change it (for example, "if verified FY2023 spending reaches 50%, the track changes to Monitor").
 2. Picks one option (verify filing, joint DepEd–DILG–DBM LSB clinic over 60–90 days, peer mentoring, reporting reconciliation, or routine monitoring), each with its lead office, legal basis (RA 7160; DepEd–DBM–DILG–DOF JC No. 01, s. 2025; RA 12009) and proof document.
@@ -118,7 +118,7 @@ Every track is a **prompt for human verification**, never an automated verdict. 
 
 In the **Clinic Planner**, a regional or national office sets how many clinics it can run and exports the list as CSV or PDF. A coverage curve shows what each extra clinic buys (at a 50% cutoff, 7 clinics cover half of the Hold-clinic peso gap, 24 cover 80%, 41 cover 90%), and a chart compares FY2023 flags with FY2024 outcomes.
 
-The **Guide** button in the header walks all five steps (15 stops): it moves between steps, spotlights each part of the screen, can read each card aloud, works with ← / → / Esc, and never writes data.
+The **Guide** button in the header walks all four steps (13 stops, after a loading screen and a welcome card): it moves between steps, spotlights each part of the screen, can read each card aloud, works with ← / → / Esc, and never writes data.
 
 All three PDFs (LGU action plan, regional brief, clinic plan) are built with ReportLab and Noto Sans (so the peso sign prints): a header band in the track colour, KPI tiles, vector charts (execution history with the cutoff and the poverty-peer range, the coverage curve, track mix), the options table, the recorded decision and a sign-off block, with "Page X of Y" footers.
 
@@ -130,11 +130,10 @@ SEF-Guard **never** automatically penalizes LGUs, files complaints, determines c
 
 | Step | Intended Users | Main Purpose |
 |---|---|---|
-| **Situation Map** | All four user groups | See where SEF execution lags across 17 regions; open a region's brief or the top of the queue. |
-| **Triage Queue** | DILG, DepEd SDOs, regional offices | Every LGU on one rulebook track, ranked by peso gap against poverty peers; filter by region, type, cluster, chronic, urgent. |
-| **Case File** | DILG, DepEd, LGU officials | Verdict, counterfactual, evidence, options and the recorded decision with an audit trail; PDF action plan. |
-| **Clinic Planner** | DILG, DepEd, DBM | Fit the clinics available this cycle to the LGUs that need them most; see who waits; check the rules against FY2024. |
-| **Evidence** | All, including civil society | National summary, poverty-peer clusters, regional education context, data downloads and the case register. |
+| **1 · Situation** | All four user groups | See where SEF money sits unspent, by LGU or by region, on one 3D map; start from the biggest gaps. |
+| **2 · Priorities** (+ Case File) | DILG, DepEd SDOs, regional offices | Every LGU on one rulebook track, ranked by peso gap against poverty peers; open any LGU's case file and record a decision with an audit trail. |
+| **3 · Options** | DILG, DepEd, DBM | Compare three ranking options for the clinics available this cycle; see who each reaches and who waits; check the rules against FY2024. |
+| **4 · Decide & Export** | All, including civil society | Decision memo for the chosen option; national summary, poverty-peer clusters, regional education context, data downloads and the case register. |
 
 > **Scope honesty (not implemented):** role-based log-in, live BLGF LIFT / FDP Form 11 ingestion, and municipal-level poverty estimates are proposed future work. Cases are stored on the SEF-Guard server (SQLite); there is no multi-user sign-in yet.
 
@@ -322,7 +321,7 @@ npm run build
 ```
 
 ### Where cases are stored
-Case decisions are written to `data/cases/sef_guard_cases.db` (SQLite, git-ignored). Set `SEF_GUARD_CASES_DB` to use another file. The `case_events` table is append-only: database triggers block edits and deletions. Export the register from **Evidence → Data & Downloads** or `GET /api/cases/export.csv` (notes are not exported).
+Case decisions are written to `data/cases/sef_guard_cases.db` (SQLite, git-ignored). Set `SEF_GUARD_CASES_DB` to use another file. The `case_events` table is append-only: database triggers block edits and deletions. Export the register from **Decide & Export → Data & Downloads** or `GET /api/cases/export.csv` (notes are not exported).
 
 ### Troubleshooting
 - **Missing data / `[FAIL] ICARE_REPO_PATH is missing`:** Confirm `.env` exists in the repo root (or `$env:ICARE_REPO_PATH` is set) and points to the folder containing `datasets/clean/`. Re-run `python -m backend.pipeline.build_artifacts`.

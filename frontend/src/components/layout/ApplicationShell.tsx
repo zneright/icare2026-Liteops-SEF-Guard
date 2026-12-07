@@ -13,19 +13,20 @@ export type WorkspaceTab = "map" | "triage" | "case" | "planner" | "lab";
 export type ViewId = WorkspaceTab | "overview" | "lgu-explorer" | "poverty-peers" | "regional-context";
 
 export const WORKSPACE_LABELS: Record<WorkspaceTab, string> = {
-  map: "Situation Map",
-  triage: "Triage Queue",
+  map: "Situation",
+  triage: "Priorities",
   case: "Case File",
-  planner: "Clinic Planner",
-  lab: "Evidence",
+  planner: "Options",
+  lab: "Decide & Export",
 };
 
+/** Four steps, each answering one policy question. The Case File is the detail view of one LGU,
+ * reached from any list; it belongs to step 2 and is not a step of its own. */
 export const NAV_TABS: Array<{ id: WorkspaceTab; step: number; label: string; verb: string; hint: string }> = [
-  { id: "map", step: 1, label: "Situation Map", verb: "See", hint: "Where SEF money sits unspent, LGU by LGU, on a 3D terrain map" },
-  { id: "triage", step: 2, label: "Triage Queue", verb: "Sort", hint: "Every LGU on one of four rulebook tracks, biggest peer gap first" },
-  { id: "case", step: 3, label: "Case File", verb: "Decide", hint: "Verdict, evidence, options, and the decision your office records" },
-  { id: "planner", step: 4, label: "Clinic Planner", verb: "Plan", hint: "Fit the clinics you can run to the LGUs that need them most" },
-  { id: "lab", step: 5, label: "Evidence", verb: "Check", hint: "National stats, poverty peers, regional education, data downloads" },
+  { id: "map", step: 1, label: "Situation", verb: "Where is the gap?", hint: "Where SEF money sits unspent, by LGU and by region, on one 3D terrain map" },
+  { id: "triage", step: 2, label: "Priorities", verb: "Who needs what?", hint: "Every LGU on one of four rulebook tracks; open any LGU's case file from here" },
+  { id: "planner", step: 3, label: "Options", verb: "Which policy option?", hint: "Compare ranking options for the clinics you can run, see who is reached and who waits, choose one" },
+  { id: "lab", step: 4, label: "Decide & Export", verb: "What do we decide?", hint: "Decision memo with the chosen option, alternatives and caveats, plus the evidence and downloads" },
 ];
 
 const TRACK_DOT: Record<TrackId, string> = {
@@ -147,7 +148,9 @@ export function ApplicationShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const isFullBleedMap = activeTab === "map";
   const showContextTrail = !isFullBleedMap && (canGoBack || trailItems.length > 0);
-  const currIdx = NAV_TABS.findIndex((t) => t.id === activeTab);
+  // The Case File is part of step 2 (Priorities).
+  const stepTab: WorkspaceTab = activeTab === "case" ? "triage" : activeTab;
+  const currIdx = NAV_TABS.findIndex((t) => t.id === stepTab);
 
   return (
     <div className="relative min-h-screen text-ink">
@@ -188,7 +191,7 @@ export function ApplicationShell({
             {/* Mission stepper */}
             <nav aria-label="Primary navigation" className="hidden items-center md:flex" data-tour="stepper">
               {NAV_TABS.map((tab, i) => {
-                const active = activeTab === tab.id;
+                const active = stepTab === tab.id;
                 const done = !active && (visited.includes(tab.id) || i < currIdx);
                 return (
                   <React.Fragment key={tab.id}>
@@ -201,7 +204,7 @@ export function ApplicationShell({
                     <button
                       type="button"
                       onClick={() => onSelectTab(tab.id)}
-                      aria-current={active ? "page" : undefined}
+                      aria-current={activeTab === tab.id ? "page" : undefined}
                       title={tab.hint}
                       className={`group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-medium transition-all ${
                         active
@@ -392,13 +395,27 @@ export function ApplicationShell({
                 <div>
                   <div className="kicker">
                     Step {curr.step} of {NAV_TABS.length} · {curr.verb}
+                    {activeTab === "case" ? " · LGU case file" : ""}
                   </div>
                   <div className="mt-0.5 font-medium text-ink">
-                    {curr.label}: <span className="font-normal text-ink-muted">{curr.hint}</span>
+                    {activeTab === "case" ? "Case File" : curr.label}:{" "}
+                    <span className="font-normal text-ink-muted">
+                      {activeTab === "case" ? "Verdict, evidence, options, and the decision your office records for this LGU" : curr.hint}
+                    </span>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {prev && (
+                  {activeTab === "case" && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectTab("triage")}
+                      className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-ink hover:bg-white/10"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                      Back to Priorities
+                    </button>
+                  )}
+                  {prev && activeTab !== "case" && (
                     <button
                       type="button"
                       onClick={() => onSelectTab(prev.id)}

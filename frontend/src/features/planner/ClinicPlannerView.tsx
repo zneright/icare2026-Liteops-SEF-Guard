@@ -1,5 +1,5 @@
-/** Step 4 — Clinic Planner.
- * "We can run N clinics this cycle: which LGUs, and who waits?" (GET /api/dss/plan)
+/** Step 3 — Options (Clinic Planner).
+ * "We can run N clinics this cycle: which ranking option, which LGUs, and who waits?" (GET /api/dss/plan)
  * plus the FY2023 → FY2024 check of the rules themselves (GET /api/dss/validation). */
 
 import { useEffect, useState } from "react";
@@ -10,6 +10,7 @@ import type { ClinicPlanResponse, PlanQueryParams, PlanRule, ValidationResponse 
 import { ErrorState, LoadingSkeleton, PageHeader } from "../../components/ui/Primitives";
 import { REGIONS } from "../triage/trackMeta";
 import { CoverageCurve, LiftChart } from "./PlannerCharts";
+import { POLICY_OPTIONS, PolicyOptions, metricsOf, type PolicyDecision, type PolicyOption } from "./PolicyOptions";
 
 const RULE_LABELS: Record<PlanRule, string> = {
   peer_gap: "Gap to poverty peers (₱)",
@@ -107,10 +108,16 @@ export function ClinicPlannerView({
   execThreshold,
   gaThreshold,
   onOpenCaseFile,
+  decision = null,
+  onDecide,
+  onGoToDecide,
 }: {
   execThreshold: number;
   gaThreshold: number;
   onOpenCaseFile: (lguId: string) => void;
+  decision?: PolicyDecision | null;
+  onDecide?: (d: PolicyDecision) => void;
+  onGoToDecide?: () => void;
 }) {
   const [clinics, setClinics] = useState(40);
   const [regionCap, setRegionCap] = useState<number | "">("");
@@ -155,6 +162,31 @@ export function ClinicPlannerView({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clinics, regionCap, rule, chronicFirst, region, execThreshold, gaThreshold, reloadKey]);
+
+  const activeOption = POLICY_OPTIONS.find((o) => o.rule === rule && o.chronicFirst === chronicFirst)?.id ?? null;
+
+  const chooseOption = (o: PolicyOption, plans: Record<PolicyOption["id"], ClinicPlanResponse>) => {
+    setRule(o.rule);
+    setChronicFirst(o.chronicFirst);
+    const chosen = plans[o.id];
+    onDecide?.({
+      option: o,
+      clinics,
+      regionCap: regionCap === "" ? null : regionCap,
+      scope: region || "National",
+      execThreshold,
+      gaThreshold,
+      metrics: {
+        peso: metricsOf(plans.peso),
+        equity: metricsOf(plans.equity),
+        chronic: metricsOf(plans.chronic),
+      },
+      selectedNames: chosen.selected.map((r) => `${r.lgu_name} (${r.province}, ${r.region})`),
+      ruleVersion: chosen.rule_version,
+      caveats: chosen.caveats,
+      chosenAt: new Date().toISOString(),
+    });
+  };
 
   const inputCls =
     "rounded border border-border bg-canvas px-2.5 py-1.5 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-forest";
@@ -246,6 +278,37 @@ export function ClinicPlannerView({
             : "Peso ordering puts the largest gaps first, which favours cities and provinces with large budgets. Use the equity ordering or a cap per region to reach more small municipalities."}
         </p>
       </section>
+
+      <div className="mt-4">
+        <PolicyOptions
+          base={{
+            clinics,
+            region_cap: regionCap === "" ? null : regionCap,
+            region: region || undefined,
+            exec_threshold_pct: execThreshold,
+            ga_threshold_pct: gaThreshold,
+          }}
+          activeId={activeOption}
+          chosenId={decision && decision.clinics === clinics && decision.scope === (region || "National") ? decision.option.id : null}
+          onChoose={chooseOption}
+        />
+        {decision && (
+          <div className="-mt-2 mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-forest/40 bg-forest/10 px-4 py-2.5 text-xs text-ink">
+            <span>
+              <strong>Chosen:</strong> {decision.option.label} · {decision.clinics} clinics · {decision.scope}
+            </span>
+            {onGoToDecide && (
+              <button
+                type="button"
+                onClick={onGoToDecide}
+                className="rounded-full bg-gradient-to-r from-teal to-sky px-3 py-1.5 text-[11px] font-semibold text-canvas shadow-glow"
+              >
+                Next — write the decision memo →
+              </button>
+            )}
+          </div>
+        )}
+      </div>
 
       {error ? (
         <div className="mt-4"><ErrorState message={error} onRetry={() => setReloadKey((k) => k + 1)} /></div>
