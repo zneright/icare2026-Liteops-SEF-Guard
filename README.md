@@ -3,7 +3,7 @@
 
 > **ICARE 2026 Policy Hackathon — Stage 1 Submission Prototype**  
 > **Live demo:** [sef-guard.vercel.app](https://sef-guard.vercel.app) (API: [sef-guard-api.vercel.app/api/health](https://sef-guard-api.vercel.app/api/health))  
-> **Policy Note:** [SEF-Guard_Policy_Note.pdf](docs/submission/SEF-Guard_Policy_Note.pdf) | [Editable Markdown](docs/submission/SEF-Guard_Policy_Note.md)  
+> **Policy Note:** [Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf) (ICARE template) | [Editable Markdown](docs/submission/SEF-Guard_Policy_Brief.md)  
 > **License:** [MIT License (Code & Original Materials Only; Third-Party Data Excluded)](LICENSE.md)
 
 ---
