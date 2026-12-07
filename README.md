@@ -4,6 +4,8 @@
 > **ICARE 2026 Policy Hackathon — Stage 1 Submission Prototype**  
 > **Live demo:** [sef-guard.vercel.app](https://sef-guard.vercel.app) (API: [sef-guard-api.vercel.app/api/health](https://sef-guard-api.vercel.app/api/health))  
 > **Policy Note:** [Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf) (ICARE template) | [Editable Markdown](docs/submission/SEF-Guard_Policy_Brief.md)  
+> **Pitch Deck:** [Liteops_SEF-Guard_Pitch_Deck.pdf](docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf)  
+> **Video Pitch:** [youtu.be/vi1BjVCoKPA](https://youtu.be/vi1BjVCoKPA)  
 > **License:** [MIT License (Code & Original Materials Only; Third-Party Data Excluded)](LICENSE.md)
 
 ---
@@ -230,7 +232,7 @@ SEF-Guard enforces a locked, auditable statistical methodology documented in ful
 
 ## 6. Insights and Analyses
 
-All headline figures below are reproduced directly from `data/processed/*.json` and published in [SEF-Guard_Policy_Note.pdf](docs/submission/SEF-Guard_Policy_Note.pdf):
+All headline figures below are reproduced directly from `data/processed/*.json` and published in [Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf):
 
 1. **Persistent Cash Execution Gap (FY2023 Benchmark, 1,715 LGUs):**
    - Reported SEF Collections: **₱48.37 billion** (`₱48,369,336,876.37`, nominal PHP)
@@ -411,4 +413,6 @@ All five primary parquet datasets are accessed strictly read-only via `ICARE_REP
 
 ## 9. Video Pitch Presentation Link
 
-`[UNLISTED YOUTUBE VIDEO LINK — TO BE ADDED]`
+- **Video pitch (YouTube):** [https://youtu.be/vi1BjVCoKPA](https://youtu.be/vi1BjVCoKPA)
+- **Pitch deck (PDF):** [docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf](docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf)
+- **Policy note (PDF):** [docs/submission/Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf)
