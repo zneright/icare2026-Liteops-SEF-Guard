@@ -23,7 +23,15 @@ export const WORKSPACE_LABELS: Record<WorkspaceTab, string> = {
 
 /** Four steps, each answering one policy question. The Case File is the detail view of one LGU,
  * reached from any list; it belongs to step 2 and is not a step of its own. */
-export const NAV_TABS: Array<{ id: WorkspaceTab; step: number; label: string; verb: string; hint: string }> = [
+export interface NavTab {
+  id: WorkspaceTab;
+  step: number;
+  label: string;
+  verb: string;
+  hint: string;
+}
+
+export const NAV_TABS: NavTab[] = [
   { id: "map", step: 1, label: "Situation", verb: "Where is the gap?", hint: "Where SEF money sits unspent, by LGU and by region, on one 3D terrain map" },
   { id: "triage", step: 2, label: "Priorities", verb: "Who needs what?", hint: "Every LGU on one of four rulebook tracks; open any LGU's case file from here" },
   { id: "planner", step: 3, label: "Options", verb: "Which policy option?", hint: "Compare ranking options for the clinics you can run, see who is reached and who waits, choose one" },
@@ -127,6 +135,7 @@ export function ApplicationShell({
   onStartTour,
   rules,
   role,
+  steps,
   context,
   visited = [],
   apiConnected,
@@ -143,17 +152,20 @@ export function ApplicationShell({
   onStartTour?: () => void;
   rules?: ShellRules;
   role?: { label: string; onOpenHome: () => void; onChange: () => void; isHome: boolean } | null;
+  /** The step bar for the current role; defaults to the four policy steps. */
+  steps?: NavTab[];
   context?: ShellContext | null;
   visited?: WorkspaceTab[];
   apiConnected: boolean | null;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const TABS = steps ?? NAV_TABS;
   const isFullBleedMap = activeTab === "map";
   const showContextTrail = !isFullBleedMap && (canGoBack || trailItems.length > 0);
   // The Case File is part of step 2 (Priorities).
-  const stepTab: WorkspaceTab = activeTab === "case" ? "triage" : activeTab;
-  const currIdx = NAV_TABS.findIndex((t) => t.id === stepTab);
+  const stepTab: WorkspaceTab = activeTab === "case" && !TABS.some((t) => t.id === "case") ? "triage" : activeTab;
+  const currIdx = TABS.findIndex((t) => t.id === stepTab);
 
   return (
     <div className="relative min-h-screen text-ink">
@@ -193,7 +205,7 @@ export function ApplicationShell({
 
             {/* Mission stepper */}
             <nav aria-label="Primary navigation" className="hidden items-center md:flex" data-tour="stepper">
-              {NAV_TABS.map((tab, i) => {
+              {TABS.map((tab, i) => {
                 const active = stepTab === tab.id;
                 const done = !active && (visited.includes(tab.id) || i < currIdx);
                 return (
@@ -342,7 +354,7 @@ export function ApplicationShell({
         <div className="h-0.5 w-full bg-white/5" aria-hidden="true">
           <div
             className="h-full bg-gradient-to-r from-teal to-sky transition-all duration-700"
-            style={{ width: `${((currIdx + 1) / NAV_TABS.length) * 100}%` }}
+            style={{ width: `${((currIdx + 1) / TABS.length) * 100}%` }}
           />
         </div>
       </header>
@@ -350,7 +362,7 @@ export function ApplicationShell({
       {mobileOpen && (
         <div className="relative z-20 border-b border-white/10 bg-[#0F1A2B] px-4 py-3 text-slate-200 md:hidden">
           <div className="flex flex-col gap-1">
-            {NAV_TABS.map((tab) => (
+            {TABS.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
@@ -404,9 +416,9 @@ export function ApplicationShell({
           </div>
 
           {(() => {
-            const curr = NAV_TABS[currIdx];
-            const prev = currIdx > 0 ? NAV_TABS[currIdx - 1] : null;
-            const next = currIdx >= 0 && currIdx < NAV_TABS.length - 1 ? NAV_TABS[currIdx + 1] : null;
+            const curr = TABS[currIdx];
+            const prev = currIdx > 0 ? TABS[currIdx - 1] : null;
+            const next = currIdx >= 0 && currIdx < TABS.length - 1 ? TABS[currIdx + 1] : null;
             if (!curr) return null;
             return (
               <section
@@ -415,7 +427,7 @@ export function ApplicationShell({
               >
                 <div>
                   <div className="kicker">
-                    Step {curr.step} of {NAV_TABS.length} · {curr.verb}
+                    Step {curr.step} of {TABS.length} · {curr.verb}
                     {activeTab === "case" ? " · LGU case file" : ""}
                   </div>
                   <div className="mt-0.5 font-medium text-ink">
@@ -473,7 +485,7 @@ export function ApplicationShell({
         aria-label="Steps"
         className="fixed inset-x-0 bottom-0 z-40 grid h-[60px] grid-cols-4 border-t border-white/10 bg-[#0B1320]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
       >
-        {NAV_TABS.map((tab) => {
+        {TABS.map((tab) => {
           const on = stepTab === tab.id;
           return (
             <button

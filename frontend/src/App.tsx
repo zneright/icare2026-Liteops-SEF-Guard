@@ -18,6 +18,7 @@ import { BootLoader } from "./components/layout/BootLoader";
 import type { PolicyDecision } from "./features/planner/PolicyOptions";
 import { markBoot } from "./lib/boot";
 import { loadRole, roleMeta, saveRole, type RoleId } from "./lib/roles";
+import { ROLE_FLOWS } from "./lib/roleFlows";
 
 // Each step is its own chunk: the 3D map (maplibre) and the charts (recharts) load only when needed.
 const GisDssWorkbenchView = lazy(() =>
@@ -187,6 +188,13 @@ export function App() {
       setActiveTab("map");
       return;
     }
+    // Public and assessors open the evidence first; planners open the memo
+    if (tab === "lab" && (role === "public" || role === "lgu" || role === "dilg")) setLabSubTab("summary");
+    if (tab === "lab" && role === "dbm") setLabSubTab("decision");
+    if (tab === "case" && !caseLguId) {
+      pushTab(role && role !== "all" ? "home" : "triage");
+      return;
+    }
     pushTab(tab);
   };
 
@@ -261,6 +269,7 @@ export function App() {
         onChangeGaThreshold: setGaThreshold,
       }}
       visited={visited}
+      steps={ROLE_FLOWS[role ?? "all"]}
       role={
         role && role !== "all"
           ? {
@@ -290,6 +299,18 @@ export function App() {
       <div key={activeTab} className="sef-step-3d h-full">
       {activeTab === "home" && role && (
         <div className="mx-auto max-w-[1200px] px-3 py-5 sm:px-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal/30 bg-teal/10 px-4 py-2 text-xs text-ink" data-noprint>
+            <span>
+              Your steps are in the top bar: {ROLE_FLOWS[role].map((t) => t.label).join(" → ")}. The 3D map shows every LGU and region.
+            </span>
+            <button
+              type="button"
+              onClick={() => handleSelectTab("map")}
+              className="rounded-full bg-gradient-to-r from-teal to-sky px-3 py-1 text-[11px] font-semibold text-canvas shadow-glow"
+            >
+              Open the 3D map →
+            </button>
+          </div>
           {role === "public" && <PublicScorecard execThreshold={execThreshold} gaThreshold={gaThreshold} />}
           {role === "lgu" && <LguHome execThreshold={execThreshold} gaThreshold={gaThreshold} onOpenCaseFile={openCaseFile} />}
           {role === "deped" && (
