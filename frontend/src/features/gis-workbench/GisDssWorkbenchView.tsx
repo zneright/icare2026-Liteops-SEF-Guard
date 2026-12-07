@@ -7,6 +7,7 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
+import { ROLE_CAN, roleMeta, type RoleId } from "../../lib/roles";
 import type { ExplorerFilterPreset } from "../../App";
 import { api } from "../../lib/api";
 import { formatCount, formatPct, formatPeerGroupShort, formatPhpCompact } from "../../lib/format";
@@ -143,6 +144,15 @@ function Segmented<T extends string>({
 
 const stagger = (i: number): CSSProperties => ({ animationDelay: `${60 + i * 70}ms` });
 
+const MAP_HINT: Record<RoleId, string> = {
+  public: "taller columns = more school money left unspent. Tap a town to read its Case File.",
+  lgu: "find your LGU and its neighbours; tap it to open your Case File.",
+  deped: "switch to 17 regions for learning context, or LGUs for the clinic queue.",
+  dilg: "colour shows each LGU's track; the queue lists LGUs to verify.",
+  dbm: "switch to 17 regions to compare spending; turn on the clinic plan overlay.",
+  all: "",
+};
+
 export function GisDssWorkbenchView({
   onOpenLgu,
   onAnalyzeInDss,
@@ -154,7 +164,10 @@ export function GisDssWorkbenchView({
   onChangeExecThreshold: setExecThreshold,
   onChangeGaThreshold: setGaThreshold,
   guideCamera = null,
+  role = "all",
 }: {
+  /** Role view: tools a role does not use are hidden. */
+  role?: RoleId;
   /** Camera target from the guided tour; the map flies there while the stop is shown. */
   guideCamera?: TourCameraTarget | null;
   /** Shared rule settings: the same cutoffs drive every step. */
@@ -367,6 +380,13 @@ export function GisDssWorkbenchView({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#050B16]">
+      {role !== "all" && (
+        <div className="pointer-events-none absolute left-1/2 top-4 z-20 hidden -translate-x-1/2 md:block">
+          <div className="rounded-full border border-sky/40 bg-[#0B1320]/90 px-4 py-1.5 text-[11px] text-slate-200 shadow-xl backdrop-blur">
+            <strong className="text-sky-300">{roleMeta(role).short} map:</strong> {MAP_HINT[role]}
+          </div>
+        </div>
+      )}
       <style>{`
         @keyframes sefPanelItem {
           0% { opacity: 0; transform: translateY(10px); filter: blur(4px); }
@@ -512,6 +532,7 @@ export function GisDssWorkbenchView({
                       ]}
                     />
                   </div>
+                  {ROLE_CAN.planClinics(role) && (
                   <button
                     type="button"
                     aria-pressed={planOverlay}
@@ -525,6 +546,7 @@ export function GisDssWorkbenchView({
                     <span>Show only the 40-clinic plan</span>
                     <span className="text-[10px] text-slate-400">{planIds ? `${planIds.size} LGUs` : "off"}</span>
                   </button>
+                  )}
                   <div aria-label="Interactive Map Color-Coding Legend" className="rounded-xl border border-white/10 bg-black/20 p-2.5">
                     <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                       Column colour = track
@@ -664,6 +686,7 @@ export function GisDssWorkbenchView({
             </section>
 
             {/* 2. cutoff */}
+            {ROLE_CAN.tuneRules(role) && (
             <section className="sef-item-in space-y-3 border-t border-white/10 pt-4" style={stagger(2)}>
               <SectionTitle
                 step="2"
@@ -773,6 +796,7 @@ export function GisDssWorkbenchView({
                 </div>
               </div>
             </section>
+            )}
 
             {/* 3. filters */}
             <section className="sef-item-in space-y-2 border-t border-white/10 pt-4 text-xs" style={stagger(3)}>

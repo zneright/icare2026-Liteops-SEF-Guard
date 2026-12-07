@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowLeft, Check, Download, History, Lock, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { IS_HOSTED_DEMO, api } from "../../lib/api";
+import { CASE_FILE_FOR, ROLE_CAN, roleMeta, type RoleId } from "../../lib/roles";
 import { LguProfileDrawer } from "../lgu-explorer/LguProfileDrawer";
 import { formatPct, formatPeerGroupShort, formatPhpCompact } from "../../lib/format";
 import type {
@@ -117,7 +118,9 @@ export function CaseFileView({
   onInspectPovertyPeers,
   onInspectRegionalContext,
   onCasesChanged,
+  role = "all",
 }: {
+  role?: RoleId;
   lguId: string | null;
   execThreshold: number;
   gaThreshold: number;
@@ -351,9 +354,42 @@ export function CaseFileView({
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" /> Action plan (PDF)
             </a>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              data-noprint
+              className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
+            >
+              Print this page
+            </button>
           </>
         }
       />
+
+      <section aria-label="What is a Case File" className="mb-5 rounded-2xl border border-sky/30 bg-sky/10 p-4 text-xs text-ink">
+        <div className="font-semibold">What is this page?</div>
+        <p className="mt-0.5 text-ink-muted">
+          A Case File is one LGU's page. It shows why the LGU was flagged, the numbers behind it, what can be done about
+          it, and the decision an office records, so that follow-up has a name, a date and proof. Being flagged is a
+          prompt to check, never a finding of wrongdoing.
+        </p>
+        <ol className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-5">
+          {[
+            ["A", "Why it was flagged"],
+            ["B", "The numbers"],
+            ["C", "What can be done"],
+            ["D", ROLE_CAN.recordDecisions(role) ? "Record the decision" : "What has been decided"],
+            ["E", "History of changes"],
+          ].map(([l, t]) => (
+            <li key={l} className="rounded-lg bg-canvas/50 px-2 py-1">
+              <strong className="text-teal">{l}</strong> {t}
+            </li>
+          ))}
+        </ol>
+        <p className="mt-2">
+          <strong>For you ({roleMeta(role).short}):</strong> {CASE_FILE_FOR[role]}
+        </p>
+      </section>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">
@@ -362,6 +398,7 @@ export function CaseFileView({
               rec={data.recommendation}
               activeCase={activeCase}
               saving={saving}
+              readOnly={!ROLE_CAN.recordDecisions(role)}
               onAccept={() => void acceptRecommendation()}
             />
           )}
@@ -369,7 +406,7 @@ export function CaseFileView({
           <section aria-label="Verdict" data-tour="case-verdict" className={`relative overflow-hidden rounded-2xl border bg-surface/80 p-5 shadow-glass backdrop-blur ${meta.card}`}>
             <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${meta.dot}`} />
             <span aria-hidden="true" className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-15 blur-3xl ${meta.dot}`} />
-            <SectionTitle letter="A" title="Verdict" hint="from the rulebook, not a score" />
+            <SectionTitle letter="A" title="Why it was flagged" hint="the rulebook's verdict, not a score or an accusation" />
             <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded border px-2.5 py-1 text-sm font-bold ${meta.badge}`}>{meta.label}</span>
               {t.urgency === "urgent" && (
@@ -411,7 +448,7 @@ export function CaseFileView({
 
           {/* B. Evidence */}
           <section aria-label="Evidence" data-tour="case-evidence" className="glass p-5">
-            <SectionTitle letter="B" title="Evidence" hint="BLGF LIFT FY2018–2025, PSA 2023 poverty peers" />
+            <SectionTitle letter="B" title="The numbers" hint="what the LGU filed with BLGF (FY2018–2025), compared with PSA 2023 poverty peers" />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <Fact
                 label="FY2023 execution"
@@ -475,7 +512,7 @@ export function CaseFileView({
 
           {/* C. Options */}
           <section aria-label="Options" className="glass p-5">
-            <SectionTitle letter="C" title="Options for this track" hint="the recommended one is picked from this LGU's evidence; you can choose another" />
+            <SectionTitle letter="C" title="What can be done" hint="the recommended action is picked from this LGU's numbers; another can be chosen" />
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {options.map((o) => {
                 const selected = o.option_id === chosenOption;
@@ -517,8 +554,26 @@ export function CaseFileView({
 
         <div className="space-y-5">
           {/* D. Decision */}
+          {!ROLE_CAN.recordDecisions(role) ? (
+            <section aria-label="Decision" className="glass p-5">
+              <SectionTitle letter="D" title="What has been decided" />
+              {activeCase ? (
+                <p className="text-xs text-ink">
+                  A review is open: <strong>{chosen?.title ?? humanizeId(activeCase.chosen_option)}</strong>, led by{" "}
+                  {activeCase.assigned_office}
+                  {activeCase.due_date ? `, due ${activeCase.due_date}` : ""}. Status: {STATUS_LABELS[activeCase.status]}.
+                </p>
+              ) : (
+                <p className="text-xs text-ink-muted">No review has been opened for this LGU in SEF-Guard yet.</p>
+              )}
+              <p className="mt-2 text-[11px] text-ink-muted">
+                Only government offices record decisions here. You can raise questions with your Local School Board, whose
+                members include parent and teacher representatives (RA 7160, Sec. 98).
+              </p>
+            </section>
+          ) : (
           <section aria-label="Decision" data-tour="case-decision" className="glass p-5">
-            <SectionTitle letter="D" title="Your decision" hint="saved as a case record" />
+            <SectionTitle letter="D" title="Record the decision" hint="who does what, by when; saved as a case record" />
             {IS_HOSTED_DEMO && (
               <p role="note" className="mb-3 rounded border border-earth/40 bg-earth-tint px-3 py-2 text-[11px] text-ink">
                 Demo deployment: you can try recording a case, but records here are temporary and are cleared when the
@@ -613,10 +668,11 @@ export function CaseFileView({
               ))}
             </div>
           </section>
+          )}
 
           {/* E. Audit trail */}
           <section aria-label="Audit trail" className="glass p-5">
-            <SectionTitle letter="E" title="Audit trail" />
+            <SectionTitle letter="E" title="History of changes" hint="audit trail" />
             <p className="-mt-2 mb-3 inline-flex items-center gap-1 text-[11px] text-ink-muted">
               <Lock className="h-3 w-3" aria-hidden="true" /> Append-only: entries cannot be edited or deleted.
             </p>
@@ -667,11 +723,13 @@ function RecommendedAction({
   activeCase,
   saving,
   onAccept,
+  readOnly = false,
 }: {
   rec: Recommendation;
   activeCase: CaseRecord | null;
   saving: boolean;
   onAccept: () => void;
+  readOnly?: boolean;
 }) {
   const due = new Date(rec.due_date + "T00:00:00").toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
   return (
@@ -736,7 +794,9 @@ function RecommendedAction({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {activeCase ? (
+        {readOnly ? (
+          <span className="text-[11px] text-ink-muted">This is what the evidence points to. An office decides whether to act on it.</span>
+        ) : activeCase ? (
           <span className="inline-flex items-center gap-1 rounded-full bg-forest/20 px-3 py-1.5 text-xs font-semibold text-forest">
             <Check className="h-3.5 w-3.5" aria-hidden="true" /> Case {activeCase.case_id} is open
             {activeCase.chosen_option === rec.option_id ? " on this recommendation" : " on another option"}
@@ -751,9 +811,11 @@ function RecommendedAction({
             <Check className="h-3.5 w-3.5" aria-hidden="true" /> Accept recommendation and open case
           </button>
         )}
-        <span className="text-[11px] text-ink-muted">
-          Nothing to type: office, due date and evidence note are filled in. To change anything, use C and D below.
-        </span>
+        {!readOnly && (
+          <span className="text-[11px] text-ink-muted">
+            Nothing to type: office, due date and evidence note are filled in. To change anything, use C and D below.
+          </span>
+        )}
       </div>
     </section>
   );

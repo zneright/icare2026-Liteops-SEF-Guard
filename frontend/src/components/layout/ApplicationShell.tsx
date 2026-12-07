@@ -136,6 +136,7 @@ export function ApplicationShell({
   rules,
   role,
   steps,
+  printNote,
   context,
   visited = [],
   apiConnected,
@@ -154,6 +155,8 @@ export function ApplicationShell({
   role?: { label: string; onOpenHome: () => void; onChange: () => void; isHome: boolean } | null;
   /** The step bar for the current role; defaults to the four policy steps. */
   steps?: NavTab[];
+  /** Printed at the top of every printout from this role's view. */
+  printNote?: string;
   context?: ShellContext | null;
   visited?: WorkspaceTab[];
   apiConnected: boolean | null;
@@ -411,6 +414,17 @@ export function ApplicationShell({
             </div>
           )}
 
+          {printNote && (
+            <div className="mb-3 hidden border-b border-slate-300 pb-2 text-[11px] print:block">
+              <strong>SEF-Guard</strong> · Special Education Fund decision support · printed{" "}
+              {new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" })}
+              <br />
+              {printNote}
+              <br />
+              Sources: BLGF LIFT FY2023 SEF reports, PSA 2023 poverty statistics, DepEd and PSA FLEMMS regional data; RA 7160
+              Secs. 98–100, 235, 272.
+            </div>
+          )}
           <div key={activeTab} className="animate-fade-up">
             {children}
           </div>

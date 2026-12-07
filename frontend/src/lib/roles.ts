@@ -125,3 +125,30 @@ export function saveRole(id: RoleId) {
     /* private mode */
   }
 }
+
+/** What each role may change. The view hides tools a role does not use; data stays the same for everyone. */
+export const ROLE_CAN = {
+  tuneRules: (r: RoleId) => r === "all" || r === "deped" || r === "dilg" || r === "dbm",
+  planClinics: (r: RoleId) => r === "all" || r === "deped" || r === "dbm",
+  recordDecisions: (r: RoleId) => r !== "public",
+};
+
+/** Printed at the top of every page printed from this role's view. */
+export const PRINT_NOTE: Record<RoleId, string> = {
+  public: "Prepared for citizens, parents and media. Bring these questions to your Local School Board. Public data; not a finding of wrongdoing.",
+  lgu: "Prepared for the Local School Board meeting. Figures are what the LGU filed with BLGF; verify before acting.",
+  deped: "Prepared for DepEd regional and division planning. Learning results are regional, never by town.",
+  dilg: "Prepared for DILG assessment. Diagnostic only; not an SGLG indicator under RA 11292.",
+  dbm: "Prepared for national budget planning. Regional figures only; a prompt for review, not a funding decision.",
+  all: "SEF-Guard analysis. A prompt to review, not a finding.",
+};
+
+/** What a Case File is for, said to each role. */
+export const CASE_FILE_FOR: Record<RoleId, string> = {
+  public: "You can read everything here. Only government offices record decisions, and every change is logged.",
+  lgu: "Your office can accept the recommended action in one click. It fills in who acts, by when and what proof to collect.",
+  deped: "Use it to open a joint review with DILG and the Local School Board, and track it until it is resolved.",
+  dilg: "Use it to see the evidence and request the documents listed. A track is a prompt to verify, not a rating.",
+  dbm: "Use it to check the evidence behind any LGU in the plan you are deciding on.",
+  all: "Read the evidence, pick an action, and record who does what by when.",
+};

@@ -17,7 +17,7 @@ import type { TourCameraTarget } from "./features/gis-workbench/mapCamera";
 import { BootLoader } from "./components/layout/BootLoader";
 import type { PolicyDecision } from "./features/planner/PolicyOptions";
 import { markBoot } from "./lib/boot";
-import { loadRole, roleMeta, saveRole, type RoleId } from "./lib/roles";
+import { PRINT_NOTE, ROLE_CAN, loadRole, roleMeta, saveRole, type RoleId } from "./lib/roles";
 import { ROLE_FLOWS } from "./lib/roleFlows";
 
 // Each step is its own chunk: the 3D map (maplibre) and the charts (recharts) load only when needed.
@@ -260,14 +260,15 @@ export function App() {
       onGoBack={handleGoBack}
       trailItems={trailItems}
       activeCaseCount={activeCases.length}
-      onOpenCasesTray={() => setCasesTrayOpen(true)}
+      onOpenCasesTray={role === "public" ? undefined : () => setCasesTrayOpen(true)}
       onStartTour={() => setGuideOpen(true)}
-      rules={{
+      rules={ROLE_CAN.tuneRules(role ?? "all") ? {
         execThreshold,
         gaThreshold,
         onChangeExecThreshold: setExecThreshold,
         onChangeGaThreshold: setGaThreshold,
-      }}
+      } : undefined}
+      printNote={`Prepared for: ${roleMeta(role ?? "all").label}. ${PRINT_NOTE[role ?? "all"]}`}
       visited={visited}
       steps={ROLE_FLOWS[role ?? "all"]}
       role={
@@ -336,6 +337,7 @@ export function App() {
       )}
       {activeTab === "map" && (
         <GisDssWorkbenchView
+          role={role ?? "all"}
           guideCamera={guideOpen ? guideCamera : null}
           onOpenLgu={openCaseFile}
           onAnalyzeInDss={openCaseFile}
@@ -366,6 +368,7 @@ export function App() {
 
       {activeTab === "case" && (
         <CaseFileView
+          role={role ?? "all"}
           lguId={caseLguId}
           execThreshold={execThreshold}
           gaThreshold={gaThreshold}
