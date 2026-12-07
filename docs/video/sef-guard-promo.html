@@ -107,14 +107,39 @@
   #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; background:#02060d; z-index:10; font-size:22px; color:#cbd5e1; text-align:center; }
   #start button { font-size:34px; font-weight:800; padding:22px 60px; border-radius:999px; border:0; background:linear-gradient(90deg,var(--teal),var(--sky)); color:#02060d; cursor:pointer; }
   #start .hint { max-width:780px; line-height:1.5; }
+
+  .scene.wipe { -webkit-mask-image:url(sef-guard-logo.png); mask-image:url(sef-guard-logo.png); -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; animation: wipe 1s cubic-bezier(.7,0,.25,1) both !important; }
+  @keyframes wipe { from { -webkit-mask-size:0px; mask-size:0px; } to { -webkit-mask-size:12000px; mask-size:12000px; } }
+  .wipe-logo { position:absolute; left:50%; top:50%; width:300px; margin:-150px; z-index:4; filter:drop-shadow(0 0 60px rgba(45,212,191,1)); animation: wipeLogo 1s cubic-bezier(.7,0,.25,1) both; pointer-events:none; }
+  @keyframes wipeLogo { 0% { transform:scale(.05) rotate(-30deg); opacity:0; } 30% { transform:scale(1) rotate(0); opacity:1; } 100% { transform:scale(40); opacity:0; } }
+  .cols { position:absolute; display:flex; gap:14px; align-items:flex-end; height:560px; }
+  .col { width:56px; height:var(--h); border-radius:10px 10px 0 0; background:linear-gradient(var(--c), rgba(0,0,0,.25)); box-shadow:0 0 24px var(--c); transform-origin:bottom; animation: colUp .9s cubic-bezier(.2,1.4,.4,1) both, colIn .7s ease-in forwards; }
+  @keyframes colUp { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+  @keyframes colIn { from { transform:none; opacity:1; } to { transform:translateY(-260px) scale(.05); opacity:0; } }
+  .logo-form { position:absolute; width:400px; opacity:0; filter:drop-shadow(0 0 60px rgba(45,212,191,.95)); animation: formIn .7s cubic-bezier(.2,1.6,.4,1) 3.3s forwards; }
+  @keyframes formIn { from { opacity:0; transform:scale(0) rotate(-120deg); } to { opacity:1; transform:none; } }
+  .logo-ring { position:absolute; width:420px; height:420px; border:6px solid var(--teal); border-radius:50%; opacity:0; animation: ringOut 1.2s ease-out 3.4s forwards; }
+  .logo-ring.b { border-color:var(--sky); animation-delay:3.65s; }
+  @keyframes ringOut { from { opacity:1; transform:scale(.3); } to { opacity:0; transform:scale(3.2); } }
+  .scan { position:absolute; left:0; right:0; height:4px; background:linear-gradient(90deg, transparent, rgba(45,212,191,.95), transparent); box-shadow:0 0 30px rgba(45,212,191,.9); animation: scan 2.4s linear infinite; z-index:2; }
+  @keyframes scan { from { top:0; } to { top:1080px; } }
+  .clip { position:absolute; inset:0; width:1920px; height:1080px; object-fit:cover; animation: kb 9s ease-in-out both; --s0:1.04; --s1:1.12; }
+  .ricon { font-size:140px; line-height:1; margin-bottom:10px; }
+  .steps { display:flex; align-items:center; gap:16px; margin-top:46px; }
+  .stp { font-size:30px; font-weight:800; padding:14px 26px; border-radius:999px; border:2px solid rgba(45,212,191,.6); background:rgba(45,212,191,.1); }
+  .stp span { display:inline-grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--teal); color:var(--ink); margin-right:12px; }
+  .arr { font-size:36px; color:var(--teal); }
+  .cans { display:flex; gap:20px; flex-wrap:wrap; justify-content:center; max-width:1700px; margin-top:22px; }
+  .can { font-size:36px; font-weight:800; padding:16px 30px; border-radius:999px; background:rgba(45,212,191,.12); border:2px solid var(--teal); }
+  .can.lock { background:rgba(148,163,184,.08); border-color:#475569; color:#94a3b8; }
 </style>
 </head>
 <body>
 <div id="start">
   <img src="sef-guard-logo.png" alt="" width="120">
   <div style="font-size:44px;font-weight:800;color:#fff">SEF-Guard · Official Trailer</div>
-  <button id="go">▶ Play (full screen)</button>
-  <div class="hint">2:44, with an original trailer score generated live in your browser (turn the volume up).<br>
+  <button id="go" disabled style="opacity:.5">Loading… <span id="ld">0</span>%</button>
+  <div class="hint">4:22, with an original trailer score generated live in your browser (turn the volume up).<br>
   To record: press <b>Win + Alt + R</b> (Xbox Game Bar), click Play, and press <b>Win + Alt + R</b> again when it ends.<br>
   Keys: <b>Space</b> pause · <b>R</b> restart. Add <b>?t=60</b> to the address to start at 60 seconds.</div>
 </div>
@@ -123,15 +148,15 @@
 <script>
 /* ===================== TRAILER SCORE: original, synthesized live (no samples, no copyright) ===================== */
 const BPM = 128, BEAT = 60 / BPM, STEP = BEAT / 4;
-const TOTAL = 164;
+const TOTAL = 262;
 let ctx, master, schedTimer, startAt = 0, nextStep = 0, paused = false, pausedAt = 0, NOISE, REV;
 const PROG = [[45,48,52,57],[41,45,48,53],[48,52,55,60],[43,47,50,55]]; // vi–IV–I–V: epic, uplifting
 const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 function section(t) {
   if (t < 12) return "cold";     // dark drones, booms, ticking
   if (t < 24) return "build";    // half-time pulse, rising
-  if (t < 30) return "tension";  // near silence, heartbeat, riser
-  if (t >= 151 && t < 155) return "tension";
+  if (t < 32) return "tension";  // logo build: heartbeat, riser
+  if (t >= 246.5 && t < 250.5) return "tension";
   if (t >= TOTAL - 5) return "outro";
   return "drop";
 }
@@ -153,16 +178,16 @@ function riser(t, len) { const s = ctx.createBufferSource(); s.buffer = NOISE; s
 function tickClock(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "square"; o.frequency.value = 2400; g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .03); o.connect(g); out(g, .4); o.start(t); o.stop(t + .04); }
 function pluck(t, m) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "square"; o.frequency.value = mtof(m + 24); g.gain.setValueAtTime(.04, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g); out(g, .5); o.start(t); o.stop(t + .2); }
 const ARP = [0, 2, 1, 3, 2, 1, 3, 2];
-const HITS = [0, 4, 8, 12, 30, 151, 155]; // big booms
+const HITS = [0, 4, 8, 12, 32, 250.5]; // big booms
 function scheduleStep(i, t) {
   const st = i * STEP; if (st >= TOTAL) return;
   const sec = section(st), s16 = i % 16, bar = Math.floor(i / 16), chord = PROG[bar % 4];
-  for (const h of HITS) if (Math.abs(st - h) < STEP / 2) { boom(t, h === 30 || h === 155 ? 1.2 : .9); if (h === 30 || h === 155) braam(t); }
+  for (const h of HITS) if (Math.abs(st - h) < STEP / 2) { boom(t, h === 32 || h === 250.5 ? 1.2 : .9); if (h === 32 || h === 250.5) braam(t); }
   if (Math.abs(st - 0) < STEP / 2) drone(t, 12);
   if (Math.abs(st - 12) < STEP / 2) { drone(t, 12); riser(t, 6); }
-  if (Math.abs(st - 24) < STEP / 2) braam(t);
-  if (Math.abs(st - 26.5) < STEP / 2) riser(t, 3.5);
-  if (Math.abs(st - 151) < STEP / 2) riser(t, 4);
+  if (Math.abs(st - 23) < STEP / 2) braam(t);
+  if (Math.abs(st - 28.5) < STEP / 2) riser(t, 3.5);
+  if (Math.abs(st - 246.5) < STEP / 2) riser(t, 4);
   if (sec === "cold") { if (s16 % 4 === 0) tickClock(t); return; }
   if (sec === "build") { if (s16 % 4 === 0) tickClock(t); if (s16 === 0 || s16 === 8) kick(t, .8); if (st >= 18 && s16 % 4 === 0) kick(t); if (st >= 21 && s16 % 2 === 0) snare(t, .2 + (st - 21) * .1); if (s16 === 0) pad(t, chord, 2); return; }
   if (sec === "tension") { if (s16 === 0 || s16 === 3) kick(t, .45); return; } // heartbeat
@@ -174,7 +199,7 @@ function scheduleStep(i, t) {
   if (s16 % 4 === 2) hat(t, true); else if (s16 % 2 === 1) hat(t, false, .06);
   if (s16 % 2 === 0) bass(t, chord[0] - 12 + (s16 % 8 === 6 ? 12 : 0), STEP * 1.8);
   if ([0, 3, 6, 10, 12].includes(s16)) stab(t, chord, 3000);
-  if (bar % 8 >= 4 && s16 % 2 === 1) pluck(t, chord[ARP[(s16 >> 1) % 8] % 4]);
+  if ((bar % 8 >= 4 || (st >= 90 && st < 138)) && s16 % 2 === 1) pluck(t, chord[ARP[(s16 >> 1) % 8] % 4]);
   if (s16 === 0) pad(t, chord, 1.9);
 }
 function scheduler() { while (startAt + nextStep * STEP < ctx.currentTime + .15) { scheduleStep(nextStep, startAt + nextStep * STEP); nextStep++; } }
@@ -198,80 +223,108 @@ const LB = (extra = "") => `<div class="lb top"></div><div class="lb bot"></div>
 const card = (inner, bg = "bg-dark") => `<div class="${bg}"></div><div class="center">${inner}</div>` + LB();
 const stepCard = (n, w, sub) => card(`<div class="step-card"><div class="n rise">${n}</div><div class="w slam grad">${w}</div><div class="mid rise" style="animation-delay:.4s">${sub}</div></div><div class="flare"></div>`, "bg-grid") + `<div class="flash"></div>`;
 
+const roleCard = (icon, who, q, steps) => `<div class="bg-grid"></div><div class="center"><div class="ricon pop">${icon}</div><div class="kicker rise" style="animation-delay:.2s">For</div><div class="big slam grad">${who}</div><div class="mid rise" style="animation-delay:.5s;margin-top:14px;font-style:italic">"${q}"</div>
+  <div class="steps">${steps.map((s, i) => `<div class="stp pop" style="animation-delay:${.9 + i * .25}s"><span>${i + 1}</span>${s}</div>`).join(`<div class="arr pop">→</div>`)}</div></div>` + LB();
+const canCard = (who, can, locked) => `<div class="bg-grid"></div><div class="center"><div class="kicker rise">${who} can</div><div class="cans">${can.map((c, i) => `<div class="can pop" style="animation-delay:${.2 + i * .3}s">✅ ${c}</div>`).join("")}</div>
+  ${locked.length ? `<div class="kicker rise" style="margin-top:46px;color:#94a3b8;animation-delay:1.2s">Locked in this view</div><div class="cans">${locked.map((c, i) => `<div class="can lock pop" style="animation-delay:${1.4 + i * .25}s">🔒 ${c}</div>`).join("")}</div>` : ""}</div>`;
+const ORBIT_N = 137;
+
 const SCENES = [
-  // COLD OPEN
+  // ---------- COLD OPEN ----------
   { t: 0, d: 4, soft: true, html: () => card(`<div class="trail rise">Every year,</div>`) },
   { t: 4, d: 4, soft: true, html: () => card(`<div class="trail rise">towns collect <b>billions</b></div>`) },
   { t: 8, d: 4, soft: true, html: () => card(`<div class="trail rise">for public schools.</div>`) },
-  { t: 12, d: 6, soft: true, html: () => card(`<div class="kicker rise">FY2023 · Special Education Fund</div><div class="huge serif" id="ctr" style="font-size:180px">₱0</div><div class="trail rise" style="font-size:36px;margin-top:20px;animation-delay:2.4s">was left <b>unspent</b></div>`), run: (el) => {
-      const c = el.querySelector("#ctr"); const t0 = performance.now(); const tick = () => { const p = Math.min(1, (performance.now() - t0) / 5200); c.textContent = "₱" + Math.round(14420000000 * (1 - Math.pow(1 - p, 3))).toLocaleString("en-US"); if (p < 1 && c.isConnected) requestAnimationFrame(tick); }; tick(); } },
-  { t: 18, d: 2, sfx: "hit", html: () => card(`<div class="huge slam glitch" style="color:var(--red)">413</div><div class="mid rise">towns spent less than half</div>`) + `<div class="flash"></div>`, shake: true },
-  { t: 20, d: 2, sfx: "hit", html: () => card(`<div class="huge slam glitch" style="color:var(--violet)">112</div><div class="mid rise">reported spending ₱0</div>`) + `<div class="flash"></div>`, shake: true },
-  { t: 22, d: 2, sfx: "hit", html: () => card(`<div class="huge slam glitch" style="color:var(--amber)">67.57%</div><div class="mid rise">filed as "General Administration"</div>`) + `<div class="flash"></div>`, shake: true },
-  { t: 24, d: 3, soft: true, html: () => card(`<div class="trail rise" style="font-size:80px">Where did it <b>go?</b></div>`) },
-  { t: 27, d: 3, soft: true, html: () => card(`<div class="trail rise" style="font-size:80px">Who <b>owns</b> the gap?</div>`) },
-  // TITLE DROP
-  { t: 30, d: 5, wide: true, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center shake"><div class="coin-stage pop"><div class="ring"></div><div class="ring b"></div><div class="coin"><img src="sef-guard-logo.png" alt=""><img src="sef-guard-logo.png" alt="" style="transform:rotateY(180deg)"></div></div><div class="huge serif slam" style="font-size:170px;margin-top:30px;animation-delay:.25s">SEF-Guard</div><div class="mid grad rise" style="animation-delay:.9s">Find the cause. Then fix it.</div></div><div class="sweep"></div><div class="flare"></div>` },
-  // FAST MONTAGE
-  ...[["13_map_ncr", "SEE"], ["20_triage", "SORT"], ["30_case_top", "FIX"], ["40_options", "PLAN"], ["52_memo", "DECIDE"], ["14_map_orbit1", "ACT"], ["61_public", "SHARE"], ["15_map_orbit2", "REPEAT"]].map((m, i) => ({ t: 35 + i * 1.5, d: 1.5, sfx: "hit", wide: true, html: () => shot(m[0], { dur: 1.5, s0: 1.18, s1: 1.04, ox: i % 2 ? "30%" : "70%" }) + `<div class="flash"></div><div class="mword slam glitch">${m[1]}</div>` })),
+  { t: 12, d: 5, soft: true, html: () => card(`<div class="kicker rise">FY2023 · Special Education Fund</div><div class="huge serif" id="ctr" style="font-size:180px">₱0</div><div class="trail rise" style="font-size:36px;margin-top:20px;animation-delay:2.2s">was left <b>unspent</b></div>`), run: (el) => {
+      const c = el.querySelector("#ctr"); const t0 = performance.now(); const tick = () => { const p = Math.min(1, (performance.now() - t0) / 4200); c.textContent = "₱" + Math.round(14420000000 * (1 - Math.pow(1 - p, 3))).toLocaleString("en-US"); if (p < 1 && c.isConnected) requestAnimationFrame(tick); }; tick(); } },
+  { t: 17, d: 2, sfx: "hit", shake: true, html: () => card(`<div class="huge slam glitch" style="color:var(--red)">413</div><div class="mid rise">towns spent less than half</div>`) + `<div class="flash"></div>` },
+  { t: 19, d: 2, sfx: "hit", shake: true, html: () => card(`<div class="huge slam glitch" style="color:var(--violet)">112</div><div class="mid rise">reported spending ₱0</div>`) + `<div class="flash"></div>` },
+  { t: 21, d: 2, sfx: "hit", shake: true, html: () => card(`<div class="huge slam glitch" style="color:var(--amber)">67.57%</div><div class="mid rise">filed as "General Administration"</div>`) + `<div class="flash"></div>` },
+  { t: 23, d: 3, soft: true, html: () => card(`<div class="trail rise" style="font-size:80px">Where did it <b>go?</b></div>`) },
+  // ---------- LOGO BUILD: map columns rise and become the shield ----------
+  { t: 26, d: 6, wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="cols">${Array.from({ length: 15 }, (_, i) => `<div class="col" style="--h:${[120, 260, 180, 340, 220, 420, 300, 520, 300, 420, 220, 340, 180, 260, 120][i]}px;--c:${["var(--red)", "var(--sky)", "var(--green)", "var(--violet)"][i % 4]};animation-delay:${.05 * i}s, ${2.6 + .02 * Math.abs(7 - i)}s"></div>`).join("")}</div>
+      <img class="logo-form" src="sef-guard-logo.png" alt=""><div class="logo-ring"></div><div class="logo-ring b"></div></div><div class="flash" style="opacity:0;animation:flash .4s ease-out 3.5s forwards"></div>` },
+  { t: 32, d: 5, wide: true, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center shake"><div class="coin-stage pop"><div class="ring"></div><div class="ring b"></div><div class="coin"><img src="sef-guard-logo.png" alt=""><img src="sef-guard-logo.png" alt="" style="transform:rotateY(180deg)"></div></div><div class="huge serif slam" style="font-size:170px;margin-top:30px;animation-delay:.25s">SEF-Guard</div><div class="mid grad rise" style="animation-delay:.9s">Find the cause. Then fix it.</div></div><div class="sweep"></div><div class="flare"></div>` },
 
-  // FEATURE 1
-  { t: 47, d: 2, sfx: "whoosh", wide: true, html: () => stepCard("FEATURE 01", "SEE IT", "A live 3D map of every town") },
-  { t: 49, d: 5, wide: true, html: () => shot("13_map_ncr", { dur: 5, s0: 1.05, s1: 1.22, ox: "40%", oy: "60%" }) + cap("3D MAP", "Height = unspent pesos", `<span style="color:var(--red)">■ Hold clinic</span> &nbsp; <span style="color:var(--sky)">■ Fix reporting</span> &nbsp; <span style="color:var(--green)">■ Monitor</span> &nbsp; <span style="color:var(--violet)">■ Check filing</span>`) + SRC },
-  { t: 54, d: 5, sfx: "whoosh", wide: true, html: () => shot("16_map_queue", { dur: 5, s0: 1, s1: 1.06, ox: "85%", oy: "40%", hl: [{ x: 1535, y: 75, w: 372, h: 972, d: .6 }] }) + cap("TRIAGE QUEUE", "1,715 towns. Where to look first.", "Ranked by the peso gap against towns just as poor.", "", 1) + SRC },
-  // FEATURE 2
-  { t: 59, d: 2, sfx: "whoosh", wide: true, html: () => stepCard("FEATURE 02", "SORT IT", "One published rulebook. Four tracks.") },
-  { t: 61, d: 5, sfx: "hit", wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="mid rise">Every town gets exactly one next step</div><div class="chips">
-      <div class="chip pop" style="border-color:var(--violet);animation-delay:.25s"><div class="n" style="color:var(--violet)">127</div><div class="l">Check filing</div><div class="d">Verify the report first</div></div>
-      <div class="chip pop" style="border-color:var(--red);animation-delay:.7s"><div class="n" style="color:var(--red)">300</div><div class="l">Hold clinic</div><div class="d">Find the cause</div></div>
-      <div class="chip pop" style="border-color:var(--sky);animation-delay:1.15s"><div class="n" style="color:var(--sky)">611</div><div class="l">Fix reporting</div><div class="d">Show what it bought</div></div>
-      <div class="chip pop" style="border-color:var(--green);animation-delay:1.6s"><div class="n" style="color:var(--green)">677</div><div class="l">Monitor</div><div class="d">All clear</div></div></div></div>` },
-  { t: 66, d: 5, sfx: "whoosh", wide: true, html: () => shot("20_triage", { dur: 5, s0: 1, s1: 1.08, oy: "30%", hl: [{ x: 266, y: 258, w: 1388, h: 166, d: .5 }] }) + cap("PRIORITIES", "Live in the app", "Move the cutoff and every count updates.", "", 1) + SRC },
-  { t: 71, d: 4, sfx: "whoosh", wide: true, html: () => shot("20_triage", { dur: 4, s0: 1.08, s1: 1.14, oy: "80%", hl: [{ x: 1300, y: 880, w: 130, h: 190, d: .4 }] }) + cap("PEER-FAIR", "Compared only with towns as poor as you", "", "", .8) + SRC },
-  // FEATURE 3
-  { t: 75, d: 2, sfx: "whoosh", wide: true, html: () => stepCard("FEATURE 03", "FIX IT", "A Case File for every town") },
-  { t: 77, d: 5, wide: true, html: () => shot("30_case_top", { dur: 5, s0: 1, s1: 1.05, oy: "20%", hl: [{ x: 266, y: 120, w: 640, h: 80, d: .5 }] }) + cap("CASE FILE", "Davao City spent 22.3%", "Similar towns spent 79.0%. ₱740.59M sat unspent in FY2023.", "right", .9) + SRC },
-  { t: 82, d: 6, sfx: "whoosh", wide: true, html: () => shot("30_case_top", { dur: 6, s0: 1.02, s1: 1.1, ox: "35%", oy: "60%", hl: [{ x: 274, y: 404, w: 908, h: 430, d: .4 }] }) + cap("RECOMMENDED ACTION", "Built from the town's own numbers", "Joint DepEd–DILG–LSB clinic · lead office · due date · proof · peer mentors", "right", .9) + SRC },
-  { t: 88, d: 4, sfx: "hit", wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="mid rise">One click. Now the case has…</div><div class="ticks" style="margin-top:50px">
-      <div class="tick pop" style="animation-delay:.3s">✅ an owner</div><div class="tick pop" style="animation-delay:.8s">✅ a deadline</div><div class="tick pop" style="animation-delay:1.3s">✅ proof to collect</div><div class="tick pop" style="animation-delay:1.8s">✅ a permanent log</div></div></div>` },
-  { t: 92, d: 5, sfx: "whoosh", wide: true, html: () => shot("30_case_top", { dur: 5, s0: 1.05, s1: 1.12, ox: "60%", oy: "75%", hl: [{ x: 820, y: 620, w: 350, h: 92, d: .4 }] }) + cap("CHECK FIRST", "No accusations. Verify first.", "Is the money saved for a school building the board approved? (RA 7160)", "", .8) + SRC },
-  { t: 97, d: 4, sfx: "whoosh", wide: true, html: () => shot("34_case_record", { dur: 4, s0: 1.02, s1: 1.1, ox: "80%", oy: "30%", hl: [{ x: 1200, y: 0, w: 450, h: 470, d: .3 }] }) + cap("AUDIT TRAIL", "Every decision on record", "Append-only: entries can't be edited or deleted.", "", .7) + SRC },
-  // FEATURE 4
-  { t: 101, d: 2, sfx: "whoosh", wide: true, html: () => stepCard("FEATURE 04", "PLAN IT", "Limited clinics? Compare before you choose.") },
-  { t: 103, d: 5, wide: true, html: () => shot("40_options", { dur: 5, s0: 1, s1: 1.08, oy: "55%", hl: [{ x: 272, y: 440, w: 1376, h: 240, d: .4 }] }) + cap("OPTIONS", "Three fair ways to use 40 clinics", "Most pesos · most poor towns · longest backlog. Scored and recommended.", "", .9) + SRC },
-  { t: 108, d: 5, sfx: "whoosh", wide: true, html: () => shot("52_memo", { dur: 5, s0: 1.02, s1: 1.1, oy: "60%", hl: [{ x: 292, y: 621, w: 1336, h: 68, d: .4 }] }) + cap("WARNINGS", "It shows who you'd leave behind", "BARMM gets 0 clinics under every ranking. Flagged before anyone signs.", "top", .8) + SRC },
-  { t: 113, d: 4, sfx: "whoosh", wide: true, html: () => shot("42_options_more2", { dur: 4, s0: 1, s1: 1.08, oy: "20%", hl: [{ x: 272, y: 40, w: 1376, h: 310, d: .4 }] }) + cap("COVERAGE CURVE", "24 clinics already cover 80%", "", "", .8) + SRC },
-  // FEATURE 5
-  { t: 117, d: 2, sfx: "whoosh", wide: true, html: () => stepCard("FEATURE 05", "DECIDE IT", "A memo written from the evidence") },
-  { t: 119, d: 5, wide: true, html: () => shot("52_memo", { dur: 5, s0: 1, s1: 1.06, oy: "40%", hl: [{ x: 280, y: 290, w: 1360, h: 330, d: .3 }, { x: 286, y: 936, w: 175, h: 40, d: 2.5, nodim: true }] }) + cap("DECISION MEMO", "Choice, trade-offs, reasons", "Who carries it out. Print or save as PDF.", "top", .7) + SRC },
-  // FEATURE 6
-  { t: 124, d: 3, sfx: "hit", wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="kicker rise">Feature 06</div><div class="big slam glitch">Built for <span class="grad">everyone</span></div><div class="roles">
-      ${[["Citizens", "Is my town spending its school money?"], ["LGU & School Board", "How do we compare?"], ["DepEd", "Where do gaps meet?"], ["DILG", "In line with peers?"], ["DBM", "Help spending, or more resources?"]].map((r, i) => `<div class="role pop" style="animation-delay:${.2 + i * .25}s">${r[0]}<div class="q">"${r[1]}"</div></div>`).join("")}</div></div><div class="flash"></div>` },
-  ...[["61_public", "CITIZENS", "A plain-language town scorecard"], ["64_lgu", "LGU & SCHOOL BOARD", "Benchmark against towns like yours"], ["65_deped", "DEPED", "Where learning gaps meet unspent SEF"], ["63_dilg", "DILG", "A peer-fair assessment sheet"], ["62_dbm", "DBM & PLANNING", "Help spending, or more resources?"]].map((r, i) => ({ t: 127 + i * 2.4, d: 2.4, sfx: "whoosh", wide: true, html: () => shot(r[0], { dur: 2.4, s0: 1.08, s1: 1, oy: "25%" }) + cap(r[1], r[2], "", i % 2 ? "right" : "", .15) + SRC })),
-  // PROOF
-  { t: 139, d: 7, sfx: "hit", wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="kicker rise">Does it work?</div><div class="mid rise" style="margin-top:10px">Towns still below 50% one year later (FY2024)</div><div class="bars">
+  // ---------- THE MAP ----------
+  { t: 37, d: 2, wipe: true, sfx: "big", wide: true, html: () => stepCard("CHAPTER 01", "THE MAP", "Every town. Every peso. In 3D.") },
+  { t: 39, d: 5, wide: true, html: () => shot("m_ncr", { dur: 5, s0: 1.2, s1: 1.02, ox: "45%", oy: "55%" }) + `<div class="scan"></div>` + cap("3D TERRAIN", "1,715 towns on real terrain", "Metro Manila, FY2023.") + SRC },
+  { t: 44, d: 9, wide: true, html: () => `<img class="clip" id="clip" src="clips/orbit/000.jpg" alt="">` + cap("ORBIT", "Height = unspent pesos", `<span style="color:var(--red)">■ Hold clinic</span> &nbsp; <span style="color:var(--sky)">■ Fix reporting</span> &nbsp; <span style="color:var(--green)">■ Monitor</span> &nbsp; <span style="color:var(--violet)">■ Check filing</span>`, "", 1) + SRC,
+    run: (el) => { const img = el.querySelector("#clip"); const t0 = songTime(); const tick = () => { if (!img.isConnected) return; const k = Math.min(ORBIT_N - 1, Math.floor((songTime() - t0) * 15)); img.src = `clips/orbit/${String(k).padStart(3, "0")}.jpg`; requestAnimationFrame(tick); }; tick(); } },
+  { t: 53, d: 5, sfx: "whoosh", wide: true, html: () => shot("m_hover1", { dur: 5, s0: 1, s1: 1.15, ox: "50%", oy: "45%", hl: [{ x: 830, y: 400, w: 300, h: 190, d: .5, nodim: true }] }) + cap("HOVER", "Point at any column", "Taguig City: track, spending rate, unspent pesos, peers.", "right", .9) + SRC },
+  { t: 58, d: 4, sfx: "whoosh", wide: true, html: () => shot("m_hover3", { dur: 4, s0: 1.05, s1: 1.18, ox: "60%", oy: "40%", hl: [{ x: 1000, y: 320, w: 300, h: 190, d: .4, nodim: true }] }) + cap("HOVER", "Rizal, right there", "", "", .7) + SRC },
+  { t: 62, d: 5, sfx: "whoosh", wide: true, html: () => shot("m_2d", { dur: 5, s0: 1, s1: 1.12 }) + cap("2D · SATELLITE", "Flip to a flat satellite view", "Hexagons mark each town; outlines mark provinces.", "", .7) + SRC },
+  { t: 67, d: 5, sfx: "whoosh", wide: true, html: () => shot("m_regions", { dur: 5, s0: 1.05, s1: 1.2, ox: "55%", oy: "50%" }) + cap("17 REGIONS", "Zoom out to the regions", "SEF execution, NAT and literacy side by side, as context only.", "right", .7) + SRC },
+  { t: 72, d: 5, sfx: "whoosh", wide: true, html: () => shot("m_plan40", { dur: 5, s0: 1.02, s1: 1.15, ox: "60%", oy: "45%" }) + cap("CLINIC PLAN", "Show only the 40-clinic plan", "See exactly where the clinics would go.", "right", .7) + SRC },
+  { t: 77, d: 5, sfx: "whoosh", wide: true, html: () => shot("16_map_queue", { dur: 5, s0: 1, s1: 1.06, ox: "85%", oy: "40%", hl: [{ x: 1535, y: 75, w: 372, h: 972, d: .5 }] }) + cap("TRIAGE QUEUE", "Where to look first", "Ranked by the peso gap against towns just as poor.", "", .9) + SRC },
+  ...[["13_map_ncr", "SEE"], ["14_map_orbit1", "EXPLORE"], ["15_map_orbit2", "ACT"]].map((m, i) => ({ t: 82 + i * 1.6, d: 1.6, sfx: "hit", wide: true, html: () => shot(m[0], { dur: 1.6, s0: 1.2, s1: 1.04, ox: i % 2 ? "30%" : "70%" }) + `<div class="flash"></div><div class="mword slam glitch">${m[1]}</div>` })),
+  { t: 86.8, d: 3.2, sfx: "big", wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="big slam">One system.</div><div class="big slam grad" style="animation-delay:.6s">A view for every role.</div></div><div class="flare"></div>` },
+
+  // ---------- CITIZENS ----------
+  { t: 90, d: 4, wipe: true, sfx: "big", wide: true, html: () => roleCard("👁️", "CITIZENS", "Is my town spending its school money?", ["My town", "Map", "Evidence"]) },
+  { t: 94, d: 5, wide: true, html: () => shot("p_home", { dur: 5, s0: 1, s1: 1.1, ox: "30%", oy: "35%", hl: [{ x: 395, y: 395, w: 1140, h: 75, d: .6 }] }) + cap("STEP 1 · MY TOWN", "Type your town", "Plain words. No jargon. No log-in.", "right", 1) + SRC },
+  { t: 99, d: 7, sfx: "whoosh", wide: true, html: () => shot("p_score1", { dur: 7, s0: 1, s1: 1.12, ox: "40%", oy: "55%", hl: [{ x: 390, y: 495, w: 1150, h: 375, d: .5 }] }) + cap("TOWN SCORECARD", "Davao City spent 22%", "₱953.61M collected · ₱213.02M spent · towns like it spent 79%.", "top", 1) + SRC },
+  { t: 106, d: 6, sfx: "whoosh", wide: true, html: () => shot("p_score2", { dur: 6, s0: 1, s1: 1.12, ox: "40%", oy: "45%", hl: [{ x: 390, y: 430, w: 1150, h: 215, d: .5 }] }) + cap("HOW YOU CAN TAKE PART", "Three questions for your School Board", "Parents and teachers already sit on the board (RA 7160 Sec. 98).", "", 1) + SRC },
+  { t: 112, d: 5, sfx: "whoosh", wide: true, html: () => shot("p_score2", { dur: 5, s0: 1.05, s1: 1.15, ox: "40%", oy: "70%", hl: [{ x: 390, y: 660, w: 1150, h: 215, d: .4 }] }) + cap("LEGAL BASIS", "Every claim linked to the law", "RA 7160 · Joint Circular 01 s. 2025 · DILG Full Disclosure Policy", "top", .8) + SRC },
+  { t: 117, d: 5, sfx: "whoosh", wide: true, html: () => shot("p_map", { dur: 5, s0: 1, s1: 1.1, ox: "50%", oy: "50%" }) + cap("STEP 2 · MAP", "The same map, in public view", "Tools for officials are hidden; every figure is public.", "", .8) + SRC },
+  { t: 122, d: 6, sfx: "whoosh", wide: true, html: () => shot("p_case1", { dur: 6, s0: 1, s1: 1.1, ox: "70%", oy: "40%", hl: [{ x: 1195, y: 405, w: 460, h: 160, d: .5 }] }) + cap("STEP 3 · EVIDENCE", "Read any town's Case File", "See what has been decided. Only offices can record; every change is logged.", "", 1) + SRC },
+  { t: 128, d: 5, sfx: "whoosh", wide: true, html: () => shot("p_score1", { dur: 5, s0: 1.1, s1: 1.2, ox: "25%", oy: "78%", hl: [{ x: 405, y: 815, w: 215, h: 48, d: .4, nodim: true }] }) + cap("PRINT", "Print it. Share it. Ask about it.", "", "right", .7) + SRC },
+  { t: 133, d: 5, sfx: "hit", wide: true, html: () => canCard("Citizens", ["See every town's scorecard", "Read every Case File", "Print and bring it to the School Board"], ["Change the rules", "Plan clinics", "Record decisions"]) },
+
+  // ---------- LGU & SCHOOL BOARD ----------
+  { t: 138, d: 3.5, wipe: true, sfx: "big", wide: true, html: () => roleCard("🏛️", "LGU & SCHOOL BOARD", "How do we compare with towns like ours?", ["Our LGU", "Map", "Case File", "Report"]) },
+  { t: 141.5, d: 5, wide: true, html: () => shot("l_home", { dur: 5, s0: 1, s1: 1.1, ox: "30%", oy: "35%", hl: [{ x: 280, y: 560, w: 870, h: 60, d: .5 }] }) + cap("OUR LGU", "Benchmark against towns like ours", "Same LGU type, same PSA poverty group. Printable one-page brief.", "right", .9) + SRC },
+  { t: 146.5, d: 6, sfx: "whoosh", wide: true, html: () => shot("30_case_top", { dur: 6, s0: 1.02, s1: 1.1, ox: "35%", oy: "60%", hl: [{ x: 274, y: 404, w: 908, h: 430, d: .4 }, { x: 292, y: 782, w: 270, h: 36, d: 2.2, nodim: true }] }) + cap("CASE FILE", "Accept the recommended action", "One click fills the lead office, due date and proof to collect.", "right", .9) + SRC },
+  { t: 152.5, d: 4.5, sfx: "whoosh", wide: true, html: () => shot("34_case_record", { dur: 4.5, s0: 1.02, s1: 1.1, ox: "80%", oy: "30%", hl: [{ x: 1200, y: 0, w: 450, h: 470, d: .3 }] }) + cap("RECORD", "Who does what, by when", "Append-only history. Nothing can be quietly edited.", "", .7) + SRC },
+  { t: 157, d: 4.5, sfx: "hit", wide: true, html: () => canCard("LGUs & School Boards", ["Benchmark against peers", "Accept and record decisions", "Print the board brief"], ["Change the rules", "Plan clinics"]) },
+
+  // ---------- DEPED ----------
+  { t: 161.5, d: 3.5, wipe: true, sfx: "big", wide: true, html: () => roleCard("🎓", "DEPED", "Where do learning gaps and unspent SEF meet?", ["My region", "Map", "Clinic list", "Options"]) },
+  { t: 165, d: 5.5, wide: true, html: () => shot("d_home", { dur: 5.5, s0: 1, s1: 1.1, ox: "40%", oy: "40%", hl: [{ x: 270, y: 430, w: 1290, h: 110, d: .5 }] }) + cap("MY REGION", "Learning results meet unspent SEF", "NAT, functional literacy and SEF use for the region (BARMM shown).", "", .9) + SRC },
+  { t: 170.5, d: 5.5, sfx: "whoosh", wide: true, html: () => shot("d_home2", { dur: 5.5, s0: 1, s1: 1.1, ox: "40%", oy: "40%", hl: [{ x: 240, y: 320, w: 1370, h: 360, d: .4 }] }) + cap("CLINIC LIST", "Which towns need a clinic", "Ranked by gap to poverty peers. Export to CSV.", "", .8) + SRC },
+  { t: 176, d: 5.5, sfx: "whoosh", wide: true, html: () => shot("40_options", { dur: 5.5, s0: 1, s1: 1.08, oy: "55%", hl: [{ x: 272, y: 440, w: 1376, h: 240, d: .4 }] }) + cap("OPTIONS", "Plan 40 clinics three ways", "Scored, recommended, with warnings built in.", "", .8) + SRC },
+  { t: 181.5, d: 4.5, sfx: "hit", wide: true, html: () => canCard("DepEd", ["Tune the rules", "Plan clinics", "Record decisions", "Export CSV"], []) },
+
+  // ---------- DILG ----------
+  { t: 186, d: 3.5, wipe: true, sfx: "big", wide: true, html: () => roleCard("🏅", "DILG ASSESSORS", "Is this LGU's SEF use in line with LGUs like it?", ["Assessment", "Map", "All LGUs", "Evidence & export"]) },
+  { t: 189.5, d: 5.5, wide: true, html: () => shot("g_home", { dur: 5.5, s0: 1, s1: 1.08, ox: "40%", oy: "35%", hl: [{ x: 370, y: 365, w: 1160, h: 65, d: .5 }] }) + cap("ASSESSMENT", "Diagnostic only", "Never a pass/fail score under the SGLG Act (RA 11292).", "", .9) + SRC },
+  { t: 195, d: 5.5, sfx: "whoosh", wide: true, html: () => shot("g_home", { dur: 5.5, s0: 1.05, s1: 1.12, ox: "50%", oy: "65%", hl: [{ x: 940, y: 480, w: 200, h: 540, d: .4 }] }) + cap("FAIR FIRST", "\"Verify filing first\"", "₱0 reports are checked before anyone is judged.", "right", .8) + SRC },
+  { t: 200.5, d: 5, sfx: "whoosh", wide: true, html: () => shot("31_case_why", { dur: 5, s0: 1, s1: 1.08, oy: "30%" }) + cap("EVIDENCE", "Every verdict explains itself", "…and says exactly what would change it.", "right", .6) + SRC },
+  { t: 205.5, d: 4.5, sfx: "hit", wide: true, html: () => canCard("DILG", ["Assess against poverty peers", "Request the right documents", "Record decisions", "Export the sheet"], ["Plan clinics"]) },
+
+  // ---------- DBM & PLANNING ----------
+  { t: 210, d: 3.5, wipe: true, sfx: "big", wide: true, html: () => roleCard("💰", "DBM & PLANNING", "Which regions need help spending, and which need more resources?", ["Regions", "Map", "Options", "Decide & Export"]) },
+  { t: 213.5, d: 6, wide: true, html: () => shot("b_home", { dur: 6, s0: 1, s1: 1.1, ox: "35%", oy: "55%", hl: [{ x: 370, y: 440, w: 700, h: 460, d: .5 }] }) + cap("REGIONS", "Every region, placed", "SEF spent vs. functional literacy, split at the median.", "right", .9) + SRC },
+  { t: 219.5, d: 5, sfx: "whoosh", wide: true, html: () => shot("b_home", { dur: 5, s0: 1.05, s1: 1.15, ox: "60%", oy: "50%", hl: [{ x: 1070, y: 430, w: 400, h: 370, d: .4 }] }) + cap("WHAT TO DO", "Execution help, or more resources?", "Spends less + higher need: Regions XI, IX, VIII.", "", .8) + SRC },
+  { t: 224.5, d: 5.5, sfx: "whoosh", wide: true, html: () => shot("52_memo", { dur: 5.5, s0: 1, s1: 1.06, oy: "40%", hl: [{ x: 280, y: 290, w: 1360, h: 330, d: .3 }, { x: 292, y: 621, w: 1336, h: 68, d: 2, nodim: true }] }) + cap("DECISION MEMO", "Compare, choose, sign", "Trade-offs and warnings written from the evidence.", "top", .7) + SRC },
+  { t: 230, d: 4.5, sfx: "hit", wide: true, html: () => canCard("DBM & Planning", ["Compare regions", "Plan clinics", "Write the decision memo", "Tune the rules"], []) },
+
+  // ---------- PROOF + CLOSE ----------
+  { t: 234.5, d: 7, wipe: true, sfx: "big", wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="kicker rise">Does it work?</div><div class="mid rise" style="margin-top:10px">Towns still below 50% one year later (FY2024)</div><div class="bars">
       <div class="bar" style="height:${37 * 10.5}px;background:linear-gradient(var(--red),#7f1d1d);animation-delay:.5s"><div class="v">37.0%</div><div class="k">flagged in FY2023</div></div>
       <div class="bar" style="height:${8.8 * 10.5}px;background:linear-gradient(var(--green),#065f46);animation-delay:.9s"><div class="v">8.8%</div><div class="k">not flagged</div></div></div>
-      <div class="big slam grad glitch" style="margin-top:90px;animation-delay:2.6s">4.21× more likely</div></div><div class="src">Back-test of FY2023 flags on FY2024 BLGF data · 1,692 LGUs · predictive, not causal</div>` },
-  { t: 146, d: 5, sfx: "hit", wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="big rise" style="margin-bottom:40px">Accountability, built in.</div><div class="icons">
+      <div class="big slam grad" style="margin-top:90px;animation-delay:2.6s">4.21× more likely</div></div><div class="src">Back-test of FY2023 flags on FY2024 BLGF data · 1,692 LGUs · predictive, not causal</div>` },
+  { t: 241.5, d: 5, sfx: "hit", wide: true, html: () => `<div class="bg-grid"></div><div class="center"><div class="big rise" style="margin-bottom:40px">Accountability, built in.</div><div class="icons">
       <div class="icon pop" style="animation-delay:.3s"><div class="e">👁️</div><div class="t">Citizens see it</div><div class="s">Plain-language public scorecards</div></div>
       <div class="icon pop" style="animation-delay:.8s"><div class="e">📋</div><div class="t">Someone owns it</div><div class="s">Named office, deadline, proof</div></div>
       <div class="icon pop" style="animation-delay:1.3s"><div class="e">🔒</div><div class="t">Every step logged</div><div class="s">Append-only audit trail</div></div></div></div>` },
-  // FINAL TENSION + TITLE
-  { t: 151, d: 2, soft: true, html: () => card(`<div class="trail rise" style="font-size:90px">Find the <b>cause.</b></div>`) },
-  { t: 153, d: 2, soft: true, html: () => card(`<div class="trail rise" style="font-size:90px">Then <b>fix it.</b></div>`) },
-  { t: 155, d: 9, wide: true, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center shake"><div class="coin-stage pop" style="width:250px;height:250px"><div class="ring" style="width:440px;height:440px;margin:-220px"></div><div class="coin"><img src="sef-guard-logo.png" alt=""><img src="sef-guard-logo.png" alt="" style="transform:rotateY(180deg)"></div></div>
+  { t: 246.5, d: 2, soft: true, html: () => card(`<div class="trail rise" style="font-size:90px">Find the <b>cause.</b></div>`) },
+  { t: 248.5, d: 2, soft: true, html: () => card(`<div class="trail rise" style="font-size:90px">Then <b>fix it.</b></div>`) },
+  { t: 250.5, d: 11.5, wipe: true, wide: true, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center shake"><div class="coin-stage pop" style="width:250px;height:250px"><div class="ring" style="width:440px;height:440px;margin:-220px"></div><div class="coin"><img src="sef-guard-logo.png" alt=""><img src="sef-guard-logo.png" alt="" style="transform:rotateY(180deg)"></div></div>
       <div class="huge serif slam" style="font-size:160px;margin-top:20px;animation-delay:.2s">SEF-Guard</div>
       <div class="badge pop" style="animation-delay:1s">AVAILABLE NOW</div>
       <div class="mid rise" style="margin-top:34px;font-size:50px;animation-delay:1.6s">▶ sef-guard.vercel.app</div>
-      <div class="sub rise" style="animation-delay:2.2s">Free &amp; open source (MIT) · Team Liteops · Professional Track · ICARE 2026 Policy Hackathon</div></div><div class="sweep"></div><div class="flare"></div>` },
+      <div class="sub rise" style="animation-delay:2.2s">For citizens · LGUs · DepEd · DILG · DBM<br>Free &amp; open source (MIT) · Team Liteops · Professional Track · ICARE 2026 Policy Hackathon</div></div><div class="sweep"></div><div class="flare"></div>` },
 ];
+
 
 /* ===================== PLAYER ===================== */
 const stage = document.getElementById("stage");
 function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `translate(-50%,-50%) scale(${k})`; }
 addEventListener("resize", fit); fit();
 [...new Set(SCENES.flatMap((s) => (s.html().match(/shots\/[\w]+\.jpg/g) || [])))].forEach((u) => { const i = new Image(); i.src = u; });
+const CLIP = []; for (let k = 0; k < ORBIT_N; k++) { const i = new Image(); i.src = `clips/orbit/${String(k).padStart(3, "0")}.jpg`; CLIP.push(i); }
+(function waitLoad() { const all = [...document.images, ...CLIP]; const imgs = [...new Set(SCENES.flatMap((s) => (s.html().match(/shots\/[\w]+\.jpg/g) || [])))].map((u) => { const i = new Image(); i.src = u; return i; });
+  const list = all.concat(imgs); const tick = () => { const done = list.filter((i) => i.complete).length; const b = document.getElementById("go"); if (!b) return; if (done >= list.length) { b.disabled = false; b.style.opacity = 1; b.textContent = "▶ Play (full screen)"; } else { document.getElementById("ld").textContent = Math.round(100 * done / list.length); setTimeout(tick, 200); } }; tick(); })();
 
 function grainUrl() { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"); const d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c.toDataURL(); }
 const GRAIN = grainUrl();
@@ -287,6 +340,7 @@ function render(i) {
   stage.classList.toggle("wide", !!sc.wide);
   const el = document.createElement("div"); el.className = "scene" + (sc.soft ? " soft" : "") + (sc.shake ? " shake" : ""); el.innerHTML = sc.html(); layer.appendChild(el);
   sc.run?.(el);
+  if (sc.wipe) { el.classList.add("wipe"); const lg = document.createElement("img"); lg.src = "sef-guard-logo.png"; lg.className = "wipe-logo"; layer.appendChild(lg); setTimeout(() => { el.classList.remove("wipe"); lg.remove(); }, 1000); sfx("whoosh"); }
   if (sc.sfx) sfx(sc.sfx);
 }
 function frame() {
