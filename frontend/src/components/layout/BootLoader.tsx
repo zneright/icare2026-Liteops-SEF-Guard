@@ -1,15 +1,17 @@
-/** Full-screen loading screen shown on first visit until the 3D map and its data are ready. */
+/** Full-screen loading screen: a 3D spinning SEF-Guard coin, orbit rings and real progress.
+ * It closes as soon as loading is done (timers, not animation frames, so a background tab never freezes it). */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { BOOT_STEPS, finishBoot, useBootProgress } from "../../lib/boot";
 
-const MAX_WAIT_MS = 20000;
+const MAX_WAIT_MS = 12000;
+const LOGO = "/sef-guard-logo.png";
+const DEPTH = 10; // coin thickness layers
 
 export function BootLoader({ onDone }: { onDone: () => void }) {
   const { done, pct, complete } = useBootProgress();
   const [shown, setShown] = useState(0);
-  const shownRef = useRef(0);
   const [leaving, setLeaving] = useState(false);
 
   // Never block the app on a slow tile server.
@@ -18,33 +20,28 @@ export function BootLoader({ onDone }: { onDone: () => void }) {
     return () => window.clearTimeout(t);
   }, []);
 
-  // Count the number up smoothly towards the real progress.
+  // Count up towards the real progress on a timer.
   useEffect(() => {
-    let raf = 0;
-    let current = shownRef.current;
-    const tick = () => {
-      current = Math.min(pct, current + Math.max(0.4, (pct - current) * 0.12));
-      shownRef.current = current;
-      setShown(current);
-      if (current < pct) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const id = window.setInterval(() => {
+      setShown((s) => (s >= pct ? pct : Math.min(pct, s + Math.max(1, (pct - s) * 0.18))));
+    }, 40);
+    return () => window.clearInterval(id);
   }, [pct]);
 
+  // Leave as soon as everything is loaded.
   useEffect(() => {
-    if (!complete || shown < 100) return;
-    const t1 = window.setTimeout(() => setLeaving(true), 250);
-    const t2 = window.setTimeout(onDone, 900);
+    if (!complete) return;
+    setShown(100);
+    const t1 = window.setTimeout(() => setLeaving(true), 450);
+    const t2 = window.setTimeout(onDone, 1100);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
-  }, [complete, shown, onDone]);
+  }, [complete, onDone]);
 
   const value = Math.round(shown);
-  const r = 54;
-  const circ = 2 * Math.PI * r;
+  const current = BOOT_STEPS.find((s) => !done.has(s.key));
 
   return (
     <div
@@ -53,41 +50,47 @@ export function BootLoader({ onDone }: { onDone: () => void }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={value}
-      className={`fixed inset-0 z-[70] flex items-center justify-center bg-[#030812]/88 backdrop-blur-md transition-opacity duration-700 ${
+      className={`boot-root fixed inset-0 z-[70] flex items-center justify-center overflow-hidden bg-[#030812] transition-opacity duration-700 ${
         leaving ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className={`flex w-[360px] flex-col items-center text-center transition-transform duration-700 ${leaving ? "scale-105" : "scale-100"}`}>
-        <div className="relative h-36 w-36 [perspective:600px]">
-          <svg viewBox="0 0 128 128" className="boot-ring h-full w-full -rotate-90">
-            <circle cx="64" cy="64" r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
-            <circle
-              cx="64"
-              cy="64"
-              r={r}
-              fill="none"
-              stroke="url(#boot-grad)"
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeDasharray={circ}
-              strokeDashoffset={circ * (1 - shown / 100)}
-            />
-            <defs>
-              <linearGradient id="boot-grad" x1="0" x2="1" y1="0" y2="1">
-                <stop offset="0" stopColor="#2DD4BF" />
-                <stop offset="1" stopColor="#38BDF8" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <img
-            src="/sef-guard-logo.png"
-            alt=""
-            className="boot-logo absolute left-1/2 top-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 object-contain"
-          />
+      {/* perspective grid floor */}
+      <div className="boot-floor" aria-hidden="true" />
+      <div className="boot-glow" aria-hidden="true" />
+
+      <div className={`relative flex w-[min(380px,90vw)] flex-col items-center text-center transition-transform duration-700 ${leaving ? "scale-110" : "scale-100"}`}>
+        {/* 3D stage */}
+        <div className="boot-stage" aria-hidden="true">
+          <div className="boot-orbit boot-orbit-a" />
+          <div className="boot-orbit boot-orbit-b" />
+          <div className="boot-coin">
+            {Array.from({ length: DEPTH }, (_, i) => (
+              <img
+                key={i}
+                src={LOGO}
+                alt=""
+                className="boot-face boot-edge"
+                style={{ transform: `translateZ(${-i * 1.2}px)`, filter: `brightness(${0.35 + (0.4 * (DEPTH - i)) / DEPTH})` }}
+              />
+            ))}
+            <img src={LOGO} alt="" className="boot-face boot-front" style={{ transform: "translateZ(1px)" }} />
+            <img src={LOGO} alt="" className="boot-face" style={{ transform: `rotateY(180deg) translateZ(${DEPTH * 1.2}px)` }} />
+          </div>
+          <div className="boot-shadow" />
         </div>
-        <div className="mt-4 font-serif text-4xl font-extrabold tabular-nums text-white">{value}%</div>
-        <div className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-teal-300">Preparing the 3D map</div>
-        <ul className="mt-5 w-full space-y-1.5 text-left text-xs">
+
+        <div className="mt-2 font-serif text-2xl font-bold tracking-wide text-white">SEF-Guard</div>
+        <div className="text-[11px] uppercase tracking-[0.22em] text-teal-300">Special Education Fund decision support</div>
+
+        <div className="mt-5 flex w-full items-baseline justify-between text-xs text-slate-300">
+          <span className="truncate pr-2">{complete ? "Ready" : current?.label ?? "Loading"}…</span>
+          <span className="font-serif text-2xl font-extrabold tabular-nums text-white">{value}%</span>
+        </div>
+        <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="boot-bar h-full rounded-full bg-gradient-to-r from-teal-400 to-sky-400" style={{ width: `${value}%` }} />
+        </div>
+
+        <ul className="mt-4 w-full space-y-1.5 text-left text-[11px]">
           {BOOT_STEPS.map((s) => {
             const ok = done.has(s.key);
             return (
