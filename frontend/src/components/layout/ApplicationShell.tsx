@@ -9,10 +9,11 @@ import { ArrowLeft, ArrowRight, Check, FolderOpen, Menu, SlidersHorizontal, Spar
 import type { TrackId } from "../../types/api";
 import { MapBackdrop } from "./MapBackdrop";
 
-export type WorkspaceTab = "map" | "triage" | "case" | "planner" | "lab";
+export type WorkspaceTab = "home" | "map" | "triage" | "case" | "planner" | "lab";
 export type ViewId = WorkspaceTab | "overview" | "lgu-explorer" | "poverty-peers" | "regional-context";
 
 export const WORKSPACE_LABELS: Record<WorkspaceTab, string> = {
+  home: "My view",
   map: "Situation",
   triage: "Priorities",
   case: "Case File",
@@ -125,6 +126,7 @@ export function ApplicationShell({
   onOpenCasesTray,
   onStartTour,
   rules,
+  role,
   context,
   visited = [],
   apiConnected,
@@ -140,6 +142,7 @@ export function ApplicationShell({
   onOpenCasesTray?: () => void;
   onStartTour?: () => void;
   rules?: ShellRules;
+  role?: { label: string; onOpenHome: () => void; onChange: () => void; isHome: boolean } | null;
   context?: ShellContext | null;
   visited?: WorkspaceTab[];
   apiConnected: boolean | null;
@@ -264,6 +267,23 @@ export function ApplicationShell({
                     <X className="h-3 w-3" />
                   </button>
                 )}
+              </div>
+            )}
+
+            {role && (
+              <div className="inline-flex items-center overflow-hidden rounded-full border border-sky/40 bg-sky/10 text-[11px] font-semibold text-ink">
+                <button
+                  type="button"
+                  onClick={role.onOpenHome}
+                  aria-label={`My view: ${role.label}`}
+                  className={`px-2.5 py-1 hover:bg-sky/20 ${role.isHome ? "bg-sky/25" : ""}`}
+                >
+                  <span className="hidden 2xl:inline">My view · </span>
+                  <span className="inline-block max-w-[9rem] truncate align-bottom">{role.label}</span>
+                </button>
+                <button type="button" onClick={role.onChange} aria-label="Change role" className="border-l border-sky/30 px-2 py-1 text-ink-muted hover:bg-sky/20">
+                  ⇄
+                </button>
               </div>
             )}
 

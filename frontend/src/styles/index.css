@@ -158,3 +158,11 @@
 @keyframes boot-dot { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 .boot-dot { animation: boot-dot 1s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .boot-logo, .boot-dot { animation: none !important; } }
+
+/* Print: role pages print as a clean one-pager */
+@media print {
+  header, nav, [data-noprint], [aria-label="Standardized Workflow Navigation"] { display: none !important; }
+  body { background: #fff !important; color: #0f172a !important; }
+  .glass, .glass-strong { background: #fff !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; backdrop-filter: none !important; }
+  * { color: #0f172a !important; }
+}

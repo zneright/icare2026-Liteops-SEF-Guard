@@ -150,7 +150,7 @@ export function MissionGuide({
   // Phones: the card sits above the bottom step bar, full width.
   if (typeof window !== "undefined" && window.innerWidth < 768) cardStyle = { left: 12, right: 12, bottom: 72 };
 
-  const stepNo = ({ map: 1, triage: 2, case: 2, planner: 3, lab: 4 } as const)[stop.tab];
+  const stepNo = ({ home: 1, map: 1, triage: 2, case: 2, planner: 3, lab: 4 } as const)[stop.tab];
 
   // Portal to <body>: a transformed or backdrop-filtered ancestor would otherwise
   // become the containing block for these fixed elements and shift them off the anchor.

@@ -25,6 +25,18 @@ At the same time, **413 LGUs (24.3%)** executed below 50% (including **112 LGUs*
 3. **Options — which policy option?** "We can run N clinics this cycle." The same capacity is ranked three ways side by side: **A · biggest peso gap**, **B · equity** (furthest below poverty peers in percentage points) and **C · chronic first**, showing LGUs and municipalities reached, peso gap covered, regions reached and who waits. With 40 clinics, A covers 90% of the Hold-clinic peso gap but reaches 6 municipalities; B covers 42% and reaches 26. The office chooses one; the planner then lists who is selected and who waits, and shows the **FY2023 → FY2024 check of the rules** (LGUs flagged on FY2023 data were about 4× more likely to still be below the cutoff a year later).
 4. **Decide & Export — what do we decide?** A **decision memo** records the chosen option, the options not taken, the rule settings, the office's reasons and the caveats, and prints or saves as a PDF. The evidence sits beside it: national summary, PSA poverty-peer clusters, regional education context, data downloads, and the case register (CSV).
 
+**One view per user.** The first screen asks "Who are you?" and each role lands on one screen laid out in the order of its tasks, with the output it actually uses. This is a view, not a login; every figure is public data.
+
+| Role | Question | Screen and output |
+|---|---|---|
+| Citizen, parent, teacher, media | Is my town spending its school money? | Plain-language town scorecard (collected, spent, towns-like-yours median, what is being done), three questions to bring to the Local School Board, printable |
+| LGU and Local School Board | How do we compare with LGUs like ours? | Poverty-peer benchmark, FY2021–FY2023 spending rates, recommended next step with a planned-saving check first, printable one-page brief |
+| DepEd RD / SDS | Where do learning gaps and unspent SEF meet? | Regional NAT and FLEMMS beside the region's Hold-clinic LGUs, clinic list (CSV) |
+| DILG SGLG / BLGS | Is this LGU in line with LGUs like it? | Peer-benchmark check per LGU, filing gaps set apart, assessment sheet with documents to request (CSV), labelled diagnostic only |
+| DBM / DepEd Central Planning | Which regions need help spending, and which need more resources? | Region quadrant (SEF spent vs functional literacy or NAT, median split), region table (CSV), then Options and the memo |
+
+Every role screen lists its legal basis with links to the official text: RA 7160 Secs. 98–100, 235 and 272 (Lawphil); RA 11292 Secs. 5(a), 7(a), 7(e); RA 12009; DepEd–DBM–DILG–DOF JC No. 01, s. 2025 (DBM issuance page); and the DILG Full Disclosure Policy Portal. Cutoffs and peer benchmarks are labelled as SEF-Guard reference values, not legal requirements.
+
 **Recommendations come from the evidence, so nobody has to type.** Each Case File opens with a *Recommended action* picked from that LGU's own figures: spending vs the cutoff and its poverty peers, years below the cutoff, unspent pesos and the filing record. A first-time lag within 20 points of the cutoff, with no large backlog, gets a **named peer mentor** from the same poverty group instead of a full clinic. The card gives the lead office, due date, success target, proof to collect and a confidence level, and **Accept recommendation** opens the case in one click. In Options, the three rankings are scored on peso gap, municipalities, chronic LGUs and regions. The scoring recommends one, with an objective switch (balanced, money, poorer municipalities, chronic backlog). It also gives automatic warnings: a region with no clinics under any option, unused capacity, and the point where 80% of the peso gap is already covered. The decision memo then writes its own reasons.
 
 

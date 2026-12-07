@@ -716,6 +716,12 @@ function RecommendedAction({
             <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Proof to collect</dt>
             <dd className="text-ink">{rec.verification_doc}</dd>
           </div>
+          {rec.first_check && (
+            <div>
+              <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Check first</dt>
+              <dd className="text-ink">{rec.first_check}</dd>
+            </div>
+          )}
           {rec.mentors.length > 0 && (
             <div>
               <dt className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Peer mentors (same poverty group, spend well)</dt>

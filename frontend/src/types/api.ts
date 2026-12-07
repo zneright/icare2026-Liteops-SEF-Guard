@@ -571,6 +571,8 @@ export interface Recommendation {
   confidence: "high" | "medium" | "low";
   confidence_reason: string;
   mentors: PeerMentor[];
+  /** Planned-saving check to do first (RA 7160 Secs. 99, 100(c), 272); null when not relevant. */
+  first_check?: string | null;
   suggested_note: string;
 }
 

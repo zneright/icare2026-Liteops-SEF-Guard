@@ -662,6 +662,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
   }, 60000);
 
   beforeEach(() => {
+    window.localStorage.removeItem("sef-guard-role");
     vi.restoreAllMocks();
     vi.spyOn(api, "getHealth").mockResolvedValue(MOCK_HEALTH);
     vi.spyOn(api, "getOverview").mockResolvedValue(MOCK_OVERVIEW);
@@ -1045,5 +1046,28 @@ describe("SEF-Guard Five-Step Workspace", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
     expect(createSpy).not.toHaveBeenCalled();
+  }, 40000);
+
+  it("Role views: the public sees a plain-language scorecard with sources; switching role opens the regional quadrant", async () => {
+    window.localStorage.setItem("sef-guard-role", "public");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: /Is my town spending its school money\?/i })).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText(/Type a city, municipality or province/i), { target: { value: "Bacolod" } });
+    fireEvent.click(await screen.findByRole("button", { name: /Bacolod-Kalawi/i }));
+    const card = await screen.findByLabelText("Town scorecard");
+    expect(within(card).getByRole("heading", { name: /Bacolod-Kalawi: Spent less than half/i })).toBeInTheDocument();
+    expect(within(card).getByText(/not proof of wrongdoing/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("How to take part")).toHaveTextContent(/parents-teachers federation/i);
+    const sources = screen.getByLabelText("Sources");
+    expect(within(sources).getByRole("link", { name: /RA 7160 \(Local Government Code\), Sec\. 235/ })).toHaveAttribute(
+      "href",
+      expect.stringContaining("lawphil.net")
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Change role" }));
+    const picker = await screen.findByRole("dialog", { name: "Choose your view" });
+    fireEvent.click(within(picker).getByRole("button", { name: /DBM or DepEd Central Planning/i }));
+    expect(await screen.findByLabelText("Regional quadrant")).toBeInTheDocument();
+    expect(window.localStorage.getItem("sef-guard-role")).toBe("dbm");
   }, 40000);
 });

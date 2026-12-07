@@ -17,6 +17,7 @@ import type { TourCameraTarget } from "./features/gis-workbench/mapCamera";
 import { BootLoader } from "./components/layout/BootLoader";
 import type { PolicyDecision } from "./features/planner/PolicyOptions";
 import { markBoot } from "./lib/boot";
+import { loadRole, roleMeta, saveRole, type RoleId } from "./lib/roles";
 
 // Each step is its own chunk: the 3D map (maplibre) and the charts (recharts) load only when needed.
 const GisDssWorkbenchView = lazy(() =>
@@ -27,6 +28,13 @@ const CaseFileView = lazy(() => import("./features/case-file/CaseFileView").then
 const ClinicPlannerView = lazy(() =>
   import("./features/planner/ClinicPlannerView").then((m) => ({ default: m.ClinicPlannerView }))
 );
+const RoleViews = import("./features/roles/RoleViews");
+const PublicScorecard = lazy(() => RoleViews.then((m) => ({ default: m.PublicScorecard })));
+const LguHome = lazy(() => RoleViews.then((m) => ({ default: m.LguHome })));
+const DepEdHome = lazy(() => RoleViews.then((m) => ({ default: m.DepEdHome })));
+const DilgHome = lazy(() => RoleViews.then((m) => ({ default: m.DilgHome })));
+const DbmHome = lazy(() => RoleViews.then((m) => ({ default: m.DbmHome })));
+const RolePicker = lazy(() => RoleViews.then((m) => ({ default: m.RolePicker })));
 const NationalPolicyLabView = lazy(() =>
   import("./features/lab/NationalPolicyLabView").then((m) => ({ default: m.NationalPolicyLabView }))
 );
@@ -62,7 +70,10 @@ const FLAG_TO_TRACK: Record<string, TrackId> = {
 };
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("map");
+  // Role view: tests run with "Show everything"; a first visit asks "Who are you?"
+  const [role, setRole] = useState<RoleId | null>(() => (loadRole() ?? (import.meta.env.MODE === "test" ? "all" : null)));
+  const [rolePickerOpen, setRolePickerOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => (role && role !== "all" ? "home" : "map"));
   const [labSubTab, setLabSubTab] = useState<LabSubTab>("decision");
   const [decision, setDecision] = useState<PolicyDecision | null>(null);
   const [tabHistory, setTabHistory] = useState<WorkspaceTab[]>([]);
@@ -79,7 +90,7 @@ export function App() {
   const [casesTrayOpen, setCasesTrayOpen] = useState(false);
   const [visited, setVisited] = useState<WorkspaceTab[]>(["map"]);
   // The guide opens on entry at its welcome card (the single onboarding path).
-  const [guideOpen, setGuideOpen] = useState(true);
+  const [guideOpen, setGuideOpen] = useState(role === "all");
   const [guideCamera, setGuideCamera] = useState<TourCameraTarget | null>(null);
   // First visit: a loading screen with a percentage, then the welcome card.
   const [booted, setBooted] = useState(import.meta.env.MODE === "test");
@@ -87,6 +98,11 @@ export function App() {
   useEffect(() => {
     if (apiConnected !== null) markBoot("api");
   }, [apiConnected]);
+  // A role's home screen has no 3D map: don't wait for map milestones
+  useEffect(() => {
+    if (activeTab !== "map") (["regional", "geo", "map-style", "map-tiles"] as const).forEach((k) => markBoot(k));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [caseContext, setCaseContext] = useState<{ name: string; sub: string; track: TrackId } | null>(null);
 
   useEffect(() => {
@@ -151,9 +167,24 @@ export function App() {
     setActiveTab("map");
   };
 
+  const chooseRole = (r: RoleId) => {
+    saveRole(r);
+    setRole(r);
+    setRolePickerOpen(false);
+    setTabHistory([]);
+    if (r === "all") {
+      setActiveTab("map");
+      setGuideOpen(true);
+    } else {
+      setGuideOpen(false);
+      setActiveTab("home");
+    }
+  };
+
   const handleSelectTab = (tab: WorkspaceTab) => {
     if (tab === "map") {
-      handleReturnHome();
+      setTabHistory([]);
+      setActiveTab("map");
       return;
     }
     pushTab(tab);
@@ -230,6 +261,18 @@ export function App() {
         onChangeGaThreshold: setGaThreshold,
       }}
       visited={visited}
+      role={
+        role && role !== "all"
+          ? {
+              label: roleMeta(role).short,
+              isHome: activeTab === "home",
+              onOpenHome: () => pushTab("home"),
+              onChange: () => setRolePickerOpen(true),
+            }
+          : role === "all"
+            ? { label: "Everything", isHome: false, onOpenHome: () => setRolePickerOpen(true), onChange: () => setRolePickerOpen(true) }
+            : null
+      }
       context={
         caseLguId && caseContext
           ? {
@@ -245,6 +288,31 @@ export function App() {
     >
       <Suspense fallback={<StepFallback />}>
       <div key={activeTab} className="sef-step-3d h-full">
+      {activeTab === "home" && role && (
+        <div className="mx-auto max-w-[1200px] px-3 py-5 sm:px-6">
+          {role === "public" && <PublicScorecard execThreshold={execThreshold} gaThreshold={gaThreshold} />}
+          {role === "lgu" && <LguHome execThreshold={execThreshold} gaThreshold={gaThreshold} onOpenCaseFile={openCaseFile} />}
+          {role === "deped" && (
+            <DepEdHome
+              execThreshold={execThreshold}
+              gaThreshold={gaThreshold}
+              onOpenCaseFile={openCaseFile}
+              onOpenPriorities={(region) => openTriage({ region, originLabel: "My view" })}
+            />
+          )}
+          {role === "dilg" && <DilgHome execThreshold={execThreshold} gaThreshold={gaThreshold} onOpenCaseFile={openCaseFile} />}
+          {role === "dbm" && (
+            <DbmHome
+              onOpenOptions={() => pushTab("planner")}
+              onOpenDecide={() => {
+                setLabSubTab("decision");
+                pushTab("lab");
+              }}
+            />
+          )}
+          {role === "all" && <p className="text-sm text-ink-muted">Pick a role to see a focused view.</p>}
+        </div>
+      )}
       {activeTab === "map" && (
         <GisDssWorkbenchView
           guideCamera={guideOpen ? guideCamera : null}
@@ -325,6 +393,12 @@ export function App() {
       </Suspense>
 
       {!booted && <BootLoader onDone={handleBooted} />}
+
+      {booted && (role === null || rolePickerOpen) && (
+        <Suspense fallback={null}>
+          <RolePicker onPick={chooseRole} onClose={role ? () => setRolePickerOpen(false) : undefined} />
+        </Suspense>
+      )}
 
       {guideOpen && booted && (
         <MissionGuide

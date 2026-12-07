@@ -482,5 +482,12 @@ def recommend(
         "confidence": confidence,
         "confidence_reason": conf_why,
         "mentors": mentors[:3],
+        "first_check": (
+            "Before any clinic, ask the Local School Board for its approved SEF budget and whether the unspent "
+            "balance is reserved for a board-approved multi-year project such as school building construction or "
+            "repair (RA 7160 Secs. 99, 100(c) and 272). If documented, treat it as planned saving, not a lag."
+            if track in ("hold_clinic", "check_filing") and unspent > 0
+            else None
+        ),
         "suggested_note": f"Accepted the SEF-Guard recommendation: {opt['title']}. " + " ".join(why[:3]),
     }
