@@ -153,7 +153,7 @@ SEF-Guard **never** automatically penalizes LGUs, files complaints, determines c
 | **3 · Options** | DILG, DepEd, DBM | Compare three ranking options for the clinics available this cycle; see who each reaches and who waits; check the rules against FY2024. |
 | **4 · Decide & Export** | All, including civil society | Decision memo for the chosen option; national summary, poverty-peer clusters, regional education context, data downloads and the case register. |
 
-> **Scope honesty (not implemented):** role-based log-in, live BLGF LIFT / FDP Form 11 ingestion, and municipal-level poverty estimates are proposed future work. Cases are stored on the SEF-Guard server (SQLite); there is no multi-user sign-in yet.
+> **Scope honesty (not implemented):** role-based log-in, live BLGF LIFT / DILG Full Disclosure Policy report ingestion, and municipal-level poverty estimates are proposed future work. Cases are stored on the SEF-Guard server (SQLite); there is no multi-user sign-in yet.
 
 ---
 
@@ -165,18 +165,18 @@ SEF-Guard **never** automatically penalizes LGUs, files complaints, determines c
 | **Hackathon Track** | Professional Track |
 | **Faculty Adviser** | Not applicable (Professional Track) |
 
-- Renz Jericho Buday
-- Liezl Casabuena
-- Nishia Pinlac
+- Renz Jericho Buday — Team Member, Liteops (Professional Track)
+- Liezl Casabuena — Team Member, Liteops (Professional Track)
+- Nishia Pinlac — Team Member, Liteops (Professional Track)
 
 ---
 
 ## 3. Policy Overview
 
-SEF-Guard anchors its analytics in three feasible, non-punitive institutional reforms aligned with **RA 7160**, **RA 11292** (SGLG Act), **RA 12009** (New Government Procurement Act), **DepEd–DBM–DILG–DOF Joint Circular No. 01, s. 2025** (*Omnibus Guidelines on the Use of the Special Education Fund*), and **DILG Memorandum Circular No. 2024-021** (*Updated Full Disclosure Policy Guidelines*):
+SEF-Guard anchors its analytics in three feasible, non-punitive institutional reforms aligned with **RA 7160**, **RA 11292** (SGLG Act), **RA 12009** (New Government Procurement Act), **DepEd–DBM–DILG–DOF Joint Circular No. 01, s. 2025** (*Omnibus Guidelines on the Use of the Special Education Fund*), and the **DILG Full Disclosure Policy** ([FDP Portal](https://fdpp.dilg.gov.ph/fdpp/about)):
 
 1. **Phased, Non-Punitive DILG SGLG Diagnostic Integration (Two-Year Pilot):** Embed SEF-Guard's cluster-adjusted **Three-Pillar Diagnostic Profile** into DILG SGLG *Financial Administration & Sustainability* and *Sustainable Education* monitoring via a Joint Advisory and a **two-year human-reviewed pilot** before considering any formal scoring weight. *(Note: Exploratory thresholds such as 50%/70%/75% execution or 95% General Administration concentration are proposed diagnostic reference values—not existing legal requirements.)*
-2. **Harmonized, Machine-Readable Quarterly FDP Form 11 ↔ BLGF LIFT Reporting (Zero Duplicate Forms):** Standardize existing quarterly **DILG FDP Form 11** (which already records Beginning and Ending Balances under DILG MC No. 2024-021) into a single machine-readable CSV/JSON schema mapped to BLGF LIFT and **Joint Circular No. 01, s. 2025** expenditure categories (ARAL/Learning Recovery, Elementary, Secondary, Early Childhood Care and Development, Feeding/WASH, Facilities, and True LSB Administration) with automated pre-submission validation—closing the 67.57% General Administration blind spot without adding reporting burden.
+2. **Machine-Readable SEF Reporting by School Category (No New Forms):** Publish the SEF figures LGUs already report to BLGF and post under the DILG Full Disclosure Policy in one machine-readable schema mapped to the expenditure categories of **Joint Circular No. 01, s. 2025**, with automated pre-submission checks—closing the 67.57% General Administration blind spot without adding a new reporting form.
 3. **Joint DepEd–DILG–DBM Local School Board Execution Diagnostic Clinics (60–90-Day Cycle):** Use quarterly SEF-Guard signals to convene joint technical-assistance clinics with prioritized Local School Boards, treasurers, and Bids and Awards Committees on a structured **60–90-day diagnostic cycle** to diagnose actual root causes—reporting lag, LSB budgeting delays, procurement hurdles, or planned multi-year capital accumulation—without presuming misconduct.
 
 ---
@@ -257,6 +257,8 @@ All headline figures below are reproduced directly from `data/processed/*.json` 
 
 5. **Separate National Contextual Benchmark (World Bank–UIS `P179209`, April 2024 v2 — National Only):**
    - Pre-COVID Learning Poverty estimated at **91%** (Boys 92%, Girls 90%), driven by **90.4% Learning Deprivation** (SEA-PLM 2019) vs. **5.0% Schooling Deprivation** (UIS ANER 2017), alongside **HCI 0.52**, **LAYS 7.5 years**, and **USD 988 per child (constant PPP$, 2022)**. Never joined to LGU or regional records.
+
+> **Full policy brief:** [docs/submission/SEF-Guard_Policy_Brief.md](docs/submission/SEF-Guard_Policy_Brief.md) (Markdown) and [docs/submission/Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf) (ICARE 2026 policy note template).
 
 ### Policy Recommendations, linked to the findings above
 
