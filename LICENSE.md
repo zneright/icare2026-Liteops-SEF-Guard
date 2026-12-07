@@ -2,7 +2,7 @@
 
 ## Software & Original Project Materials — MIT License
 
-Copyright (c) 2026 [COPYRIGHT HOLDER — TO BE CONFIRMED]
+Copyright (c) 2026 Team Liteops (Renz Jericho Buday, Liezl Casabuena, Nishia Pinlac)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

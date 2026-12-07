@@ -161,15 +161,13 @@ SEF-Guard **never** automatically penalizes LGUs, files complaints, determines c
 
 | Field | Details |
 |---|---|
-| **Team Name** | `[TEAM NAME — TO BE CONFIRMED]` |
-| **Hackathon Track** | `[TRACK: PROFESSIONAL / STUDENT — TO BE CONFIRMED]` |
-| **Faculty Adviser** *(if Student Track)* | `[FACULTY ADVISER FULL NAME — IF APPLICABLE]` |
+| **Team Name** | Liteops |
+| **Hackathon Track** | Professional Track |
+| **Faculty Adviser** | Not applicable (Professional Track) |
 
-| Team Member | Role | GitHub Handle |
-|---|---|---|
-| `[FULL NAME 1]` | `[ROLE — e.g., Policy Lead / Data Engineer / Frontend Developer]` | `@[GITHUB-HANDLE-1]` |
-| `[FULL NAME 2]` | `[ROLE]` | `@[GITHUB-HANDLE-2]` |
-| `[FULL NAME 3]` | `[ROLE]` | `@[GITHUB-HANDLE-3]` |
+- Renz Jericho Buday
+- Liezl Casabuena
+- Nishia Pinlac
 
 ---
 
