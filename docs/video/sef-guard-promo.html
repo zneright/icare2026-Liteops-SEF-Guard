@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SEF-Guard — Promo Reel (Team Liteops, ICARE 2026)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --teal:#2dd4bf; --sky:#38bdf8; --red:#f87171; --amber:#fbbf24; --violet:#a78bfa; --green:#34d399; --ink:#030812; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; height:100%; background:#000; overflow:hidden; font-family:"Segoe UI", Inter, Arial, sans-serif; color:#fff; }
+  body.playing { cursor:none; }
+  #stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; background:var(--ink); overflow:hidden; }
+  .scene { position:absolute; inset:0; animation: sceneIn .45s ease both; }
+  @keyframes sceneIn { from { opacity:0; transform:scale(1.04); } to { opacity:1; transform:none; } }
+  .bg-grid { position:absolute; inset:0; background:
+      radial-gradient(ellipse at 50% 40%, rgba(45,212,191,.18), transparent 60%),
+      linear-gradient(rgba(56,189,248,.06) 1px, transparent 1px) 0 0/80px 80px,
+      linear-gradient(90deg, rgba(56,189,248,.06) 1px, transparent 1px) 0 0/80px 80px; }
+  .center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+  .serif { font-family: Georgia, "Times New Roman", serif; }
+  .kicker { font-size:30px; letter-spacing:.32em; text-transform:uppercase; color:var(--teal); font-weight:700; }
+  .huge { font-size:170px; font-weight:900; letter-spacing:-.02em; line-height:1; }
+  .big { font-size:96px; font-weight:800; line-height:1.05; }
+  .mid { font-size:54px; font-weight:700; line-height:1.15; }
+  .sub { font-size:36px; color:#cbd5e1; margin-top:22px; }
+  .grad { background:linear-gradient(90deg,var(--teal),var(--sky)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .pop { animation: pop .55s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes pop { from { opacity:0; transform:scale(.4); } to { opacity:1; transform:none; } }
+  .rise { animation: rise .6s ease both; }
+  @keyframes rise { from { opacity:0; transform:translateY(40px); } to { opacity:1; transform:none; } }
+  .slam { animation: slam .35s cubic-bezier(.3,1.8,.5,1) both; }
+  @keyframes slam { from { opacity:0; transform:scale(2.6); filter:blur(10px); } to { opacity:1; transform:none; filter:none; } }
+  .flash { position:absolute; inset:0; background:#fff; animation: flash .35s ease-out both; pointer-events:none; }
+  @keyframes flash { from { opacity:.55; } to { opacity:0; } }
+
+  /* real screenshots */
+  .shot { position:absolute; inset:0; transform-origin: var(--ox,50%) var(--oy,50%); animation: kb var(--dur,8s) ease-in-out both; }
+  .shot img { position:absolute; inset:0; width:1920px; height:1080px; }
+  @keyframes kb { from { transform: scale(var(--s0,1.02)) translate(var(--x0,0), var(--y0,0)); } to { transform: scale(var(--s1,1.12)) translate(var(--x1,0), var(--y1,0)); } }
+  .dim { position:absolute; inset:0; background:rgba(3,8,18,.55); animation: fadeIn .5s ease both; animation-delay: var(--d,1s); }
+  .hl { position:absolute; border:5px solid var(--teal); border-radius:18px; box-shadow:0 0 0 9999px rgba(3,8,18,.55), 0 0 40px rgba(45,212,191,.9), inset 0 0 30px rgba(45,212,191,.35); opacity:0; animation: hlIn .5s ease forwards, pulse 1s ease-in-out infinite alternate; }
+  .hl.nodim { box-shadow:0 0 40px rgba(45,212,191,.9), inset 0 0 30px rgba(45,212,191,.35); }
+  @keyframes hlIn { from { opacity:0; transform:scale(1.15); } to { opacity:1; transform:none; } }
+  @keyframes pulse { from { filter:brightness(1); } to { filter:brightness(1.5); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  .cap { position:absolute; left:70px; bottom:70px; max-width:1100px; padding:26px 36px; border-radius:22px; background:linear-gradient(135deg, rgba(3,8,18,.92), rgba(10,30,45,.92)); border:2px solid rgba(45,212,191,.55); box-shadow:0 20px 60px rgba(0,0,0,.6); animation: capIn .6s cubic-bezier(.2,1.3,.4,1) both; }
+  .cap.right { left:auto; right:70px; }
+  .cap.top { bottom:auto; top:110px; }
+  @keyframes capIn { from { opacity:0; transform:translateX(-60px); } to { opacity:1; transform:none; } }
+  .cap .t { font-size:50px; font-weight:800; line-height:1.1; }
+  .cap .s { font-size:28px; color:#cbd5e1; margin-top:10px; line-height:1.3; }
+  .tag { display:inline-block; font-size:22px; font-weight:800; letter-spacing:.2em; color:var(--ink); background:var(--teal); padding:6px 14px; border-radius:999px; margin-bottom:14px; }
+
+  .chips { display:flex; gap:26px; margin-top:40px; }
+  .chip { width:330px; padding:28px 20px; border-radius:24px; border:3px solid; background:rgba(255,255,255,.04); }
+  .chip .n { font-size:92px; font-weight:900; line-height:1; }
+  .chip .l { font-size:28px; font-weight:700; margin-top:10px; }
+  .chip .d { font-size:22px; color:#cbd5e1; margin-top:8px; }
+  .ticks { display:flex; gap:22px; }
+  .tick { font-size:40px; font-weight:800; padding:16px 30px; border-radius:999px; background:rgba(45,212,191,.15); border:3px solid var(--teal); }
+
+  .num-card { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); text-align:center; }
+  .step-card .n { font-size:240px; font-weight:900; line-height:1; }
+  .step-card .w { font-size:120px; font-weight:900; letter-spacing:.04em; }
+
+  /* 3D coin */
+  .coin-stage { perspective:1200px; width:360px; height:360px; position:relative; }
+  .coin { position:absolute; inset:0; transform-style:preserve-3d; animation: spin 3.2s linear infinite; }
+  .coin img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; backface-visibility:hidden; filter: drop-shadow(0 0 30px rgba(45,212,191,.6)); }
+  @keyframes spin { from { transform:rotateY(0); } to { transform:rotateY(360deg); } }
+  .ring { position:absolute; left:50%; top:50%; width:620px; height:620px; margin:-310px; border:3px solid rgba(45,212,191,.5); border-radius:50%; animation: ring 4s linear infinite; }
+  .ring.b { width:760px; height:760px; margin:-380px; border-color:rgba(56,189,248,.35); animation-duration:6s; animation-direction:reverse; }
+  @keyframes ring { from { transform:rotateX(72deg) rotateZ(0); } to { transform:rotateX(72deg) rotateZ(360deg); } }
+
+  .bars { display:flex; gap:120px; align-items:flex-end; height:520px; margin-top:30px; }
+  .bar { width:260px; border-radius:20px 20px 0 0; position:relative; transform-origin:bottom; animation: grow 1.4s cubic-bezier(.2,1,.3,1) both; }
+  @keyframes grow { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+  .bar .v { position:absolute; top:-90px; left:0; right:0; text-align:center; font-size:72px; font-weight:900; }
+  .bar .k { position:absolute; bottom:-80px; left:-40px; right:-40px; text-align:center; font-size:28px; color:#cbd5e1; }
+
+  .roles { display:flex; gap:24px; margin-top:40px; }
+  .role { width:300px; padding:26px; border-radius:22px; border:2px solid rgba(45,212,191,.5); background:rgba(45,212,191,.07); font-size:30px; font-weight:800; }
+  .role .q { font-size:20px; font-weight:400; color:#cbd5e1; margin-top:10px; font-style:italic; }
+  .icons { display:flex; gap:60px; margin-top:20px; }
+  .icon { width:460px; text-align:center; }
+  .icon .e { font-size:150px; }
+  .icon .t { font-size:46px; font-weight:800; margin-top:10px; }
+  .icon .s { font-size:26px; color:#cbd5e1; margin-top:8px; }
+
+  .progress { position:absolute; left:0; bottom:0; height:6px; background:linear-gradient(90deg,var(--teal),var(--sky)); }
+  .src { position:absolute; right:30px; bottom:18px; font-size:18px; color:#64748b; }
+
+  #start { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px; background:#030812; z-index:10; font-size:22px; color:#cbd5e1; text-align:center; }
+  #start button { font-size:34px; font-weight:800; padding:22px 60px; border-radius:999px; border:0; background:linear-gradient(90deg,var(--teal),var(--sky)); color:#030812; cursor:pointer; }
+  #start .hint { max-width:760px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div id="start">
+  <img src="sef-guard-logo.png" alt="" width="120">
+  <div style="font-size:44px;font-weight:800;color:#fff">SEF-Guard · Promo Reel</div>
+  <button id="go">▶ Play (full screen)</button>
+  <div class="hint">About 3:24 with original music generated live in your browser.<br>
+  To record: press <b>Win + Alt + R</b> (Xbox Game Bar), click Play, and press <b>Win + Alt + R</b> again when it ends.<br>
+  Keys: <b>Space</b> pause · <b>R</b> restart. Add <b>?t=60</b> to the address to start at 60 seconds.</div>
+</div>
+<div id="stage"></div>
+
+<script>
+/* ===================== MUSIC: original track, synthesized live (no samples, no copyright) ===================== */
+const BPM = 120, BEAT = 60 / BPM, STEP = BEAT / 4; // 16th notes
+let ctx, master, comp, startAt = 0, nextStep = 0, schedTimer, offset = 0, paused = false, pausedAt = 0;
+const TOTAL = 204;
+// chord progression I–V–vi–IV in C (bright, upbeat); one chord per bar
+const PROG = [[48,52,55,60],[43,47,50,55],[45,48,52,57],[41,45,48,53]];
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+function section(t) { // musical arrangement by time
+  if (t < 8) return "intro";           // riser, filtered stabs
+  if (t < 16) return "drop";           // full beat
+  if (t < 22) return "break";          // pads only
+  if (t > TOTAL - 6) return "outro";
+  return "full";
+}
+function noiseBuf() { const b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+let NOISE;
+function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .12); g.gain.setValueAtTime(1, t); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(master); o.start(t); o.stop(t + .4); }
+function hat(t, open, vol = .16) { const s = ctx.createBufferSource(); s.buffer = NOISE; const f = ctx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 8000; const g = ctx.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + (open ? .18 : .05)); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + .25); }
+function clap(t) { for (let i = 0; i < 3; i++) { const s = ctx.createBufferSource(); s.buffer = NOISE; const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = .8; const g = ctx.createGain(); const tt = t + i * .012; g.gain.setValueAtTime(.5, tt); g.gain.exponentialRampToValueAtTime(.001, tt + .14); s.connect(f).connect(g).connect(master); s.start(tt); s.stop(tt + .2); } }
+function bass(t, m, len) { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = mtof(m); f.type = "lowpass"; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(180, t + len); g.gain.setValueAtTime(.32, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + len + .05); }
+function stab(t, notes, cutoff, vol = .07, len = .18) { notes.forEach((m) => { [-.08, .08].forEach((det) => { const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = "sawtooth"; o.frequency.value = mtof(m + 12) * (1 + det / 100); f.type = "lowpass"; f.frequency.value = cutoff; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + len + .05); }); }); }
+function pad(t, notes, len) { notes.forEach((m) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "triangle"; o.frequency.value = mtof(m + 12); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .4); g.gain.linearRampToValueAtTime(0, t + len); o.connect(g).connect(master); o.start(t); o.stop(t + len + .05); }); }
+function pluck(t, m) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "square"; o.frequency.value = mtof(m + 24); g.gain.setValueAtTime(.045, t); g.gain.exponentialRampToValueAtTime(.001, t + .16); o.connect(g).connect(master); o.start(t); o.stop(t + .2); }
+function riser(t, len) { const s = ctx.createBufferSource(); s.buffer = NOISE; s.loop = true; const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(9000, t + len); const g = ctx.createGain(); g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.25, t + len); g.gain.setValueAtTime(0, t + len); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + len + .05); }
+function boom(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(30, t + 1.2); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + 1.6); o.connect(g).connect(master); o.start(t); o.stop(t + 1.7); }
+const ARP = [0, 2, 1, 3, 2, 1, 3, 0];
+function scheduleStep(i, t) {
+  const songT = i * STEP;
+  if (songT >= TOTAL) return;
+  const sec = section(songT), s16 = i % 16, bar = Math.floor(i / 16), chord = PROG[bar % 4];
+  const beat = s16 % 4 === 0;
+  if (i === 0) riser(t, 8);
+  if (i === Math.round(8 / STEP)) boom(t);
+  if (i === Math.round(22 / STEP)) boom(t);
+  if (sec === "intro") { if (s16 % 4 === 2) stab(t, chord, 700 + songT * 250, .05); if (beat && songT > 4) kick(t); return; }
+  if (sec === "break") { if (s16 === 0) pad(t, chord, 2); if (s16 % 2 === 0) pluck(t, chord[ARP[(i / 2) % 8 | 0] % 4]); if (songT > 20 && s16 % 2 === 0) hat(t, false, .08); return; }
+  if (sec === "outro") { if (s16 === 0) pad(t, chord, 2); if (beat && songT < TOTAL - 3) kick(t); return; }
+  // full / drop
+  if (beat) kick(t);
+  if (s16 % 4 === 2) hat(t, true);
+  else if (s16 % 2 === 1) hat(t, false, .07);
+  if (s16 === 4 || s16 === 12) clap(t);
+  if (s16 % 2 === 0) bass(t, chord[0] - 12 + (s16 % 8 === 6 ? 12 : 0), STEP * 1.8);
+  if (s16 === 2 || s16 === 7 || s16 === 10 || s16 === 14) stab(t, chord, 2600);
+  if (bar % 8 >= 4 && s16 % 2 === 0) pluck(t, chord[ARP[(s16 / 2) % 8] % 4]);
+  if (s16 === 0) pad(t, chord, 2);
+}
+function scheduler() {
+  while (startAt + nextStep * STEP < ctx.currentTime + 0.15) { scheduleStep(nextStep, startAt + nextStep * STEP); nextStep++; }
+}
+function songTime() { return paused ? pausedAt : Math.max(0, ctx.currentTime - startAt); }
+function startMusic(from) {
+  master = ctx.createGain(); master.gain.value = .8;
+  comp = ctx.createDynamicsCompressor(); master.connect(comp).connect(ctx.destination);
+  startAt = ctx.currentTime + 0.1 - from; nextStep = Math.ceil(from / STEP);
+  clearInterval(schedTimer); schedTimer = setInterval(scheduler, 25);
+  const fadeAt = startAt + TOTAL - 4; if (fadeAt > ctx.currentTime) { master.gain.setValueAtTime(.8, fadeAt); master.gain.linearRampToValueAtTime(0, startAt + TOTAL); }
+}
+
+/* ===================== SCENES ===================== */
+const S = (src) => `shots/${src}.jpg`;
+const shot = (src, o = {}) => `<div class="shot" style="--dur:${o.dur || 8}s;--s0:${o.s0 ?? 1.02};--s1:${o.s1 ?? 1.12};--ox:${o.ox || "50%"};--oy:${o.oy || "50%"};--x0:${o.x0 || 0};--y0:${o.y0 || 0};--x1:${o.x1 || 0};--y1:${o.y1 || 0}"><img src="${S(src)}" alt="">${(o.hl || []).map((h) => `<div class="hl ${h.nodim ? "nodim" : ""}" style="left:${h.x}px;top:${h.y}px;width:${h.w}px;height:${h.h}px;animation-delay:${h.d ?? 1}s, ${h.d ?? 1}s"></div>`).join("")}</div>`;
+const cap = (tag, t, s, cls = "", d = .6) => `<div class="cap ${cls}" style="animation-delay:${d}s"><div class="tag">${tag}</div><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+const SRC = `<div class="src">Real screens from the live SEF-Guard · data: BLGF SEF FY2023 via ICARE 2026</div>`;
+
+const SCENES = [
+  { t: 0, d: 8, html: () => `<div class="bg-grid"></div><div class="center"><div class="kicker rise">FY2023 · Special Education Fund</div><div class="huge serif" id="ctr">₱0</div><div class="sub rise" style="animation-delay:2s">of school money collected… and left unspent.</div></div>`, run: (el) => {
+      const c = el.querySelector("#ctr"); const t0 = performance.now(); const tick = () => { const p = Math.min(1, (performance.now() - t0) / 6500); const v = Math.round(14420000000 * (1 - Math.pow(1 - p, 3))); c.textContent = "₱" + v.toLocaleString("en-US"); if (p < 1 && c.isConnected) requestAnimationFrame(tick); }; tick(); } },
+  { t: 8, d: 2.7, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center"><div class="huge slam" style="color:var(--red)">413</div><div class="mid rise">towns spent less than half</div></div>` },
+  { t: 10.7, d: 2.6, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center"><div class="huge slam" style="color:var(--violet)">112</div><div class="mid rise">reported spending ₱0</div></div>` },
+  { t: 13.3, d: 2.7, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center"><div class="huge slam" style="color:var(--amber)">67.57%</div><div class="mid rise">filed as "General Administration" 🤔</div></div>` },
+  { t: 16, d: 3, html: () => `<div class="center"><div class="big rise">Not every gap is corruption.</div></div>` },
+  { t: 19, d: 3, html: () => `<div class="center"><div class="big rise">But every gap needs an <span class="grad">owner.</span></div></div>` },
+  { t: 22, d: 8, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center"><div class="coin-stage pop"><div class="ring"></div><div class="ring b"></div><div class="coin"><img src="sef-guard-logo.png" alt=""><img src="sef-guard-logo.png" alt="" style="transform:rotateY(180deg)"></div></div><div class="huge serif rise" style="font-size:150px;margin-top:40px;animation-delay:.6s">SEF-Guard</div><div class="mid grad rise" style="animation-delay:1.4s">Find the cause. Then fix it.</div></div>` },
+
+  { t: 30, d: 3, html: () => `<div class="bg-grid"></div><div class="center step-card"><div class="kicker rise">Key feature 1</div><div class="w slam grad">SEE IT</div><div class="mid rise" style="animation-delay:.5s">A live 3D map of every town</div></div>` },
+  { t: 33, d: 6, html: () => shot("11_map_clean", { dur: 6, s0: 1, s1: 1.25 }) + cap("3D MAP", "1,715 LGUs. One map.", "Every town in the BLGF SEF data, placed on real terrain.") + SRC },
+  { t: 39, d: 7, html: () => shot("13_map_ncr", { dur: 7, s0: 1.05, s1: 1.2, ox: "40%", oy: "60%" }) + cap("3D MAP", "Height = unspent pesos", `<span style="color:var(--red)">■ Hold clinic</span> &nbsp; <span style="color:var(--sky)">■ Fix reporting</span> &nbsp; <span style="color:var(--green)">■ Monitor</span> &nbsp; <span style="color:var(--violet)">■ Check filing</span>`) + SRC },
+  { t: 46, d: 6, html: () => `<div style="position:absolute;inset:0;animation:fadeIn 1s"><img src="${S("14_map_orbit1")}" style="position:absolute;inset:0;width:1920px;animation:kb 3s ease both;--s0:1.1;--s1:1.18"></div><div style="position:absolute;inset:0;opacity:0;animation:fadeIn 1s 3s forwards"><img src="${S("15_map_orbit2")}" style="position:absolute;inset:0;width:1920px;animation:kb 3s 3s ease both;--s0:1.1;--s1:1.2"></div>` + cap("ORBIT", "Fly anywhere.", "Luzon · Visayas · Mindanao · Metro Manila", "right") + SRC },
+  { t: 52, d: 8, html: () => shot("16_map_queue", { dur: 8, s0: 1, s1: 1.06, ox: "85%", oy: "40%", hl: [{ x: 1535, y: 75, w: 372, h: 972, d: 1 }] }) + cap("TRIAGE QUEUE", "Where to look first", "Ranked by the peso gap against towns just as poor.", "", 1.4) + SRC },
+
+  { t: 60, d: 3, html: () => `<div class="bg-grid"></div><div class="center step-card"><div class="kicker rise">Key feature 2</div><div class="w slam grad">SORT IT</div><div class="mid rise" style="animation-delay:.5s">One published rulebook. Four tracks.</div></div>` },
+  { t: 63, d: 5, html: () => `<div class="bg-grid"></div><div class="center"><div class="mid rise">Every one of 1,715 LGUs gets exactly one next step</div><div class="chips">
+      <div class="chip pop" style="border-color:var(--violet);animation-delay:.3s"><div class="n" style="color:var(--violet)">127</div><div class="l">Check filing</div><div class="d">Verify the report first</div></div>
+      <div class="chip pop" style="border-color:var(--red);animation-delay:.8s"><div class="n" style="color:var(--red)">300</div><div class="l">Hold clinic</div><div class="d">Find the cause</div></div>
+      <div class="chip pop" style="border-color:var(--sky);animation-delay:1.3s"><div class="n" style="color:var(--sky)">611</div><div class="l">Fix reporting</div><div class="d">Show what it bought</div></div>
+      <div class="chip pop" style="border-color:var(--green);animation-delay:1.8s"><div class="n" style="color:var(--green)">677</div><div class="l">Monitor</div><div class="d">All clear</div></div></div></div>` },
+  { t: 68, d: 6, html: () => shot("20_triage", { dur: 6, s0: 1, s1: 1.08, oy: "30%", hl: [{ x: 266, y: 258, w: 1388, h: 166, d: .6 }] }) + cap("PRIORITIES", "Same tracks, live in the app", "Move the cutoff and watch every count update.", "", 1.2) + SRC },
+  { t: 74, d: 6, html: () => shot("20_triage", { dur: 6, s0: 1.08, s1: 1.14, oy: "80%", hl: [{ x: 1300, y: 880, w: 130, h: 190, d: .5 }] }) + cap("PEER-FAIR", "Compared only with towns as poor as you", "A rich city is never measured against a poor municipality.", "", 1) + SRC },
+
+  { t: 80, d: 3, html: () => `<div class="bg-grid"></div><div class="center step-card"><div class="kicker rise">Key feature 3</div><div class="w slam grad">FIX IT</div><div class="mid rise" style="animation-delay:.5s">A Case File for every town</div></div>` },
+  { t: 83, d: 7, html: () => shot("30_case_top", { dur: 7, s0: 1, s1: 1.05, oy: "20%", hl: [{ x: 266, y: 120, w: 640, h: 80, d: .6 }] }) + cap("CASE FILE", "Davao City: spent 22.3%", "Peers like it spent 79.0%. ₱740.59M sat unspent in FY2023.", "right", 1) + SRC },
+  { t: 90, d: 8, html: () => shot("30_case_top", { dur: 8, s0: 1.02, s1: 1.1, ox: "35%", oy: "60%", hl: [{ x: 274, y: 404, w: 908, h: 430, d: .4 }] }) + cap("RECOMMENDED ACTION", "Picked from the town's own numbers", "Joint DepEd–DILG–LSB clinic · lead office · due date · proof to collect · peer mentors", "right", 1) + SRC },
+  { t: 98, d: 5, html: () => `<div class="bg-grid"></div><div class="center"><div class="mid rise">One click on "Accept" and the case has…</div><div class="ticks" style="margin-top:50px">
+      <div class="tick pop" style="animation-delay:.4s">✅ an owner</div><div class="tick pop" style="animation-delay:1s">✅ a deadline</div><div class="tick pop" style="animation-delay:1.6s">✅ proof to collect</div><div class="tick pop" style="animation-delay:2.2s">✅ a permanent log</div></div></div>` },
+  { t: 103, d: 6, html: () => shot("30_case_top", { dur: 6, s0: 1.05, s1: 1.12, ox: "60%", oy: "75%", hl: [{ x: 820, y: 620, w: 350, h: 92, d: .4 }] }) + cap("CHECK FIRST", "No accusations. Verify first.", "Is the money saved for a school building the board approved? (RA 7160 Secs. 99, 100(c), 272)", "", .9) + SRC },
+  { t: 109, d: 6, html: () => shot("31_case_why", { dur: 6, s0: 1, s1: 1.08, oy: "30%" }) + cap("WHY IT WAS FLAGGED", "Every verdict explains itself", "…and says exactly what would change it.", "right", .6) + SRC },
+  { t: 115, d: 5, html: () => shot("34_case_record", { dur: 5, s0: 1.02, s1: 1.1, ox: "80%", oy: "30%", hl: [{ x: 1200, y: 0, w: 450, h: 470, d: .4 }] }) + cap("AUDIT TRAIL", "Every decision recorded", "Append-only history: entries can't be edited or deleted.", "", .8) + SRC },
+
+  { t: 120, d: 3, html: () => `<div class="bg-grid"></div><div class="center step-card"><div class="kicker rise">Key feature 4</div><div class="w slam grad">PLAN IT</div><div class="mid rise" style="animation-delay:.5s">Limited clinics? Compare before you choose.</div></div>` },
+  { t: 123, d: 7, html: () => shot("40_options", { dur: 7, s0: 1, s1: 1.08, oy: "55%", hl: [{ x: 272, y: 440, w: 1376, h: 240, d: .5 }] }) + cap("OPTIONS", "Three fair ways to use 40 clinics", "Most pesos · most poor towns · longest backlog, scored and recommended.", "", 1) + SRC },
+  { t: 130, d: 6, html: () => shot("52_memo", { dur: 6, s0: 1.02, s1: 1.1, oy: "60%", hl: [{ x: 292, y: 621, w: 1336, h: 68, d: .4 }] }) + cap("WARNINGS", "It tells you who you'd leave behind", "BARMM gets 0 clinics under every ranking. SEF-Guard flags it before you sign.", "top", .9) + SRC },
+  { t: 136, d: 6, html: () => shot("42_options_more2", { dur: 6, s0: 1, s1: 1.08, oy: "20%", hl: [{ x: 272, y: 40, w: 1376, h: 310, d: .5 }] }) + cap("COVERAGE CURVE", "24 clinics already cover 80%", "of the peso gap, so the rest can go to equity.", "", 1) + SRC },
+
+  { t: 142, d: 3, html: () => `<div class="bg-grid"></div><div class="center step-card"><div class="kicker rise">Key feature 5</div><div class="w slam grad">DECIDE IT</div><div class="mid rise" style="animation-delay:.5s">A memo written from the evidence</div></div>` },
+  { t: 145, d: 8, html: () => shot("52_memo", { dur: 8, s0: 1, s1: 1.06, oy: "40%", hl: [{ x: 280, y: 290, w: 1360, h: 330, d: .4 }, { x: 286, y: 936, w: 175, h: 40, d: 3, nodim: true }] }) + cap("DECISION MEMO", "Choice, trade-offs and reasons", "Who carries it out, then print or save as PDF.", "top", .8) + SRC },
+
+  { t: 153, d: 4, html: () => `<div class="bg-grid"></div><div class="center"><div class="kicker rise">Key feature 6</div><div class="big slam">Built for <span class="grad">everyone</span></div><div class="roles">
+      ${[["Citizens", "Is my town spending its school money?"], ["LGU & School Board", "How do we compare?"], ["DepEd", "Where do gaps meet?"], ["DILG", "Is this in line with peers?"], ["DBM", "Help spending, or more resources?"]].map((r, i) => `<div class="role pop" style="animation-delay:${.3 + i * .35}s">${r[0]}<div class="q">"${r[1]}"</div></div>`).join("")}</div></div>` },
+  ...[["61_public", "CITIZENS", "A plain-language town scorecard", "…plus questions to bring to the Local School Board."], ["64_lgu", "LGU & SCHOOL BOARD", "How do we compare with towns like ours?", "Peer benchmark and a printable one-page brief."], ["65_deped", "DEPED", "Learning gaps meet unspent SEF", "Regional learning context and the clinic list."], ["63_dilg", "DILG", "A peer-fair assessment sheet", "Labelled diagnostic only, never a pass/fail score."], ["62_dbm", "DBM & PLANNING", "Help spending, or more resources?", "Regions split by SEF use and learning need."]].map((r, i) => ({ t: 157 + i * 4, d: 4, html: () => shot(r[0], { dur: 4, s0: 1, s1: 1.07, oy: "25%" }) + cap(r[1], r[2], r[3], i % 2 ? "right" : "", .3) + SRC })),
+
+  { t: 177, d: 9, html: () => `<div class="bg-grid"></div><div class="center"><div class="kicker rise">Does it work?</div><div class="mid rise" style="margin-top:10px">Towns still stuck below 50% one year later (FY2024)</div><div class="bars">
+      <div class="bar" style="height:${37 * 11}px;background:linear-gradient(var(--red),#7f1d1d);animation-delay:.6s"><div class="v">37.0%</div><div class="k">flagged in FY2023</div></div>
+      <div class="bar" style="height:${8.8 * 11}px;background:linear-gradient(var(--green),#065f46);animation-delay:1s"><div class="v">8.8%</div><div class="k">not flagged</div></div></div>
+      <div class="big slam grad" style="margin-top:100px;animation-delay:3s">4.21× more likely</div></div><div class="src">Back-test of FY2023 flags on FY2024 BLGF data · 1,692 LGUs · predictive, not causal</div>` },
+  { t: 186, d: 8, html: () => `<div class="bg-grid"></div><div class="center"><div class="big rise" style="margin-bottom:40px">Accountability, built in.</div><div class="icons">
+      <div class="icon pop" style="animation-delay:.5s"><div class="e">👁️</div><div class="t">Citizens see it</div><div class="s">Plain-language public scorecards</div></div>
+      <div class="icon pop" style="animation-delay:1.2s"><div class="e">📋</div><div class="t">Someone owns it</div><div class="s">Named office, deadline, proof</div></div>
+      <div class="icon pop" style="animation-delay:1.9s"><div class="e">🔒</div><div class="t">Every step logged</div><div class="s">Append-only audit trail</div></div></div></div>` },
+  { t: 194, d: 10, html: () => `<div class="flash"></div><div class="bg-grid"></div><div class="center"><div class="coin-stage pop" style="width:260px;height:260px"><div class="ring" style="width:440px;height:440px;margin:-220px"></div><div class="coin"><img src="sef-guard-logo.png" alt=""><img src="sef-guard-logo.png" alt="" style="transform:rotateY(180deg)"></div></div>
+      <div class="huge serif rise" style="font-size:130px;margin-top:30px">SEF-Guard</div><div class="mid grad rise" style="animation-delay:.6s">Find the cause. Then fix it.</div>
+      <div class="mid rise" style="margin-top:40px;font-size:46px;animation-delay:1.2s">▶ sef-guard.vercel.app</div>
+      <div class="sub rise" style="animation-delay:1.8s">Team Liteops · Professional Track · ICARE 2026 Policy Hackathon<br>Open source (MIT) · github.com/zneright/icare2026-Liteops-SEF-Guard</div></div>` },
+];
+
+/* ===================== PLAYER ===================== */
+const stage = document.getElementById("stage");
+function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = `scale(${k}) translate(-50%,-50%)`; stage.style.transformOrigin = "0 0"; stage.style.left = "50%"; stage.style.top = "50%"; stage.style.transform = `translate(-50%,-50%) scale(${k})`; stage.style.transformOrigin = "center"; }
+addEventListener("resize", fit); fit();
+// preload images
+[...new Set(SCENES.flatMap((s) => (s.html().match(/shots\/[\w]+\.jpg/g) || [])))].forEach((u) => { const i = new Image(); i.src = u; });
+
+let cur = -1, bar;
+function render(i) {
+  cur = i; stage.innerHTML = "";
+  if (i < 0) return;
+  const el = document.createElement("div"); el.className = "scene"; el.innerHTML = SCENES[i].html(); stage.appendChild(el);
+  bar = document.createElement("div"); bar.className = "progress"; stage.appendChild(bar);
+  SCENES[i].run?.(el);
+}
+function frame() {
+  const t = songTime();
+  let i = SCENES.findIndex((s) => t >= s.t && t < s.t + s.d);
+  if (t >= TOTAL) i = SCENES.length - 1;
+  if (i !== cur) render(i);
+  if (bar) bar.style.width = `${Math.min(100, (t / TOTAL) * 100)}%`;
+  requestAnimationFrame(frame);
+}
+function play(from) {
+  ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+  NOISE = NOISE || noiseBuf();
+  if (master) master.disconnect();
+  paused = false; cur = -1; startMusic(from); requestAnimationFrame(frame);
+}
+document.getElementById("go").onclick = async () => {
+  document.getElementById("start").remove(); document.body.classList.add("playing");
+  try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
+  setTimeout(fit, 300);
+  const q = parseFloat(new URLSearchParams(location.search).get("t") || "0");
+  play(isFinite(q) ? q : 0);
+};
+addEventListener("keydown", (e) => {
+  if (!ctx) return;
+  if (e.key === "r" || e.key === "R") { play(0); }
+  if (e.key === " ") { e.preventDefault(); if (!paused) { pausedAt = songTime(); paused = true; ctx.suspend(); } else { ctx.resume(); paused = false; } }
+});
+</script>
+</body>
+</html>
