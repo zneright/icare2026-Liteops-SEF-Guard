@@ -147,6 +147,8 @@ export function MissionGuide({
     else if (rect.top - PAD - cardH - 12 > 0) cardStyle = { left, top: rect.top - PAD - cardH - 12 };
     else cardStyle = { left: Math.max(12, window.innerWidth - w - 24), bottom: 24 };
   }
+  // Phones: the card sits above the bottom step bar, full width.
+  if (typeof window !== "undefined" && window.innerWidth < 768) cardStyle = { left: 12, right: 12, bottom: 72 };
 
   const stepNo = ({ map: 1, triage: 2, case: 2, planner: 3, lab: 4 } as const)[stop.tab];
 
@@ -171,14 +173,14 @@ export function MissionGuide({
         <div aria-hidden="true" className="fixed inset-0 bg-[#030812]/60" />
       )}
 
-      <div className="fixed w-[360px] transition-[left,top] duration-500 ease-out [perspective:1100px]" style={cardStyle}>
+      <div className="fixed w-[min(360px,calc(100vw-24px))] transition-[left,top] duration-500 ease-out [perspective:1100px]" style={cardStyle}>
       <div
         ref={cardRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="false"
         aria-label="Guided tour"
-        className="glass-strong sef-guide-card-3d w-[360px] p-4 text-ink outline-none"
+        className="glass-strong sef-guide-card-3d max-h-[70dvh] w-full overflow-y-auto p-4 text-ink outline-none"
         key={idx}
       >
         <div className="flex items-start justify-between gap-2">

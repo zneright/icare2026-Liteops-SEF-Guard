@@ -678,7 +678,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.queryByLabelText("What SEF-Guard DSS Does")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Replay Guided 3D Tour/i })).not.toBeInTheDocument();
     expect(screen.getByText(/NAMRIA \/ PSA \/ UN OCHA/i)).toBeInTheDocument();
-    expect(screen.getByLabelText("Region colour legend")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Region colour legend")).toBeInTheDocument();
     expect(getExecutionSeverity(30, 50).hex).toBe(SEVERITY_5STEP_HEX[0]);
     expect(getExecutionSeverity(95, 50).hex).toBe(SEVERITY_5STEP_HEX[4]);
     expect(getSeverity5Step(41, [40, 44, 47, 50]).hex).toBe(SEVERITY_5STEP_HEX[1]);
@@ -869,7 +869,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
         })
       )
     );
-    await waitFor(() => expect(screen.getByText("Cases: 1 active")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Open cases (1 active)" })).toBeInTheDocument());
     await waitFor(() => expect(screen.getByText(MOCK_CASE.case_id)).toBeInTheDocument());
     expect(screen.getByRole("button", { name: /Mark: Verifying records/i })).toBeInTheDocument();
 

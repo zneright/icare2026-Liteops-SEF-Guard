@@ -72,10 +72,10 @@ function RulesChip({ rules }: { rules: ShellRules }) {
         } hover:border-white/40`}
       >
         <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-        <span className="hidden md:inline">Rules:</span> &lt;{rules.execThreshold}% · GA ≥{rules.gaThreshold}%
+        <span className="hidden md:inline">Rules:</span> &lt;{rules.execThreshold}%<span className="hidden sm:inline"> · GA ≥{rules.gaThreshold}%</span>
       </button>
       {open && (
-        <div role="dialog" aria-label="Rule settings" className="glass-strong absolute right-0 top-9 z-50 w-72 p-3 text-xs text-ink">
+        <div role="dialog" aria-label="Rule settings" className="glass-strong fixed right-2 top-14 z-50 w-[min(18rem,calc(100vw-1rem))] p-3 text-xs text-ink sm:absolute sm:right-0 sm:top-9">
           <div className="kicker">Rule settings · rulebook v1</div>
           <p className="mt-1 text-[11px] leading-snug text-ink-muted">
             One setting for every step: the map, triage tracks, case files, the clinic plan and the PDFs all use these cutoffs.
@@ -157,13 +157,13 @@ export function ApplicationShell({
       {!isFullBleedMap && <MapBackdrop />}
 
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1320]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-14 max-w-[1680px] items-center justify-between gap-4 px-4 lg:px-6">
+        <div className="mx-auto flex h-14 max-w-[1680px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-5">
             <button
               type="button"
               aria-label="Toggle navigation menu"
               onClick={() => setMobileOpen((v) => !v)}
-              className="p-1 text-slate-300 hover:text-white md:hidden"
+              className="hidden p-1 text-slate-300 hover:text-white"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -236,7 +236,7 @@ export function ApplicationShell({
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 text-xs">
+          <div className="flex shrink-0 items-center gap-1.5 text-xs sm:gap-2">
             {context && (
               <div
                 className="hidden max-w-[260px] items-center gap-1 rounded-full border border-white/10 bg-white/5 py-0.5 pl-1 pr-1 lg:flex"
@@ -294,7 +294,8 @@ export function ApplicationShell({
                 }`}
               >
                 <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                Cases: {activeCaseCount} active
+                <span className="hidden sm:inline">Cases:</span> {activeCaseCount}
+                <span className="hidden sm:inline">active</span>
               </button>
             )}
 
@@ -349,9 +350,9 @@ export function ApplicationShell({
       )}
 
       {isFullBleedMap ? (
-        <main className="relative h-[calc(100vh-58px)] w-full overflow-hidden bg-[#050B16]">{children}</main>
+        <main className="relative h-[calc(100dvh-58px-60px)] w-full overflow-hidden bg-[#050B16] md:h-[calc(100vh-58px)]">{children}</main>
       ) : (
-        <main className="relative z-10 mx-auto max-w-[1440px] px-4 py-6 lg:px-8">
+        <main className="relative z-10 mx-auto max-w-[1440px] px-3 pb-24 pt-5 sm:px-4 md:py-6 lg:px-8">
           {showContextTrail && (
             <div
               aria-label="Navigation context trail"
@@ -447,6 +448,33 @@ export function ApplicationShell({
           </footer>
         </main>
       )}
+      {/* Phones: the four steps as a bottom tab bar */}
+      <nav
+        aria-label="Steps"
+        className="fixed inset-x-0 bottom-0 z-40 grid h-[60px] grid-cols-4 border-t border-white/10 bg-[#0B1320]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      >
+        {NAV_TABS.map((tab) => {
+          const on = stepTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onSelectTab(tab.id)}
+              aria-current={activeTab === tab.id ? "page" : undefined}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${on ? "text-teal" : "text-slate-400"}`}
+            >
+              <span
+                className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${
+                  on ? "bg-teal text-canvas shadow-glow" : "bg-white/5 ring-1 ring-white/10"
+                }`}
+              >
+                {tab.step}
+              </span>
+              {tab.label}
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

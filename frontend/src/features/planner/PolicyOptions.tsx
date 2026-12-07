@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, Scale } from "lucide-react";
 import { api } from "../../lib/api";
+import { useIsMobile } from "../../lib/useIsMobile";
 import { formatPct, formatPhpCompact } from "../../lib/format";
 import type { ClinicPlanResponse, PlanQueryParams, PlanRule } from "../../types/api";
 
@@ -106,6 +107,7 @@ export function PolicyOptions({
   chosenId: PolicyOption["id"] | null;
   onChoose: (option: PolicyOption, plans: Record<PolicyOption["id"], ClinicPlanResponse>) => void;
 }) {
+  const isMobile = useIsMobile();
   const [plans, setPlans] = useState<Record<PolicyOption["id"], ClinicPlanResponse> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const key = JSON.stringify(base);
@@ -152,10 +154,48 @@ export function PolicyOptions({
       </div>
 
       {error ? (
-        <p className="mt-3 text-xs text-coral">{error}</p>
+        <p className="mt-3 text-xs text-coral" title={error}>
+          Could not compare the options right now. If you run the API yourself, restart it so it has the latest ranking
+          rules, then reload this page.
+        </p>
       ) : !metrics ? (
         <p className="mt-3 text-xs text-ink-muted">Comparing the three options…</p>
       ) : (
+        <>
+        {/* Phones: one card per option */}
+        {isMobile ? (
+        <div className="mt-4 space-y-3">
+          {POLICY_OPTIONS.map((o) => (
+            <div key={o.id} className={`rounded-2xl border p-3 ${activeId === o.id ? "border-teal/60 bg-teal/10" : "border-white/10 bg-white/[0.03]"}`}>
+              <div className="text-sm font-semibold text-ink">{o.label}</div>
+              <div className="mt-0.5 text-[11px] leading-snug text-ink-muted">{o.plainWhy}</div>
+              <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px]">
+                {ROWS.map((row) => (
+                  <div key={row.key} className="contents">
+                    <dt className="text-ink-muted">{row.label}</dt>
+                    <dd className="text-right font-semibold tabular-nums text-ink">{row.fmt(metrics[o.id])}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-2.5">
+                {chosenId === o.id ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-forest/20 px-3 py-1.5 text-[11px] font-semibold text-forest">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Chosen
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => plans && onChoose(o, plans)}
+                    className="w-full rounded-full bg-gradient-to-r from-teal to-sky px-3 py-2 text-xs font-semibold text-canvas shadow-glow"
+                  >
+                    Choose {o.short}
+                  </button>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+        ) : (
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-xs">
             <thead>
@@ -222,6 +262,8 @@ export function PolicyOptions({
             the order changes.
           </p>
         </div>
+        )}
+        </>
       )}
     </section>
   );

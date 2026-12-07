@@ -27,6 +27,7 @@ import { RegionalIntelligencePanel } from "./RegionalIntelligencePanel";
 import { TerrainLguMap, TRACK_HEX, type Basemap, type HeightBy } from "./TerrainLguMap";
 import type { TourCameraTarget } from "./mapCamera";
 import { markBoot } from "../../lib/boot";
+import { useIsMobile } from "../../lib/useIsMobile";
 
 const REGIONS = [
   "BARMM", "CAR", "NCR", "Region I", "Region II", "Region III", "Region IV-A",
@@ -189,8 +190,20 @@ export function GisDssWorkbenchView({
   const [planOverlay, setPlanOverlay] = useState(false);
   const [planIds, setPlanIds] = useState<Set<string> | null>(null);
 
-  const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
+  // Phones: one bottom sheet at a time (controls or queue), both closed at first so the map shows.
+  const isMobile = useIsMobile();
+  const [leftOpenState, setLeftOpenState] = useState(!isMobile);
+  const [rightOpenState, setRightOpenState] = useState(!isMobile);
+  const leftOpen = leftOpenState;
+  const rightOpen = rightOpenState;
+  const setLeftOpen = (v: boolean) => {
+    setLeftOpenState(v);
+    if (v && isMobile) setRightOpenState(false);
+  };
+  const setRightOpen = (v: boolean) => {
+    setRightOpenState(v);
+    if (v && isMobile) setLeftOpenState(false);
+  };
 
   const effectiveLeftOpen = leftOpen;
   const effectiveRightOpen = rightOpen;
@@ -410,11 +423,11 @@ export function GisDssWorkbenchView({
       </div>
 
       {/* ================= LEFT PANEL ================= */}
-      <div className="pointer-events-none absolute left-4 top-4 z-20 flex items-start">
+      <div className="pointer-events-none absolute inset-x-2 bottom-2 z-30 flex items-end md:inset-x-auto md:bottom-auto md:left-4 md:top-4 md:z-20 md:items-start">
         <aside
           aria-label="Analysis Criteria and Filter HUD"
           aria-hidden={!effectiveLeftOpen}
-          className={`max-h-[calc(100vh-195px)] w-[340px] origin-top-left overflow-y-auto rounded-2xl border bg-[#0B1320]/94 p-4 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${SLIM_SCROLLBAR} ${idleBorder} ${effectiveLeftOpen
+          className={`max-h-[62dvh] w-full origin-bottom md:max-h-[calc(100vh-195px)] md:w-[340px] md:origin-top-left overflow-y-auto rounded-2xl border bg-[#0B1320]/94 p-4 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${SLIM_SCROLLBAR} ${idleBorder} ${effectiveLeftOpen
               ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
               : "pointer-events-none invisible -translate-x-8 scale-95 opacity-0 blur-sm"
             }`}
@@ -853,7 +866,7 @@ export function GisDssWorkbenchView({
             type="button"
             onClick={() => setLeftOpen(true)}
             aria-label="Expand left command panel"
-            className="sef-guide-in pointer-events-auto absolute left-0 top-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#070F1D]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-px hover:border-teal-300/60 hover:bg-slate-800/90"
+            className="sef-guide-in pointer-events-auto absolute bottom-0 left-0 inline-flex md:bottom-auto md:top-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#070F1D]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-px hover:border-teal-300/60 hover:bg-slate-800/90"
           >
             <SlidersHorizontal className="h-3.5 w-3.5 text-teal-300" />
             Controls
@@ -863,12 +876,12 @@ export function GisDssWorkbenchView({
       </div>
 
       {/* ================= RIGHT PANEL ================= */}
-      <div className="pointer-events-none absolute right-4 top-4 z-20 flex items-start justify-end">
+      <div className="pointer-events-none absolute inset-x-2 bottom-2 z-30 flex items-end justify-end md:inset-x-auto md:bottom-auto md:right-4 md:top-4 md:z-20 md:items-start">
         <aside
           aria-label="Triage Queue"
           data-tour="map-queue"
           aria-hidden={!effectiveRightOpen}
-          className={`flex max-h-[calc(100vh-110px)] w-[368px] origin-top-right flex-col overflow-hidden rounded-2xl border bg-[#0B1320]/94 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${idleBorder} ${effectiveRightOpen
+          className={`flex max-h-[62dvh] w-full origin-bottom md:max-h-[calc(100vh-110px)] md:w-[368px] md:origin-top-right flex-col overflow-hidden rounded-2xl border bg-[#0B1320]/94 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${idleBorder} ${effectiveRightOpen
               ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
               : "pointer-events-none invisible translate-x-8 scale-95 opacity-0 blur-sm"
             }`}
@@ -1042,7 +1055,7 @@ export function GisDssWorkbenchView({
             type="button"
             onClick={() => setRightOpen(true)}
             aria-label="Expand triage queue panel"
-            className="sef-guide-in pointer-events-auto absolute right-0 top-0 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#070F1D]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-px hover:border-teal-300/60 hover:bg-slate-800/90"
+            className="sef-guide-in pointer-events-auto absolute bottom-0 right-0 inline-flex md:bottom-auto md:top-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#070F1D]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-px hover:border-teal-300/60 hover:bg-slate-800/90"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Queue ({lguData ? formatCount(lguData.total) : "…"})

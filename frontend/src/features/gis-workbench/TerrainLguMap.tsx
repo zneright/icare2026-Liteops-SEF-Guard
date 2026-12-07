@@ -728,7 +728,7 @@ export function TerrainLguMap({
         </>
       )}
 
-      <div className="pointer-events-none absolute bottom-1 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap text-[9px] text-slate-500">
+      <div className="pointer-events-none absolute bottom-1 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap text-[9px] text-slate-500 md:block">
         {MAP_CREDITS}{tilesFailed ? " · tiles offline: showing SEF-Guard shapes only" : ""}
       </div>
     </div>

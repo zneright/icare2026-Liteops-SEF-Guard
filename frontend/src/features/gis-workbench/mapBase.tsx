@@ -135,7 +135,7 @@ export function MapDock({
   onNorth: () => void;
 }) {
   return (
-    <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/10 bg-[#070F1D]/85 p-1 text-[11px] shadow-glass backdrop-blur-xl">
+    <div className="absolute left-2 right-2 top-2 z-20 flex items-center gap-1 overflow-x-auto whitespace-nowrap rounded-full md:bottom-6 md:left-1/2 md:right-auto md:top-auto md:-translate-x-1/2 md:overflow-visible border border-white/10 bg-[#070F1D]/85 p-1 text-[11px] shadow-glass backdrop-blur-xl">
       {(Object.keys(MAP_PRESETS) as MapPresetId[]).map((id) => (
         <button
           key={id}
