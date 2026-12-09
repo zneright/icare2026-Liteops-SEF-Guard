@@ -289,6 +289,7 @@ def options_for(triage: dict[str, Any], recommended_id: str | None = None) -> li
             else "Addresses LSB budgeting and procurement bottlenecks behind low execution."
         ),
         "peer_mentoring": "Lower-cost alternative to a clinic; works best for small, first-time execution lags.",
+        "confirm_timing": "Closes the case without a clinic if the SEF books show the balance was paid or committed the next year.",
         "reporting_reconciliation": (
             f"Makes {fmt_php((triage['ga_share_pct'] or 0) / 100.0 * triage['expenditures_php'])} of "
             "General Administration spending visible by school category."
@@ -424,6 +425,9 @@ def recommend(
         and mentors
     ):
         option_id = "peer_mentoring"
+    tv = (timing or {}).get("verdict")
+    if track == "hold_clinic" and tv == "mostly_timing":
+        option_id = "confirm_timing"
     opt = rb["options"][option_id]
 
     why: list[str] = []
@@ -443,6 +447,8 @@ def recommend(
         )
     elif option_id == "joint_clinic":
         why.append("The lag is repeated, deep or large in pesos, so a joint clinic with DepEd, DILG and the LSB is warranted over mentoring.")
+    elif option_id == "confirm_timing":
+        why.append("The next year's spending covers most of the gap, so confirm late payment from the SEF books before any clinic.")
     elif option_id == "verify_filing":
         why.append("The figures may be a filing gap, not a spending gap; confirm them before any clinic.")
     elif option_id == "reporting_reconciliation":
@@ -450,7 +456,9 @@ def recommend(
     elif option_id == "routine_monitoring":
         why.append("No rule is triggered; keep it in the regular review.")
 
-    if track == "hold_clinic" and peer is not None:
+    if option_id == "confirm_timing":
+        target = "SEF books show the FY2023 balance was paid or committed in FY2024; otherwise a clinic opens."
+    elif track == "hold_clinic" and peer is not None:
         target_pct = max(peer, cutoff)
         target = f"FY2024 SEF execution at or above {target_pct:.0f}% (peer median or cutoff, whichever is higher)."
     elif track == "check_filing":
@@ -460,7 +468,6 @@ def recommend(
     else:
         target = "Stays above the cutoff in the next reporting year."
 
-    tv = (timing or {}).get("verdict")
     if track in ("hold_clinic", "check_filing") and timing and tv not in (None, "unknown", "not_applicable"):
         if tv == "not_timing":
             why.append(
@@ -479,7 +486,7 @@ def recommend(
                 "Confirm with the SEF books and close the case if they agree."
             )
     if tv == "mostly_timing" and track == "hold_clinic":
-        confidence, conf_why = "low", "The next year's figures suggest late payment; confirm with the SEF books first."
+        confidence, conf_why = "medium", "The next year's figures suggest late payment; the SEF books confirm it."
     elif years_eval >= 3 and track != "check_filing":
         confidence, conf_why = "high", "Three years of filings agree."
     elif years_eval >= 2:

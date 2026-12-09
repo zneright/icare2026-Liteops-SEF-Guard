@@ -4,6 +4,37 @@ Short answer first, then the support. Every figure comes from the BLGF SEF data 
 
 ---
 
+### A. "What does the DSS actually decide?"
+**Short answer:** Three decisions. What each LGU needs, who gets a clinic first, and the final plan to approve.
+
+**Support:**
+- **Decision 1 (every LGU):** four yes/no questions, in order.
+  - Is the report complete? If not, verify the report (127 LGUs).
+  - Did it spend at least 50%? If yes, fix the report categories (611) or keep monitoring (677).
+  - Was the money just spent the next year? If yes, confirm from the books and close (35).
+  - Is it a small, first-time gap? If yes, peer mentoring (38). If not, an SEF Help Clinic (**227 LGUs, ₱10.58B**).
+- **Decision 2:** with 40 clinics, three fair rankings are compared side by side. The office picks one and records why.
+- **Decision 3:** one page with the action for all 1,715 LGUs, who leads, how long, the proof and the success test. It prints as the decision memo.
+
+### B. "Is the clinic still needed?"
+**Short answer:** Yes, but only for the 227 LGUs whose money is really stuck, not for all 300 low spenders.
+
+**Support:**
+- 35 LGUs are explained by next-year spending, so they get a books check and close.
+- 38 have small, first-time gaps, so they get peer mentoring.
+- The other 227 hold ₱10.58B that was not spent the next year either.
+- SEF can't be moved (RA 7160 Secs. 309, 336), so the only fix is helping that LGU's school board spend it.
+- Clinic step 1 still re-checks the books and can close the case.
+
+### C. "What is your final decision?"
+**Short answer:** Act on every LGU's result, and run 40 clinics in the first cycle. Judge success against the next BLGF year.
+
+**Support:**
+- The 40 clinics are picked by ranking B (furthest below poverty peers), which the system recommends for a balanced objective. It reaches 26 municipalities, 36 chronic LGUs, 14 regions and ₱3.31B of the gap.
+- BARMM's 4 clinic LGUs are planned separately, since no ranking reaches them. The other 187 follow in the next cycles.
+- The SEF balance lines are published. Scale-up is decided only after the peer comparison.
+- 40 clinics take 400 person-days.
+
 ### 1. "Some of it was spent the next year, or recorded after December."
 **Short answer:** We tested that. Only about 2% of the money came back the next year.
 
@@ -39,7 +70,7 @@ Short answer first, then the support. Every figure comes from the BLGF SEF data 
 - Of the 300 Hold-clinic LGUs, **228 are "not timing," holding ₱10.58B (96%)**. 35 are "mostly timing" (₱0.32B) and 36 "partly timing."
 
 ### 5. "What does the clinic actually do?" (simple version)
-**Short answer:** A 60–90 day help session for an LGU whose school money is stuck. It is not a punishment and not a new office.
+**Short answer:** The SEF Help Clinic is a 90-day help session for an LGU whose school money is stuck. It is not a punishment and not a new office.
 
 | Step | What happens |
 |---|---|

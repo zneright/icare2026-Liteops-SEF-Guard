@@ -33,9 +33,9 @@ export interface NavTab {
 
 export const NAV_TABS: NavTab[] = [
   { id: "map", step: 1, label: "Situation", verb: "Where is the gap?", hint: "Where SEF money sits unspent, by LGU and by region, on one 3D terrain map" },
-  { id: "triage", step: 2, label: "Priorities", verb: "Who needs what?", hint: "Every LGU on one of four rulebook tracks; open any LGU's case file from here" },
-  { id: "planner", step: 3, label: "Options", verb: "Which policy option?", hint: "Compare ranking options for the clinics you can run, see who is reached and who waits, choose one" },
-  { id: "lab", step: 4, label: "Decide & Export", verb: "What do we decide?", hint: "Decision memo with the chosen option, alternatives and caveats, plus the evidence and downloads" },
+  { id: "triage", step: 2, label: "Priorities", verb: "Decision 1", hint: "Every LGU answers four questions and ends at one action; open any LGU's case file to see its path and approve it" },
+  { id: "planner", step: 3, label: "Options", verb: "Decision 2", hint: "Only LGUs whose money is really stuck need a clinic; compare three fair ways to pick them and choose one" },
+  { id: "lab", step: 4, label: "Decide & Export", verb: "Decision 3", hint: "One page with the action for every LGU, the clinics this cycle, who leads, and how success is checked; print it as the memo" },
 ];
 
 const TRACK_DOT: Record<TrackId, string> = {
@@ -447,7 +447,7 @@ export function ApplicationShell({
                   <div className="mt-0.5 font-medium text-ink">
                     {activeTab === "case" ? "Case File" : curr.label}:{" "}
                     <span className="font-normal text-ink-muted">
-                      {activeTab === "case" ? "Verdict, evidence, options, and the decision your office records for this LGU" : curr.hint}
+                      {activeTab === "case" ? "Decision 1 for this LGU: the action, how it was reached, the numbers, and the case your office records" : curr.hint}
                     </span>
                   </div>
                 </div>

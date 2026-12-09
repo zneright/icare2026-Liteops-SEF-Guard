@@ -15,8 +15,11 @@ def test_plan_respects_capacity_and_ordering(api_client: TestClient) -> None:
     plan = api_client.get("/api/dss/plan", params={"clinics": 40}).json()
     s = plan["summary"]
     assert s["selected_lgus"] == 40 == len(plan["selected"])
-    assert s["eligible_lgus"] == 300  # Hold clinic track at the default 50% cutoff
-    assert s["waiting_lgus"] == 260
+    # Hold clinic track (300) minus 38 peer-mentoring and 35 confirm-late-payment decisions
+    assert s["hold_clinic_lgus"] == 300
+    assert s["routed_without_clinic"] == {"peer_mentoring": 38, "confirm_timing": 35}
+    assert s["eligible_lgus"] == 227
+    assert s["waiting_lgus"] == 187
     assert all(r["track"] == "hold_clinic" for r in plan["selected"])
     assert [r["rank"] for r in plan["selected"]] == list(range(1, 41))
     # Default: urgent first, then peso gap to poverty peers

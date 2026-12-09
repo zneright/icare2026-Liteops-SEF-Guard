@@ -240,7 +240,7 @@ export function GuideMock({ kind }: { kind: GuideMockKind }) {
       return (
         <Frame caption="Example memo · stays on your computer">
           <div className="rounded-md bg-[#F8FAFC] p-2 text-[9px] leading-snug text-slate-800">
-            <div className="font-serif text-[11px] font-bold">Decision memo: SEF spending clinics</div>
+            <div className="font-serif text-[11px] font-bold">Final decision: SEF action plan</div>
             <div className="mt-1 border-l-2 border-teal-600 bg-teal-50 px-1.5 py-0.5">
               Run <b>40</b> clinics using <b>B · Equity</b>.
             </div>

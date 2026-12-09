@@ -19,6 +19,7 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from backend.dss.cases import STATUSES, CaseConflictError, CaseError, CaseStore
+from backend.dss.decision import decision_flow, decision_path
 from backend.dss.planner import PRIORITY_RULES, build_plan, plan_curve
 from backend.dss.rulebook import load_rulebook
 from backend.dss.triage import SORT_KEYS, counterfactuals, options_for, recommend, sensitivity, summarize, triage_all, triage_record
@@ -153,6 +154,7 @@ def get_lgu_triage(
         "track_definition": rb["tracks"][t["track"]],
         "counterfactuals": counterfactuals(rec, t, exec_thr, ga_thr),
         "recommendation": rec_action,
+        "decision_path": decision_path(t, timing if t["track"] == "hold_clinic" else None, rec_action, exec_thr, ga_thr),
         "options": options_for(t, rec_action["option_id"]),
         "cases": _cases(request).list(lgu_id=lgu_id),
         "safeguards": rb["safeguards"],
@@ -171,6 +173,17 @@ def get_timing(request: Request, exec_threshold_pct: float | None = ExecQ) -> di
     out = catch_up_table(_records(request), exec_thr)
     out["hold_clinic"] = hold_clinic_timing_summary(_records(request), exec_thr, ga_thr)
     return out
+
+
+@router.get("/dss/decision-flow")
+def get_decision_flow(
+    request: Request,
+    exec_threshold_pct: float | None = ExecQ,
+    ga_threshold_pct: float | None = GaQ,
+) -> dict[str, Any]:
+    """Decision 1 for every LGU: how many LGUs and pesos end at each action."""
+    exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
+    return decision_flow(_records(request), exec_thr, ga_thr)
 
 
 @router.get("/dss/legal")

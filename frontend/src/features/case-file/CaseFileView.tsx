@@ -1,6 +1,6 @@
-/** Step 3 — LGU Case File.
- * A. Verdict (track, reason, what would change it)  B. Evidence  C. Options
- * D. Human decision (case record)  E. Append-only audit trail.
+/** LGU Case File: Decision 1, "what does this LGU need?".
+ * 1. The decision  2. How we decided (four questions)  3. The numbers
+ * 4. Record it (case record)  5. Append-only audit trail.
  * Model output comes from GET /api/dss/triage/lgu/{id}; decisions go to /api/cases. */
 
 import { useEffect, useMemo, useState } from "react";
@@ -15,13 +15,15 @@ import type {
   CaseStatus,
   LGUDetailResponse,
   LguTriageResponse,
+  DecisionPath,
   Recommendation,
   TriageItem,
 } from "../../types/api";
 import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from "../../components/ui/Primitives";
 import { TRACK_COLOR } from "../../components/charts/chartTheme";
 import { ExecutionHistoryChart, PeerStrip } from "./EvidenceCharts";
-import { ClinicPanel, InterLocalPanel, LegalBasisPanel, TimingPanel } from "./TimingAndLaw";
+import { ClinicPanel, LegalBasisPanel, TimingPanel } from "./TimingAndLaw";
+import { DecisionPathCard, KIND_STYLE } from "./DecisionPathCard";
 import { STATUS_LABELS, STATUS_TRANSITIONS, TRACK_META, humanizeId, isActiveCase } from "../triage/trackMeta";
 
 const DEFAULT_CHECKS = [
@@ -371,17 +373,17 @@ export function CaseFileView({
       <section aria-label="What is a Case File" className="mb-5 rounded-2xl border border-sky/30 bg-sky/10 p-4 text-xs text-ink">
         <div className="font-semibold">What is this page?</div>
         <p className="mt-0.5 text-ink-muted">
-          A Case File is one LGU's page. It shows why the LGU was flagged, the numbers behind it, what can be done about
-          it, and the decision an office records, so that follow-up has a name, a date and proof. Being flagged is a
-          prompt to check, never a finding of wrongdoing.
+          One LGU, one question: <strong>what does this LGU need?</strong> SEF-Guard asks the same four questions of every
+          LGU and ends at one action. An office then accepts it or picks another, and the case is tracked to the end.
+          Being flagged is a prompt to check, never a finding of wrongdoing.
         </p>
         <ol className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-5">
           {[
-            ["A", "Why it was flagged"],
-            ["B", "The numbers"],
-            ["C", "What can be done"],
-            ["D", ROLE_CAN.recordDecisions(role) ? "Record the decision" : "What has been decided"],
-            ["E", "History of changes"],
+            ["1", "The decision"],
+            ["2", "How we decided"],
+            ["3", "The numbers"],
+            ["4", ROLE_CAN.recordDecisions(role) ? "Record it" : "What has been decided"],
+            ["5", "History of changes"],
           ].map(([l, t]) => (
             <li key={l} className="rounded-lg bg-canvas/50 px-2 py-1">
               <strong className="text-teal">{l}</strong> {t}
@@ -398,59 +400,27 @@ export function CaseFileView({
           {data.recommendation && (
             <RecommendedAction
               rec={data.recommendation}
+              path={data.decision_path}
+              urgent={t.urgency === "urgent"}
+              chronicWindow={t.chronic.is_chronic ? t.chronic.window : null}
               activeCase={activeCase}
               saving={saving}
               readOnly={!ROLE_CAN.recordDecisions(role)}
               onAccept={() => void acceptRecommendation()}
             />
           )}
-          {/* A. Verdict */}
-          <section aria-label="Verdict" data-tour="case-verdict" className={`relative overflow-hidden rounded-2xl border bg-surface/80 p-5 shadow-glass backdrop-blur ${meta.card}`}>
-            <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1 ${meta.dot}`} />
-            <span aria-hidden="true" className={`pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-15 blur-3xl ${meta.dot}`} />
-            <SectionTitle letter="A" title="Why it was flagged" hint="the rulebook's verdict, not a score or an accusation" />
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded border px-2.5 py-1 text-sm font-bold ${meta.badge}`}>{meta.label}</span>
-              {t.urgency === "urgent" && (
-                <span className="inline-flex items-center gap-1 rounded bg-coral px-2 py-1 text-xs font-bold text-canvas">
-                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Urgent
-                </span>
-              )}
-              {t.chronic.is_chronic && (
-                <span className="inline-flex items-center gap-1 rounded border border-earth/30 bg-earth-tint px-2 py-1 text-xs font-semibold text-earth">
-                  <History className="h-3.5 w-3.5" aria-hidden="true" /> Chronic {t.chronic.window}
-                </span>
-              )}
-            </div>
-            <p className="mt-3 text-sm font-medium text-ink">{data.track_definition.verb}</p>
-            <p className="mt-1 text-sm leading-relaxed text-ink">{t.reason}</p>
-            {t.trigger_labels.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {t.trigger_labels.map((l) => (
-                  <span key={l} className="rounded-full border border-border bg-canvas px-2 py-0.5 text-[11px] text-ink">{l}</span>
-                ))}
-              </div>
-            )}
-            {data.counterfactuals.length > 0 && (
-              <div className="mt-4 rounded border border-border bg-canvas p-3">
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">What would change this verdict</div>
-                <ul className="mt-1.5 space-y-1.5">
-                  {data.counterfactuals.map((cf) => (
-                    <li key={cf.change} className="text-xs leading-relaxed text-ink">
-                      {cf.text}{" "}
-                      <span className={`rounded border px-1 py-0 text-[10px] font-semibold ${TRACK_META[cf.new_track].badge}`}>
-                        → {TRACK_META[cf.new_track].label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </section>
+          {data.decision_path ? (
+            <DecisionPathCard path={data.decision_path} counterfactuals={data.counterfactuals} />
+          ) : (
+            <section aria-label="Verdict" className={`glass p-5 ${meta.card}`}>
+              <SectionTitle letter="2" title="Why it was flagged" />
+              <p className="text-sm text-ink">{t.reason}</p>
+            </section>
+          )}
 
           {/* B. Evidence */}
           <section aria-label="Evidence" data-tour="case-evidence" className="glass p-5">
-            <SectionTitle letter="B" title="The numbers" hint="what the LGU filed with BLGF (FY2018–2025), compared with PSA 2023 poverty peers" />
+            <SectionTitle letter="3" title="The numbers" hint="what the LGU filed with BLGF (FY2018–2025), compared with PSA 2023 poverty peers" />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <Fact
                 label="FY2023 execution"
@@ -512,11 +482,20 @@ export function CaseFileView({
             </details>
           </section>
 
-          {data.timing && <TimingPanel timing={data.timing} benchmarks={data.benchmarks} execThreshold={execThreshold} />}
+          {data.timing && t.track === "hold_clinic" && (
+            <TimingPanel timing={data.timing} benchmarks={data.benchmarks} execThreshold={execThreshold} />
+          )}
 
-          {/* C. Options */}
-          <section aria-label="Options" className="glass p-5">
-            <SectionTitle letter="C" title="What can be done" hint="the recommended action is picked from this LGU's numbers; another can be chosen" />
+          {data.clinic_protocol && data.recommendation?.option_id === "joint_clinic" && (
+            <ClinicPanel protocol={data.clinic_protocol} applies />
+          )}
+
+          {/* Other actions */}
+          <details aria-label="Options" className="glass group p-5">
+            <summary className="cursor-pointer text-sm font-semibold text-ink marker:text-teal">
+              Choose a different action instead <span className="text-[11px] font-normal text-ink-muted">({options.length} allowed for this track; the recommended one is marked)</span>
+            </summary>
+            <div className="mt-3">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {options.map((o) => {
                 const selected = o.option_id === chosenOption;
@@ -553,18 +532,15 @@ export function CaseFileView({
                 );
               })}
             </div>
-          </section>
-          {data.clinic_protocol && (
-            <ClinicPanel protocol={data.clinic_protocol} applies={t.track === "hold_clinic" || t.track === "check_filing"} />
-          )}
-          {data.inter_local && <InterLocalPanel note={data.inter_local} />}
+            </div>
+          </details>
         </div>
 
         <div className="space-y-5">
           {/* D. Decision */}
           {!ROLE_CAN.recordDecisions(role) ? (
             <section aria-label="Decision" className="glass p-5">
-              <SectionTitle letter="D" title="What has been decided" />
+              <SectionTitle letter="4" title="What has been decided" />
               {activeCase ? (
                 <p className="text-xs text-ink">
                   A review is open: <strong>{chosen?.title ?? humanizeId(activeCase.chosen_option)}</strong>, led by{" "}
@@ -581,7 +557,7 @@ export function CaseFileView({
             </section>
           ) : (
           <section aria-label="Decision" data-tour="case-decision" className="glass p-5">
-            <SectionTitle letter="D" title="Record the decision" hint="who does what, by when; saved as a case record" />
+            <SectionTitle letter="4" title="Record it" hint="accept the decision above, or save another; who does what, by when" />
             {IS_HOSTED_DEMO && (
               <p role="note" className="mb-3 rounded border border-earth/40 bg-earth-tint px-3 py-2 text-[11px] text-ink">
                 Demo deployment: you can try recording a case, but records here are temporary and are cleared when the
@@ -598,12 +574,12 @@ export function CaseFileView({
                 Last case {latestCase.case_id} closed as “{STATUS_LABELS[latestCase.status]}”. Saving opens a new case.
               </p>
             ) : (
-              <p className="mb-3 text-[11px] text-ink-muted">No case yet. Saving opens one with the option chosen in C.</p>
+              <p className="mb-3 text-[11px] text-ink-muted">No case yet. Saving opens one with the action shown here.</p>
             )}
 
             <div className="space-y-2.5">
               <div className="rounded bg-canvas px-2.5 py-1.5 text-[11px] text-ink">
-                Chosen option: <strong>{chosen?.title ?? humanizeId(chosenOption)}</strong>
+                Action: <strong>{chosen?.title ?? humanizeId(chosenOption)}</strong>
               </div>
               <label className="block text-[11px] font-medium text-ink">
                 Office responsible
@@ -680,7 +656,7 @@ export function CaseFileView({
 
           {/* E. Audit trail */}
           <section aria-label="Audit trail" className="glass p-5">
-            <SectionTitle letter="E" title="History of changes" hint="audit trail" />
+            <SectionTitle letter="5" title="History of changes" hint="audit trail" />
             <p className="-mt-2 mb-3 inline-flex items-center gap-1 text-[11px] text-ink-muted">
               <Lock className="h-3 w-3" aria-hidden="true" /> Append-only: entries cannot be edited or deleted.
             </p>
@@ -729,12 +705,18 @@ const CONFIDENCE_CLS: Record<Recommendation["confidence"], string> = {
 
 function RecommendedAction({
   rec,
+  path,
+  urgent,
+  chronicWindow,
   activeCase,
   saving,
   onAccept,
   readOnly = false,
 }: {
   rec: Recommendation;
+  path?: DecisionPath;
+  urgent: boolean;
+  chronicWindow: string | null;
   activeCase: CaseRecord | null;
   saving: boolean;
   onAccept: () => void;
@@ -750,11 +732,26 @@ function RecommendedAction({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="kicker inline-flex items-center gap-1.5 text-teal">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Recommended action · from this LGU's own figures
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> 1 · Decision: what this LGU needs
           </div>
-          <h2 className="mt-1 text-lg font-semibold text-ink">{rec.title}</h2>
-          <p className="mt-0.5 text-xs text-ink-muted">
-            Lead: {rec.lead_office} · due {due} ({rec.duration_days} days)
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <h2 className={`rounded-lg border px-2.5 py-1 text-lg font-bold ${path ? KIND_STYLE[path.kind].chip : "border-teal/40 text-ink"}`}>
+              {path?.label ?? rec.title}
+            </h2>
+            {urgent && (
+              <span className="inline-flex items-center gap-1 rounded bg-coral px-2 py-1 text-xs font-bold text-canvas">
+                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Urgent
+              </span>
+            )}
+            {chronicWindow && (
+              <span className="inline-flex items-center gap-1 rounded border border-earth/30 bg-earth-tint px-2 py-1 text-xs font-semibold text-earth">
+                <History className="h-3.5 w-3.5" aria-hidden="true" /> Below the cutoff every year {chronicWindow}
+              </span>
+            )}
+          </div>
+          {path && <p className="mt-2 text-sm text-ink">{path.plain}</p>}
+          <p className="mt-1 text-xs text-ink-muted">
+            {rec.title} · Lead: {rec.lead_office} · due {due} ({rec.duration_days} days)
           </p>
         </div>
         <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${CONFIDENCE_CLS[rec.confidence]}`} title={rec.confidence_reason}>
@@ -817,12 +814,12 @@ function RecommendedAction({
             onClick={onAccept}
             className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal to-sky px-4 py-2 text-xs font-semibold text-canvas shadow-glow hover:brightness-110 disabled:opacity-50"
           >
-            <Check className="h-3.5 w-3.5" aria-hidden="true" /> Accept recommendation and open case
+            <Check className="h-3.5 w-3.5" aria-hidden="true" /> Approve this decision and open the case
           </button>
         )}
         {!readOnly && (
           <span className="text-[11px] text-ink-muted">
-            Nothing to type: office, due date and evidence note are filled in. To change anything, use C and D below.
+            Nothing to type: office, due date and evidence note are filled in. To pick another action, open "Choose a different action" below.
           </span>
         )}
       </div>

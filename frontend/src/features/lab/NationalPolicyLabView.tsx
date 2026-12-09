@@ -17,7 +17,7 @@ import type { PolicyDecision } from "../planner/PolicyOptions";
 export type LabSubTab = "decision" | "summary" | "peers" | "education" | "sources";
 
 const SUB_TABS: Array<{ id: LabSubTab; label: string }> = [
-  { id: "decision", label: "Decision memo" },
+  { id: "decision", label: "Final decision" },
   { id: "summary", label: "National Summary" },
   { id: "peers", label: "Fair Poverty Peers" },
   { id: "education", label: "Regional Education" },
@@ -56,10 +56,10 @@ export function NationalPolicyLabView({
       {/* Clear 1-Line Purpose Header */}
       <div className="rounded-xl border border-border bg-surface px-4 py-3">
         <div className="text-[11px] font-bold uppercase tracking-wider text-forest">
-          Step 4 · Decide &amp; Export
+          Step 4 · Decision 3: the final decision
         </div>
         <p className="mt-0.5 text-xs text-ink-muted">
-          Record the option you chose and why, then export the memo. The evidence behind it sits in the other tabs: national FY2023 SEF totals, fair poverty peers, regional education context, and the data downloads.
+          One page with all three decisions: what every LGU needs, who gets a clinic first, and the final plan to approve, with who leads, how long and how success is checked. Print or download it as the decision memo. The evidence sits in the other tabs.
         </p>
       </div>
 

@@ -20,12 +20,21 @@ Under Republic Act No. 7160 (Local Government Code of 1991, Sections 98–100, 2
 At the same time, **413 LGUs (24.3%)** executed below 50% (including **112 LGUs** reporting ₱0 expenditure despite positive collections), while **₱22.94 billion (67.57%)** of total reported SEF spending was booked under *General Administration*—with **745 of 1,593 positive-expenditure LGUs (46.77%)** recording ≥95% under that single category. Raw national rankings fail to separate legitimate multi-year carryovers, lump-sum reporting practices, and severe property-tax base inequality across provinces.
 
 ### The SEF-Guard Solution
-**SEF-Guard** is an open-source, reproducible, **human-reviewed Decision Support System (DSS)**. It turns Bureau of Local Government Finance (BLGF), Philippine Statistics Authority (PSA) and Department of Education (DepEd) data into four steps, each answering one policy question:
+**SEF-Guard** is an open-source, reproducible, **human-reviewed Decision Support System (DSS)**. It turns Bureau of Local Government Finance (BLGF), Philippine Statistics Authority (PSA) and Department of Education (DepEd) data into **three decisions**, after one look at the situation:
 
 1. **Situation — where is the gap?** One 3D terrain map with two levels: one column per LGU (height = unspent SEF, colour = rulebook track) or the 17 regions (SEF execution, collections, NAT, 2024 FLEMMS, SHS NER as context only). The spending and General Administration cutoffs are one shared **Rule settings** chip used by every step.
-2. **Priorities — who needs what?** Every one of the 1,715 FY2023 LGUs is placed on exactly one track by a published, versioned rulebook ([backend/dss/rulebook_v1.json](backend/dss/rulebook_v1.json)): **Check filing**, **Hold clinic**, **Fix reporting**, or **Monitor**, ranked by the peso gap against LGUs with the same poverty level, with chronic cases (below the cutoff in FY2021, FY2022 and FY2023) marked. Any LGU opens in its **Case File**: the verdict and the rule behind it, **what would change it** (counterfactuals), the evidence (peer median, FY2018–2025 history, where spending was booked), the intervention options with lead office and legal basis, and the **decision your office records** as a case with an append-only audit trail and a PDF action plan.
-3. **Options — which policy option?** "We can run N clinics this cycle." The same capacity is ranked three ways side by side: **A · biggest peso gap**, **B · equity** (furthest below poverty peers in percentage points) and **C · chronic first**, showing LGUs and municipalities reached, peso gap covered, regions reached and who waits. With 40 clinics, A covers 90% of the Hold-clinic peso gap but reaches 6 municipalities; B covers 42% and reaches 26. The office chooses one; the planner then lists who is selected and who waits, and shows the **FY2023 → FY2024 check of the rules** (LGUs flagged on FY2023 data were about 4× more likely to still be below the cutoff a year later).
-4. **Decide & Export — what do we decide?** A **decision memo** records the chosen option, the options not taken, the rule settings, the office's reasons and the caveats, and prints or saves as a PDF. The evidence sits beside it: national summary, PSA poverty-peer clusters, regional education context, data downloads, and the case register (CSV).
+2. **Decision 1 — what does each LGU need?** (Priorities and the Case File.) Every one of the 1,715 FY2023 LGUs answers the same four yes/no questions, in order, and ends at **one action**:
+
+   | Question | If the answer ends it | FY2023 LGUs |
+   |---|---|---|
+   | Q1. Is the SEF report complete? | No → **Verify the report first** | 127 |
+   | Q2. Did it spend at least 50%? | Yes → **Fix the report categories** (≥95% General Administration) or **Keep monitoring** | 611 / 677 |
+   | Q3. Was the money just spent the next year? (timing check) | Yes → **Confirm late payment, then close** | 35 |
+   | Q4. Is it a small, first-time gap? | Yes → **Peer mentoring**; No → **SEF Help Clinic** | 38 / **227 (₱10.58B)** |
+
+   Each LGU's **Case File** opens with its decision in plain words, then **how we decided** (the four answers with the LGU's own numbers and what would change it), the numbers (FY2018–2025 history, poverty peers, timing check, JC 2025 Sec. 6 benchmarks), the five clinic steps when a clinic is decided, and the law behind each step. An office approves the decision in one click or records another; every case keeps an append-only audit trail and a PDF action plan. The tracks come from a published, versioned rulebook ([backend/dss/rulebook_v1.json](backend/dss/rulebook_v1.json)); the decision path is [backend/dss/decision.py](backend/dss/decision.py).
+3. **Decision 2 — who gets a clinic first?** (Options.) Only the 227 clinic LGUs compete for clinics. "We can run N clinics this cycle": the same capacity is ranked three ways side by side, **A · biggest peso gap**, **B · equity** (furthest below poverty peers in percentage points) and **C · chronic first**, with a plain-words summary of who each reaches and who waits. With 40 clinics, A covers 92.5% of the ₱7.60B clinic peer gap but reaches 6 municipalities; B covers 43.5% and reaches 26. The office chooses one; the evidence behind the rules (the FY2023 → FY2024 check and the "spent the next year?" test) sits beside it.
+4. **Decision 3 — the final decision.** (Decide & Export.) One page puts the three together: the action and count for every LGU group, the clinics chosen this cycle and the options not taken, who leads, how long, the proof and how success is checked. It prints or saves as the **decision memo**. The evidence sits beside it: national summary, PSA poverty-peer clusters, regional education context, data downloads, and the case register (CSV).
 
 **One view per user.** The first screen asks "Who are you?" and each role lands on one screen laid out in the order of its tasks, with the output it actually uses. This is a view, not a login; every figure is public data.
 
@@ -132,7 +141,7 @@ Users inspect individual LGU profiles and compare them against structural peers:
 #### Case File, Options and the Human Decision
 Every track is a **prompt for human verification**, never an automated verdict. In the **Case File**, an office:
 1. Reads the verdict, the rule that fired, and what would change it (for example, "if verified FY2023 spending reaches 50%, the track changes to Monitor").
-2. Picks one option (verify filing, joint DepEd–DILG–DBM LSB clinic over 60–90 days, peer mentoring, reporting reconciliation, or routine monitoring), each with its lead office, legal basis (RA 7160; DepEd–DBM–DILG–DOF JC No. 01, s. 2025; RA 12009) and proof document.
+2. Reaches one decision through the four questions (verify the report, confirm late payment, SEF Help Clinic over 90 days, peer mentoring, report-category fix, or routine monitoring), each with its lead office, legal basis (RA 7160; DepEd–DBM–DILG–DOF JC No. 01, s. 2025; RA 12009) and proof document.
 3. Opens a case naming the responsible office and due date, then moves it through *Open → Verifying records → Clinic scheduled → Resolved* (or *Validated — no action needed*). Only offices and roles are stored; e-mail addresses and phone numbers in notes are removed.
 4. Downloads the LGU action plan PDF, which carries the track, the counterfactual and the recorded decision.
 
@@ -179,7 +188,7 @@ SEF-Guard anchors its analytics in three feasible, non-punitive institutional re
 
 1. **Phased, Non-Punitive DILG SGLG Diagnostic Integration (Two-Year Pilot):** Embed SEF-Guard's cluster-adjusted **Three-Pillar Diagnostic Profile** into DILG SGLG *Financial Administration & Sustainability* and *Sustainable Education* monitoring via a Joint Advisory and a **two-year human-reviewed pilot** before considering any formal scoring weight. *(Note: Exploratory thresholds such as 50%/70%/75% execution or 95% General Administration concentration are proposed diagnostic reference values—not existing legal requirements.)*
 2. **Machine-Readable SEF Reporting by School Category (No New Forms):** Publish the SEF figures LGUs already report to BLGF and post under the DILG Full Disclosure Policy in one machine-readable schema mapped to the expenditure categories of **Joint Circular No. 01, s. 2025**, with automated pre-submission checks—closing the 67.57% General Administration blind spot without adding a new reporting form.
-3. **Joint DepEd–DILG–DBM Local School Board Execution Diagnostic Clinics (60–90-Day Cycle):** Use quarterly SEF-Guard signals to convene joint technical-assistance clinics with prioritized Local School Boards, treasurers, and Bids and Awards Committees on a structured **60–90-day diagnostic cycle** to diagnose actual root causes—reporting lag, LSB budgeting delays, procurement hurdles, or planned multi-year capital accumulation—without presuming misconduct.
+3. **SEF Help Clinics with the Local School Board, DepEd, DILG and DBM (90 days), only where the money is really stuck:** convene joint technical-assistance clinics with the 227 LGUs whose Decision 1 is a clinic, their treasurers and Bids and Awards Committees on a structured **90-day cycle** to diagnose actual root causes—reporting lag, LSB budgeting delays, procurement hurdles, or planned multi-year capital accumulation—without presuming misconduct.
 
 ---
 
@@ -194,7 +203,7 @@ Verified directly against `backend/requirements.txt` and `frontend/package.json`
 | **Frontend DSS** | React `19.1.0`, TypeScript `5.8.3`, Vite `6.3.5`, Tailwind CSS `3.4.17`, Recharts `3.11.3`, MapLibre GL `6.21.0` (3D terrain, Terrarium DEM), Lucide React `0.511.0` |
 | **Reports** | ReportLab `5.1.3` with bundled Noto Sans (SIL OFL) |
 | **Deployment** | Vercel: static Vite frontend (`frontend/`) and the API as a Python function (`api/index.py`, runtime-only `requirements.txt`) |
-| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (58 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (12 workflow tests) |
+| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (59 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (12 workflow tests) |
 | **Policy Note & Visuals** | Deterministic Python SVG generator (`scripts/phase6/generate_policy_note_assets.py`), `pypdf 7.2.0`, `pdfplumber 0.11.11`, local headless Edge PDF rendering |
 
 ---
@@ -209,7 +218,7 @@ SEF-Guard enforces a locked, auditable statistical methodology documented in ful
   3. **Pillar 3 — Fiscal Scale & Regional Need Context:** Pairs LGU SEF scale with official provincial poverty cluster context and regional education indicators without collapsing distinct geographic grains.
   - *No composite score:* the earlier exploratory SEF-Score has been removed. Decisions come from the published rulebook tracks, not from a weighted index.
 - **Decision rules and their check (model base):** one versioned rulebook ([backend/dss/rulebook_v1.json](backend/dss/rulebook_v1.json)) holds every threshold, trigger, track, option and legal basis. The triage is backtested out of sample: of the LGUs below 50% in FY2023, 37.0% were still below 50% in FY2024, against 8.8% of the rest (4.2× more likely). LGUs reporting ₱0 spend were 4.6× more likely, chronic LGUs 2.9×. This is a persistence check, not a causal evaluation.
-- **Clinic Planner:** a deterministic, capacity-constrained allocation over the Hold clinic track: urgent LGUs first (net unspent ≥ ₱50M or chronic), then by peso gap to the poverty-peer median, with an optional cap per region and an option to put chronic LGUs ahead. With 40 clinics the default covers about 90% of the Hold-clinic peso gap; chronic-first covers about 38% but reaches every chronic LGU it can. More capacity never removes an LGU from the list. **Equity ordering** (`rule=peer_gap_pct`) ranks by the gap in percentage points instead of pesos, so budget size does not decide who is first (see *Limitations*).
+- **Clinic Planner:** a deterministic, capacity-constrained allocation over the LGUs whose Decision 1 is an SEF Help Clinic (the Hold clinic track minus 35 late-payment and 38 mentoring cases): urgent LGUs first (net unspent ≥ ₱50M or chronic), then by peso gap to the poverty-peer median, with an optional cap per region and an option to put chronic LGUs ahead. With 40 clinics the default covers 92.5% of the clinic LGUs' peso gap; chronic-first covers 38.9% but reaches every chronic LGU it can. More capacity never removes an LGU from the list. **Equity ordering** (`rule=peer_gap_pct`) ranks by the gap in percentage points instead of pesos, so budget size does not decide who is first (see *Limitations*).
 - **Official Six-Cluster Poverty Peer Benchmarking:** Uses PSA Table 15's six fixed 10-percentage-point poverty tiers (2023). Clusters 1 (≥50.0%) and 2 (40.0–49.9%) have zero observed provinces in 2023 and are preserved transparently empty; two verified province aliases (`Mt. Province` and `Cotabato`) yield 99.01% provincial coverage; 17 NCR LGUs are separated as *NCR District Context (Cluster 6)*; peer medians and P25–P75 IQRs require `n ≥ 10`.
 - **Verified Data-Integrity Safeguards:**
   - *Zero Double-Counting:* `Total Expenditures` equals the exact sum of the 12 office columns (max discrepancy `₱0.00`); blind summation doubles totals by `2.0×`.
@@ -265,7 +274,7 @@ All headline figures below are reproduced directly from `data/processed/*.json` 
    - The ten largest FY2023 balances (**₱6.38B**, 57.4%) all spent less than they collected in FY2024 (15–68%).
    - Over **FY2018–FY2025 combined**, when late payments cancel out, 1,529 LGUs still left **₱93.40B** unspent (71.4% spent); 207 stayed below 50%.
    - Applied to each Hold-clinic LGU: **228 of 300 are "not timing"**, holding **₱10.58B (96.0%)**; 35 are "mostly timing" (₱0.32B) and 36 "partly timing" (₱0.11B).
-   - Live in the app: the **Timing check** in every Case File and the national table under **Options → validation** (`GET /api/dss/timing`). Method in [backend/dss/timing.py](backend/dss/timing.py).
+   - Live in the app: question 3 of every Case File's decision path, and the national table under **Options → Evidence** (`GET /api/dss/timing`). Method in [backend/dss/timing.py](backend/dss/timing.py).
 
 7. **What the Law Allows (verified against JC No. 1, s. 2025, certified true copy, and RA 7160):**
    - **SEF stays in SEF.** It is appropriated only for Sec. 272 purposes; funds are available "exclusively for the specific purpose for which they have been appropriated" (RA 7160 Secs. 309(a), 310, 336). The SEF budget form carries "Previous Year Unexpended Balances" and "Continuing Appropriation" into the next SEF budget (JC 2025 Annex E). SEF-Guard never proposes moving SEF to other purposes or LGUs.
@@ -277,11 +286,22 @@ All headline figures below are reproduced directly from `data/processed/*.json` 
 
 > **Full policy brief:** [docs/submission/SEF-Guard_Policy_Brief.md](docs/submission/SEF-Guard_Policy_Brief.md) (Markdown) and [docs/submission/Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf) (ICARE 2026 policy note template).
 
+### The Final Decision (policy note Section 6.1)
+
+We ask DILG, DepEd, DBM and DOF-BLGF to approve one decision on the FY2023 data:
+1. **Adopt the four-question decision path** for all 1,715 LGUs, with three-year, peer-fair benchmarks, as a non-punitive diagnostic.
+2. **Act on every result:** verify 127 reports, confirm late payment for 35 LGUs, mentor 38, fix report categories in 611, keep 677 in routine monitoring, and run SEF Help Clinics for the **227 LGUs whose money is really stuck (₱10.58B)**.
+3. **Run 40 clinics in the first cycle** (400 person-days), picked by ranking B (furthest below poverty peers), which SEF-Guard recommends for a balanced objective: 26 municipalities, 36 chronic LGUs, 14 regions, ₱3.31B of the peer gap. Plan BARMM's 4 clinic LGUs on their own, since no ranking reaches them; the other 187 follow in the next cycles.
+4. **Publish** the SEF unexpended-balance and continuing-appropriation lines and every LGU's result.
+5. **Decide on scale-up** only after comparing clinic LGUs with their peers in the next BLGF year.
+
+SEF is never moved: each LGU's own school board spends its own SEF. Live in the app at **Decide & Export → Final decision** (`GET /api/dss/decision-flow`).
+
 ### Policy Recommendations, linked to the findings above
 
 | Finding | Recommendation (lead agencies) | How the DSS operationalizes it |
 |---|---|---|
-| 1. ₱14.42B net unspent; 413 LGUs below 50% | **Joint DepEd–DILG–DBM Local School Board execution diagnostic clinics (60–90 days)** that find the cause first: late board budget, procurement under RA 12009, reporting lag or planned saving (RA 7160 Secs. 99–100, 272) | Hold-clinic track, evidence-picked recommended action, clinic capacity options and decision memo |
+| 1. ₱14.42B net unspent; 413 LGUs below 50% | **SEF Help Clinics (90 days) only where the money is really stuck** (227 LGUs, ₱10.58B), run by DepEd, DILG and the Local School Board with DBM and BLGF; step 1 re-checks the books, then the cause is found: late board budget, procurement under RA 12009, reporting lag or planned saving (RA 7160 Secs. 99–100, 272) | Decision 1 path in every Case File, clinic capacity options (Decision 2) and the final decision page |
 | 1. 112 LGUs report ₱0 spent despite collections | **Verify the filing before any clinic** (BLGF with the treasurer and DILG field officer) | Check-filing track; never counted as low spending |
 | 2. 67.57% of spending booked as General Administration | **Report SEF spending by school category** so the public can see what it bought | Fix-reporting track and reporting reconciliation option |
 | 3. 19.2× tax-base gap across poverty clusters | **Compare each LGU only with its PSA poverty peers**, consistent with RA 11292 Sec. 5(a) ("LGUs may not be similarly situated"); pilot as a non-punitive SGLG diagnostic first | Peer medians in every Case File, the DILG assessment sheet and the LGU benchmark |
@@ -362,7 +382,7 @@ Open **`http://127.0.0.1:5173`** (or `http://localhost:5173`) in your browser.
 
 ### Step 7 — Run Automated Verification Checks
 ```powershell
-# From repository root (58 backend tests: pipeline integrity, provenance, API, rulebook, triage, timing check, legal basis, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
+# From repository root (59 backend tests: pipeline integrity, provenance, API, rulebook, triage, decision path, timing check, legal basis, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
 .\.venv\Scripts\pytest.exe -v tests\
 
 # From frontend/ (12 workflow tests + TypeScript production build):

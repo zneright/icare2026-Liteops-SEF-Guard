@@ -167,7 +167,7 @@ function buildDiagnosticGuidance(lgu: LGUDetailResponse["lgu"]): GuidanceBlock {
     (exec !== null && exec < 50);
 
   const nextStep = needsClinicOption
-    ? "Following human verification of source records, authorized officials may consider a non-punitive Joint DepEd–DILG–DBM Local School Board Execution Diagnostic Clinic (60–90-day cycle) if local reporting or execution bottlenecks are confirmed."
+    ? "Following human verification of source records, authorized officials may consider a non-punitive SEF Help Clinic with the Local School Board, DepEd, DILG and DBM (90 days) if local reporting or execution bottlenecks are confirmed."
     : "Continue routine Local School Board monitoring and quarterly SEF utilization report posting; no special diagnostic clinic is indicated by current FY2023 flags alone.";
 
   return {

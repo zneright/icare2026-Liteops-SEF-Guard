@@ -301,6 +301,15 @@ export function PolicyOptions({
             No option is neutral. Ranking by pesos covers more money; ranking by equity reaches more small and poorer
             LGUs. Pick the one your office can defend, and the decision memo in step 4 records why.
           </p>
+          {metrics && (
+            <p aria-label="Options in plain words" className="mt-2 max-w-3xl rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-ink">
+              <strong>In plain words:</strong> with {base.clinics} clinics, option A reaches {formatPhpCompact(metrics.peso.pesoCovered)} (
+              {formatPct(metrics.peso.pesoPct, 0)} of the stuck money) but only {metrics.peso.municipalities} municipalities. Option B
+              reaches {metrics.equity.municipalities} municipalities but {formatPhpCompact(metrics.equity.pesoCovered)}. Option C reaches{" "}
+              {metrics.chronic.chronic} LGUs that were below the cutoff every year. {metrics.peso.waiting} LGUs wait for the next cycle under
+              any option.
+            </p>
+          )}
         </div>
       </div>
 

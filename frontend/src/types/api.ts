@@ -697,6 +697,64 @@ export interface LguTriageResponse {
   inter_local?: InterLocalNote | null;
   legal_basis?: LegalBasisEntry[];
   clinic_protocol?: ClinicProtocol;
+  decision_path?: DecisionPath;
+}
+
+export type DecisionId =
+  | "verify_filing"
+  | "routine_monitoring"
+  | "reporting_reconciliation"
+  | "confirm_timing"
+  | "peer_mentoring"
+  | "joint_clinic";
+
+export interface DecisionStep {
+  n: number;
+  question: string;
+  answer: string;
+  detail: string;
+  ends_with: DecisionId | null;
+  reached: boolean;
+}
+
+export interface DecisionPath {
+  decision: DecisionId;
+  label: string;
+  plain: string;
+  who: string;
+  kind: "check" | "report" | "ok" | "timing" | "help";
+  steps: DecisionStep[];
+}
+
+export interface DecisionBucket {
+  lgus: number;
+  urgent: number;
+  unspent_php: number;
+}
+
+export interface DecisionFlowItem extends DecisionBucket {
+  id: DecisionId;
+  label: string;
+  plain: string;
+  who: string;
+  kind: DecisionPath["kind"];
+  duration_days: number;
+  effort_person_days_each: number;
+  effort_person_days_total: number;
+  verification_doc: string;
+  legal_basis: string;
+}
+
+export interface DecisionFlow {
+  rule_version: string;
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  questions: string[];
+  nodes: Record<
+    "all" | "report_incomplete" | "report_complete" | "spent_enough" | "spent_below" | "spent_next_year" | "still_stuck",
+    DecisionBucket
+  >;
+  timing_verdicts_below: Record<string, number>;
+  decisions: DecisionFlowItem[];
 }
 
 export interface ValidationRule {
@@ -820,6 +878,9 @@ export interface ClinicPlanResponse {
   ordering: string[];
   summary: {
     eligible_lgus: number;
+    /** Hold clinic track size and the cases routed to mentoring or late-payment checks (newer API builds). */
+    hold_clinic_lgus?: number;
+    routed_without_clinic?: { peer_mentoring: number; confirm_timing: number };
     selected_lgus: number;
     unused_clinics: number;
     waiting_lgus: number;

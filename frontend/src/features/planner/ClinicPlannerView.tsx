@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Download, FileText, History, ListOrdered } from "lucide-react";
 import { api } from "../../lib/api";
 import { formatPct, formatPhpCompact } from "../../lib/format";
-import type { CatchUpTable, ClinicPlanResponse, PlanQueryParams, PlanRule, ValidationResponse } from "../../types/api";
+import type { CatchUpTable, ClinicPlanResponse, DecisionFlow, PlanQueryParams, PlanRule, ValidationResponse } from "../../types/api";
 import { ErrorState, LoadingSkeleton, PageHeader } from "../../components/ui/Primitives";
 import { REGIONS } from "../triage/trackMeta";
 import { CoverageCurve, LiftChart } from "./PlannerCharts";
@@ -177,6 +177,58 @@ function CatchUpPanel({ t }: { t: CatchUpTable }) {
   );
 }
 
+/** Where the clinic queue comes from: Decision 1 for every LGU, counted. */
+function ClinicQueue({ execThreshold, gaThreshold }: { execThreshold: number; gaThreshold: number }) {
+  const [flow, setFlow] = useState<DecisionFlow | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getDecisionFlow(execThreshold, gaThreshold)
+      .then((f) => !cancelled && setFlow(f))
+      .catch(() => !cancelled && setFlow(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [execThreshold, gaThreshold]);
+  if (!flow) return null;
+  const by = Object.fromEntries(flow.decisions.map((d) => [d.id, d]));
+  const below = flow.nodes.spent_below;
+  const box = "rounded-xl border px-3 py-2";
+  return (
+    <section aria-label="Who needs a clinic" className="glass mb-4 p-4 text-xs text-ink">
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Who needs a clinic (from Decision 1)</div>
+      <div className="mt-2 flex flex-wrap items-stretch gap-2">
+        <div className={`${box} border-border bg-canvas`}>
+          <div className="text-lg font-bold">{below.lgus}</div>
+          <div className="text-ink-muted">LGUs spent less than {execThreshold}%</div>
+          <div className="text-[10px] text-ink-muted">{formatPhpCompact(below.unspent_php)} unspent</div>
+        </div>
+        <div className="self-center text-ink-muted">→</div>
+        <div className={`${box} border-teal/40 bg-teal/10`}>
+          <div className="text-lg font-bold">{by.confirm_timing?.lgus ?? 0}</div>
+          <div>Spent it the next year</div>
+          <div className="text-[10px] text-ink-muted">confirm from the books, then close · no clinic</div>
+        </div>
+        <div className={`${box} border-earth/40 bg-earth-tint`}>
+          <div className="text-lg font-bold">{by.peer_mentoring?.lgus ?? 0}</div>
+          <div>Small, first-time gap</div>
+          <div className="text-[10px] text-ink-muted">peer mentoring · no clinic</div>
+        </div>
+        <div className={`${box} border-coral/50 bg-coral/10`}>
+          <div className="text-lg font-bold">{by.joint_clinic?.lgus ?? 0}</div>
+          <div className="font-semibold">Money really stuck: need a clinic</div>
+          <div className="text-[10px] text-ink-muted">{formatPhpCompact(by.joint_clinic?.unspent_php)} unspent · {by.joint_clinic?.urgent ?? 0} urgent</div>
+        </div>
+      </div>
+      <p className="mt-2 text-[11px] text-ink-muted">
+        Only the last group competes for clinics below. Each clinic takes about {by.joint_clinic?.effort_person_days_each ?? 10} person-days over{" "}
+        {by.joint_clinic?.duration_days ?? 90} days, so all {by.joint_clinic?.lgus ?? 0} would need{" "}
+        {(by.joint_clinic?.effort_person_days_total ?? 0).toLocaleString()} person-days.
+      </p>
+    </section>
+  );
+}
+
 export function ClinicPlannerView({
   execThreshold,
   gaThreshold,
@@ -274,9 +326,9 @@ export function ClinicPlannerView({
   return (
     <div>
       <PageHeader
-        title="Clinic Planner"
+        title="Decision 2: Who gets a clinic first?"
         badge={plan?.rule_version}
-        subtitle="Say how many clinics you can run this cycle. SEF-Guard picks LGUs from the Hold clinic track in a fixed, published order and shows who waits and why."
+        subtitle="Not every LGU can get a clinic this year. Say how many clinics you can run, compare three fair ways to pick, and choose one. SEF-Guard shows who is reached and who waits."
         actions={
           <>
             <a href={api.clinicPlanCsvUrl(params)} className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted">
@@ -288,6 +340,8 @@ export function ClinicPlannerView({
           </>
         }
       />
+
+      <ClinicQueue execThreshold={execThreshold} gaThreshold={gaThreshold} />
 
       <section aria-label="Planner inputs" data-tour="planner-inputs" className="glass flex flex-wrap items-end gap-4 p-4">
         <label className="text-[11px] font-medium text-ink">
@@ -496,9 +550,14 @@ export function ClinicPlannerView({
         </div>
       )}
 
-      <div className="mt-5">
-        <ValidationPanel execThreshold={execThreshold} gaThreshold={gaThreshold} />
-      </div>
+      <details className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+        <summary className="cursor-pointer text-sm font-semibold text-ink marker:text-teal">
+          Evidence: do the rules find real, lasting problems? Was the money just spent the next year?
+        </summary>
+        <div className="mt-3">
+          <ValidationPanel execThreshold={execThreshold} gaThreshold={gaThreshold} />
+        </div>
+      </details>
     </div>
   );
 }

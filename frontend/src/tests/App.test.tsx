@@ -7,7 +7,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { api, ApiError } from "../lib/api";
 import { getExecutionSeverity, getSeverity5Step, SEVERITY_5STEP_HEX } from "../lib/severityScale";
-import type { GeoLgusResponse, GeoProvincesResponse, PlanCurveResponse, SensitivityResponse, CaseRecord, ClinicPlanResponse, LguTriageResponse, ValidationResponse, PovertyPeersResponse, TriageItem, TriageListResponse } from "../types/api";
+import type { GeoLgusResponse, GeoProvincesResponse, PlanCurveResponse, SensitivityResponse, CaseRecord, ClinicPlanResponse, DecisionFlow, LguTriageResponse, ValidationResponse, PovertyPeersResponse, TriageItem, TriageListResponse } from "../types/api";
 
 const { mockMapRemove, mockFlyTo, mockEaseTo } = vi.hoisted(() => ({
   mockMapRemove: vi.fn(),
@@ -426,6 +426,46 @@ const MOCK_TRIAGE: TriageListResponse = {
   items: [MOCK_TRIAGE_ITEM],
 };
 
+const MOCK_FLOW: DecisionFlow = {
+  rule_version: "sef-guard-rulebook-1.0.0",
+  thresholds: { exec_threshold_pct: 50, ga_threshold_pct: 95 },
+  questions: [],
+  nodes: {
+    all: { lgus: 1715, urgent: 228, unspent_php: 17.1e9 },
+    report_incomplete: { lgus: 127, urgent: 113, unspent_php: 0.1e9 },
+    report_complete: { lgus: 1588, urgent: 115, unspent_php: 17e9 },
+    spent_enough: { lgus: 1288, urgent: 0, unspent_php: 6e9 },
+    spent_below: { lgus: 300, urgent: 115, unspent_php: 11e9 },
+    spent_next_year: { lgus: 35, urgent: 1, unspent_php: 0.3e9 },
+    still_stuck: { lgus: 265, urgent: 114, unspent_php: 10.7e9 },
+  },
+  timing_verdicts_below: {},
+  decisions: (
+    [
+      ["verify_filing", 127, "check"],
+      ["routine_monitoring", 677, "ok"],
+      ["reporting_reconciliation", 611, "report"],
+      ["confirm_timing", 35, "timing"],
+      ["peer_mentoring", 38, "help"],
+      ["joint_clinic", 227, "help"],
+    ] as const
+  ).map(([id, lgus, kind]) => ({
+    id,
+    lgus,
+    kind,
+    urgent: 0,
+    unspent_php: 1e9,
+    label: `Action ${id}`,
+    plain: "plain",
+    who: "office",
+    duration_days: 90,
+    effort_person_days_each: 10,
+    effort_person_days_total: 10 * lgus,
+    verification_doc: "proof",
+    legal_basis: "basis",
+  })),
+};
+
 const MOCK_LGU_TRIAGE: LguTriageResponse = {
   thresholds: { exec_threshold_pct: 50, ga_threshold_pct: 95 },
   triage: MOCK_TRIAGE_ITEM,
@@ -459,6 +499,19 @@ const MOCK_LGU_TRIAGE: LguTriageResponse = {
     confidence_reason: "Three years of filings agree.",
     mentors: [],
     suggested_note: "Accepted the SEF-Guard recommendation: Joint LSB–SDO budget-execution clinic.",
+  },
+  decision_path: {
+    decision: "joint_clinic",
+    label: "SEF Help Clinic (90 days)",
+    plain: "The money is really stuck.",
+    who: "DepEd division office, DILG and the Local School Board",
+    kind: "help",
+    steps: [
+      { n: 1, question: "Is the SEF report complete?", answer: "Yes", detail: "Collected PHP 50.0M, spent PHP 6.0M.", ends_with: null, reached: true },
+      { n: 2, question: "Did it spend at least 50% of its SEF?", answer: "No", detail: "Spent 12.0%.", ends_with: null, reached: true },
+      { n: 3, question: "Was the money just spent the next year?", answer: "No", detail: "0% of the unspent money was spent in FY2024.", ends_with: null, reached: true },
+      { n: 4, question: "Is it a small, first-time gap?", answer: "No", detail: "Below 50% in 3 of 3 years.", ends_with: "joint_clinic", reached: true },
+    ],
   },
   options: [
     {
@@ -679,6 +732,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     vi.spyOn(api, "getPlanCurve").mockResolvedValue(MOCK_CURVE);
     vi.spyOn(api, "getClinicPlan").mockResolvedValue(MOCK_PLAN);
     vi.spyOn(api, "getValidation").mockResolvedValue(MOCK_VALIDATION);
+    vi.spyOn(api, "getDecisionFlow").mockResolvedValue(MOCK_FLOW);
     // Default: map positions not built -> the Situation Map falls back to the 17-region map.
     vi.spyOn(api, "getGeoLgus").mockRejectedValue(new ApiError(503, "not built"));
     vi.spyOn(api, "getGeoProvinces").mockRejectedValue(new ApiError(503, "not built"));
@@ -853,10 +907,9 @@ describe("SEF-Guard Five-Step Workspace", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
 
-    const verdict = await screen.findByLabelText("Verdict");
-    expect(within(verdict).getByText("Hold clinic")).toBeInTheDocument();
-    expect(within(verdict).getByText("Urgent")).toBeInTheDocument();
-    expect(within(verdict).getByText(/the track changes to Monitor/i)).toBeInTheDocument();
+    const path = await screen.findByLabelText("How we decided");
+    expect(within(path).getByText(/Q3. Was the money just spent the next year/)).toBeInTheDocument();
+    expect(within(path).getByText(/the track changes to Monitor/i)).toBeInTheDocument();
 
     const options = screen.getByLabelText("Options");
     const recommended = within(options).getByRole("radio", { name: /Joint LSB–SDO budget-execution clinic/i });
@@ -867,6 +920,8 @@ describe("SEF-Guard Five-Step Workspace", () => {
 
     // The evidence-based recommendation pre-fills the form, so nothing has to be typed
     const rec = screen.getByLabelText("Recommended action");
+    expect(within(rec).getByRole("heading", { name: "SEF Help Clinic (90 days)" })).toBeInTheDocument();
+    expect(within(rec).getByText("Urgent")).toBeInTheDocument();
     expect(within(rec).getByText(/Below the cutoff in 3 of 3 years/)).toBeInTheDocument();
     expect(within(rec).getByText(/High confidence/)).toBeInTheDocument();
     const decision = screen.getByLabelText("Decision");
@@ -875,7 +930,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
 
     vi.spyOn(api, "listCases").mockResolvedValue({ ...EMPTY_CASES, total: 1, items: [MOCK_CASE] });
     vi.spyOn(api, "getLguTriage").mockResolvedValue({ ...MOCK_LGU_TRIAGE, cases: [MOCK_CASE] });
-    fireEvent.click(within(rec).getByRole("button", { name: /Accept recommendation and open case/i }));
+    fireEvent.click(within(rec).getByRole("button", { name: /Approve this decision and open the case/i }));
 
     await waitFor(() =>
       expect(createSpy).toHaveBeenCalledWith(
@@ -935,7 +990,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
     fireEvent.click(within(nav).getByRole("button", { name: /Options/i }));
 
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Clinic Planner" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: /Decision 2: Who gets a clinic first/ })).toBeInTheDocument());
     await waitFor(() => expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ clinics: 40, rule: "peer_gap", chronic_first: false })));
     const summary = await screen.findByLabelText("Plan summary");
     expect(within(summary).getByText("40 / 300")).toBeInTheDocument();
@@ -968,7 +1023,8 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(within(options).getAllByText("Chosen").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: /write the decision memo/i }));
     const memo = await screen.findByLabelText("Decision memo");
-    expect(within(memo).getByRole("heading", { name: /using B · Equity/i })).toBeInTheDocument();
+    expect(within(memo).getByText(/picked by B · Equity/i)).toBeInTheDocument();
+    expect(within(memo).getByLabelText("Action plan")).toHaveTextContent(/227 need one/);
     expect(within(memo).getByRole("button", { name: /Print or save as PDF/i })).toBeInTheDocument();
     // The memo writes its own reasons from the evidence
     expect((within(memo).getByLabelText(/Why this option/i) as HTMLTextAreaElement).value).toMatch(/chose Equity over the recommended|scores highest/);
@@ -986,7 +1042,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.queryByRole("dialog", { name: /SEF-Guard Guided 3D Tour/i })).not.toBeInTheDocument();
 
     fireEvent.click(within(guide).getByRole("button", { name: /Start the tour/i }));
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Four questions, left to right/);
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Three decisions, left to right/);
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
@@ -1033,7 +1089,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     const guide = await screen.findByRole("dialog", { name: "Guided tour" });
     expect(within(guide).getByText(/Welcome · SEF-Guard/i)).toBeInTheDocument();
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Four questions, left to right/);
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Three decisions, left to right/);
 
     // → through the map stops (including the shared rule setting) into Step 2
     for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
@@ -1041,7 +1097,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Four tracks, one rulebook/);
 
     for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Clinic Planner" })).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("heading", { name: /Decision 2: Who gets a clinic first/ })).toBeInTheDocument());
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());

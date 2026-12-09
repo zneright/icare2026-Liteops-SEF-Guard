@@ -1,6 +1,7 @@
 """Capacity-constrained clinic plan: which LGUs get one of N clinics this cycle.
 
-A transparent greedy allocation over the Hold clinic track:
+A transparent greedy allocation over the LGUs whose decision is a clinic
+(Hold clinic track, minus peer-mentoring and confirm-late-payment cases):
   1. urgent LGUs first (high backlog or chronic); optionally chronic ones before those,
   2. then by the chosen measure: a peso gap (default), or the gap in percentage
      points, which does not favour LGUs with large budgets (equity ordering),
@@ -15,7 +16,8 @@ from __future__ import annotations
 from typing import Any, Callable, Iterable
 
 from backend.dss.rulebook import load_rulebook
-from backend.dss.triage import fmt_php, triage_all
+from backend.dss.decision import decide_all
+from backend.dss.triage import fmt_php
 
 PRIORITY_RULES: dict[str, tuple[str, Callable[[dict[str, Any]], float]]] = {
     "peer_gap": (
@@ -90,14 +92,24 @@ def build_plan(
     rb = load_rulebook()
     clinic_opt = rb["options"]["joint_clinic"]
 
-    items = triage_all(records, exec_threshold_pct, ga_threshold_pct)
+    records = list(records)
+    decided = decide_all(records, exec_threshold_pct, ga_threshold_pct)
+    decision_of = {x["triage"]["lgu_id"]: x["decision"] for x in decided}
+    items = [x["triage"] for x in decided]
     if region:
         items = [t for t in items if t["region"].lower() == region.lower()]
 
     sort_of = SORT_KEYS.get(rule)
     rank_of = (lambda t: sort_of(t, exec_threshold_pct)) if sort_of else value_of
 
-    eligible = [t for t in items if t["track"] == "hold_clinic"]
+    # Only LGUs whose decision is a clinic compete for clinic capacity. Mentoring and
+    # "confirm late payment" cases are handled without a clinic (backend.dss.decision).
+    hold = [t for t in items if t["track"] == "hold_clinic"]
+    eligible = [t for t in hold if decision_of[t["lgu_id"]] == "joint_clinic"]
+    routed = {
+        "peer_mentoring": sum(1 for t in hold if decision_of[t["lgu_id"]] == "peer_mentoring"),
+        "confirm_timing": sum(1 for t in hold if decision_of[t["lgu_id"]] == "confirm_timing"),
+    }
     eligible.sort(
         key=lambda t: (
             1 if (chronic_first and t["chronic"]["is_chronic"]) else 0,
@@ -176,6 +188,8 @@ def build_plan(
         ],
         "summary": {
             "eligible_lgus": len(eligible),
+            "hold_clinic_lgus": len(hold),
+            "routed_without_clinic": routed,
             "selected_lgus": len(selected),
             "unused_clinics": max(0, clinics - len(selected)),
             "waiting_lgus": len(eligible) - len(selected),

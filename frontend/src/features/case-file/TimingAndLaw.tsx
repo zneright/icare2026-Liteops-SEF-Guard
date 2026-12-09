@@ -2,12 +2,11 @@
  * Sec. 6 benchmarks, the clinic protocol and the legal basis. All values come from
  * GET /api/dss/triage/lgu/{id}; nothing here is computed in the browser. */
 
-import { Clock3, Handshake, Landmark, ListChecks, Scale } from "lucide-react";
+import { Clock3, Landmark, ListChecks, Scale } from "lucide-react";
 import { formatPct, formatPhpCompact } from "../../lib/format";
 import type {
   Benchmarks,
   ClinicProtocol,
-  InterLocalNote,
   LegalBasisEntry,
   TimingCheck,
   TimingVerdict,
@@ -54,7 +53,7 @@ export function TimingPanel({
   const testable = timing.verdict !== "unknown" && timing.verdict !== "not_applicable";
   return (
     <section aria-label="Timing check" data-tour="case-timing" className="glass p-5">
-      <Title icon={<Clock3 className="h-4 w-4" />} title="Was it just spent later?" hint="DBM's question: late payment or a multi-year project" />
+      <Title icon={<Clock3 className="h-4 w-4" />} title="Q3 in detail: was the money just spent the next year?" hint="late payment or a multi-year project" />
       <div className="flex flex-wrap items-center gap-2">
         <span className={`rounded border px-2.5 py-1 text-sm font-bold ${v.cls}`}>{v.label}</span>
         <span className="text-xs text-ink">{timing.verdict_text}</span>
@@ -132,7 +131,7 @@ export function TimingPanel({
 export function ClinicPanel({ protocol, applies }: { protocol: ClinicProtocol; applies: boolean }) {
   return (
     <section aria-label="Clinic protocol" data-tour="case-clinic" className="glass p-5">
-      <Title icon={<ListChecks className="h-4 w-4" />} title="How the clinic works" hint={applies ? "applies to this LGU" : "for reference: this LGU's track does not call for a clinic"} />
+      <Title icon={<ListChecks className="h-4 w-4" />} title="What happens in the clinic" hint={applies ? "90 days, five steps; step 1 can close the case" : "for reference"} />
       <p className="text-xs leading-relaxed text-ink">{protocol.one_line}</p>
       <ol className="mt-3 space-y-2">
         {protocol.steps.map((s) => (
@@ -166,34 +165,14 @@ export function ClinicPanel({ protocol, applies }: { protocol: ClinicProtocol; a
   );
 }
 
-export function InterLocalPanel({ note }: { note: InterLocalNote }) {
-  return (
-    <section aria-label="Inter-local cooperation" className="rounded-2xl border border-teal/30 bg-teal/5 p-4">
-      <Title icon={<Handshake className="h-4 w-4" />} title="Sharing with neighbors (voluntary)" />
-      <p className="text-xs leading-relaxed text-ink">{note.text}</p>
-      {note.neighbors.length > 0 && (
-        <>
-          <ul className="mt-2 space-y-0.5 text-[11px] text-ink">
-            {note.neighbors.map((n) => (
-              <li key={n.lgu_id}>
-                {n.lgu_name} <span className="text-ink-muted">({n.lgu_type}) · SEF collected {formatPhpCompact(n.collections_php)}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-1 text-[10px] text-ink-muted">{note.neighbors_note}</p>
-        </>
-      )}
-    </section>
-  );
-}
-
 export function LegalBasisPanel({ entries }: { entries: LegalBasisEntry[] }) {
   return (
-    <section aria-label="Legal basis" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-      <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-        <Scale className="h-4 w-4 text-forest" aria-hidden="true" /> Legal basis
-      </div>
-      <ul className="space-y-2 text-[11px] leading-relaxed">
+    <details aria-label="Legal basis" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+      <summary className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-ink">
+        <Scale className="h-4 w-4 text-forest" aria-hidden="true" /> Why this is allowed: the law behind each step
+      </summary>
+      <p className="mt-2 text-[11px] text-ink-muted">SEF stays in each LGU's own SEF and is spent by its own school board. SEF-Guard never moves it to other uses or other LGUs.</p>
+      <ul className="mt-2 space-y-2 text-[11px] leading-relaxed">
         {entries.map((e) => (
           <li key={e.id}>
             <div className="font-semibold text-ink">
@@ -208,6 +187,6 @@ export function LegalBasisPanel({ entries }: { entries: LegalBasisEntry[] }) {
           </li>
         ))}
       </ul>
-    </section>
+    </details>
   );
 }

@@ -40,7 +40,7 @@
 <p class="byline">Liteops | Professional Track</p>
 
 <h2>Executive Summary</h2>
-<p>In FY2023, the 1,715 local government units (LGUs) in the Bureau of Local Government Finance (BLGF) Special Education Fund (SEF) panel collected <b>₱48.37 billion</b> but reported spending only <b>₱33.94 billion</b> (aggregate cash execution 70.18%), leaving a net unspent proxy of <b>₱14.42 billion</b>. <b>413 LGUs (24.3%)</b> spent less than half of their collections, 112 of them reporting ₱0, and <b>67.57%</b> of all SEF spending was booked under one line, <i>General Administration</i>, hiding what it bought for schools. These figures do not prove waste: a late school board budget, a procurement delay, a reporting lag or saving for a school building can all produce them. The problem is that national oversight cannot tell these causes apart, and raw rankings compare poor municipalities with rich cities. We propose (1) a published, <b>peer-fair triage</b> that places every LGU on one of four tracks and compares it only with LGUs in the same poverty group; (2) <b>joint DepEd–DILG–Local School Board diagnostic clinics</b> that find the cause before any action is taken; and (3) <b>plain-language public reporting</b>. Our decision support system, SEF-Guard, implements all three. On the data, LGUs flagged in FY2023 were <b>4.21 times</b> more likely than unflagged LGUs to remain below 50% in FY2024 (37.0% vs 8.8%): the flags find persistent problems, though this does not yet prove that clinics will fix them. Nor is the money simply paid late: of the ₱11.12 billion left unspent by LGUs below 50% in FY2023, only <b>2.0%</b> was caught up in FY2024, and 96% of the Hold-clinic balance fails the system's timing check. Under the law the SEF can be spent only on schools and stays in the SEF (RA 7160 Secs. 272, 309, 336), so idle SEF helps no one until the LGU's own school board spends it.</p>
+<p>In FY2023, the 1,715 local government units (LGUs) in the Bureau of Local Government Finance (BLGF) Special Education Fund (SEF) panel collected <b>₱48.37 billion</b> but reported spending only <b>₱33.94 billion</b> (aggregate cash execution 70.18%), leaving a net unspent proxy of <b>₱14.42 billion</b>. <b>413 LGUs (24.3%)</b> spent less than half of their collections, 112 of them reporting ₱0, and <b>67.57%</b> of all SEF spending was booked under one line, <i>General Administration</i>, hiding what it bought for schools. These figures do not prove waste: a late school board budget, a procurement delay, a reporting lag or saving for a school building can all produce them. The problem is that national oversight cannot tell these causes apart, and raw rankings compare poor municipalities with rich cities. Our decision support system, SEF-Guard, turns the filings into <b>three decisions</b>. <b>Decision 1, what each LGU needs:</b> every LGU answers four yes/no questions (is the report complete; did it spend at least 50%; was the money just spent the next year; is it a small, first-time gap?) and ends at one action. For FY2023: verify the report (127 LGUs), keep monitoring (677), fix the report categories (611), confirm late payment and close (35), peer mentoring (38) and an <b>SEF Help Clinic for the 227 LGUs whose money is really stuck (₱10.58 billion)</b>. <b>Decision 2, who gets a clinic first:</b> three fair rankings of the same capacity, compared openly. <b>Decision 3, the final decision</b> (Section 6.1): act on all 1,715 results, run 40 clinics in the first cycle, and judge success against the next BLGF year. On the data, LGUs flagged in FY2023 were <b>4.21 times</b> more likely than unflagged LGUs to remain below 50% in FY2024 (37.0% vs 8.8%): the flags find persistent problems, though this does not yet prove that clinics will fix them. Nor is the money simply paid late: of the ₱11.12 billion left unspent by LGUs below 50% in FY2023, only <b>2.0%</b> was caught up in FY2024, and 96% of the Hold-clinic balance fails the system's timing check. Under the law the SEF can be spent only on schools and stays in the SEF (RA 7160 Secs. 272, 309, 336), so idle SEF helps no one until the LGU's own school board spends it.</p>
 
 <h2>1. Background</h2>
 <p>Under the Local Government Code (Republic Act No. 7160), provinces, cities and Metro Manila municipalities may levy an additional 1% real property tax for the SEF (Sec. 235). Its proceeds are released automatically to the Local School Board (LSB) for the operation and maintenance of public schools, construction and repair of school buildings, facilities and equipment, educational research, books and periodicals, and sports (Sec. 272). The LSB is co-chaired by the local chief executive and the DepEd schools official, includes the treasurer and parent and teacher representatives, prepares the annual SEF budget, authorises its disbursement and meets at least monthly (Secs. 98–100). National rules on SEF use are now set by the DepEd–DBM–DILG–DOF Joint Circular No. 01, s. 2025 (Omnibus Guidelines on the Use of the SEF). The Seal of Good Local Governance Act (RA 11292) covers financial administration and sustainable education (Sec. 7) and directs that indicators consider that LGUs are not similarly situated (Sec. 5(a)).</p>
@@ -52,6 +52,7 @@
 <li><b>Execution rate</b> = reported SEF expenditure ÷ reported SEF collections; <b>net unspent</b> = collections − expenditure. Both are cash-flow proxies, not audited fund balances.</li>
 <li><b>Peer median</b>: the median execution of LGUs of the same type (province, city, municipality) in the same PSA 2023 poverty cluster (at least 10 peers).</li>
 <li><b>Four tracks</b> (rulebook <i>sef-guard-rulebook-1.0.0</i>): <i>Check filing</i> (₱0 or missing expenditure, so verify the report first); <i>Hold clinic</i> (execution below 50%); <i>Fix reporting</i> (≥95% of spending under General Administration); <i>Monitor</i>. A case is <i>urgent</i> if unspent is ≥ ₱50 million or the LGU is <i>chronic</i> (below 50% in each of FY2021–FY2023).</li>
+<li><b>Decision path</b>: the tracks feed four questions asked in the same order for every LGU (Figure 5). Q1 Is the report complete? (no: verify the report). Q2 Did it spend at least the cutoff? (yes: fix report categories if ≥95% is General Administration, otherwise monitor). Q3 Was the money just spent the next year? (yes, by the timing check below: confirm late payment from the SEF books, then close). Q4 Is it a small, first-time gap, with a well-spending peer in the same poverty group? (yes: peer mentoring; no: SEF Help Clinic). Only clinic LGUs compete for clinic capacity.</li>
 <li><b>Validation</b>: FY2023 flags are tested against FY2024 outcomes (1,692 LGUs with both years).</li>
 <li><b>Timing check</b> (was it just spent later?): for an LGU below the cutoff in year <i>t</i>, with collections <i>C</i>, expenditure <i>X</i> and unspent <i>U = C − X</i>: <i>caught up</i> = min(max(0, X<sub>t+1</sub> − C<sub>t+1</sub>), U<sub>t</sub>); <i>lag-adjusted execution</i> = (X<sub>t</sub> + max(0, X<sub>t+1</sub> − C<sub>t+1</sub>)) ÷ C<sub>t</sub>; <i>three-year execution</i> = ΣX ÷ ΣC over FY2021–FY2023. Every peso of next-year overspending is credited as catch-up, a generous test. Verdicts: <i>mostly timing</i> if the lag-adjusted and three-year rates both reach the cutoff; <i>partly timing</i> if some money was caught up and one of the two rates reaches the cutoff or at least 25% was caught up; otherwise <i>not timing</i>.</li>
 <li><b>Benchmarks</b>: each LGU is shown against provincial, regional and national execution for FY2023 and FY2021–FY2023, as JC No. 1, s. 2025 Sec. 6 asks of Local School Boards.</li>
@@ -264,18 +265,18 @@
 <div class="note">Note: LGUs in the FY2023 panel with collections in both years. Caught up = spending above next-year collections, up to the earlier unspent amount. *FY2025 is preliminary. Source: authors' computation from <i>lgu_sef_2009_2025</i>; live in SEF-Guard (Options step and each Case File).</div>
 </div>
 
-<p><b>How clinics are allocated decides who is reached.</b> With capacity for 40 clinics, ranking by peso gap covers 89.8% of the ₱7.90 billion Hold-clinic peer gap but reaches only 6 municipalities; ranking by distance below poverty peers reaches 26 municipalities (Table 4). Under all three rankings, none of BARMM's 8 Hold-clinic LGUs is reached unless a per-region cap is set.</p>
+<p><b>How clinics are allocated decides who is reached.</b> Only the 227 LGUs that end at a clinic in Decision 1 compete for clinics (the 35 late-payment and 38 mentoring cases do not). With capacity for 40 clinics, ranking by peso gap covers 92.5% of their ₱7.60 billion peer gap but reaches only 6 municipalities; ranking by distance below poverty peers reaches 26 municipalities (Table 4). Under all three rankings, none of BARMM's 4 clinic LGUs is reached unless a per-region cap is set or BARMM is planned on its own.</p>
 
 <div class="tbl">
 <div class="cap"><b>Table 4:</b> Three ways to allocate the same 40 clinics</div>
 <table>
-<thead><tr><th>Ranking</th><th class="n">Peer gap covered</th><th class="n">Municipalities</th><th class="n">Chronic LGUs</th><th class="n">Regions</th><th class="n">BARMM</th></tr></thead>
+<thead><tr><th>Ranking (Decision 2)</th><th class="n">Peer gap covered</th><th class="n">Municipalities</th><th class="n">Chronic LGUs</th><th class="n">Regions</th><th class="n">BARMM</th></tr></thead>
 <tbody>
-<tr><td>A. Largest peso gap first</td><td class="n">₱7.09 B (89.8%)</td><td class="n">6</td><td class="n">21</td><td class="n">13</td><td class="n">0</td></tr>
-<tr><td>B. Furthest below poverty peers</td><td class="n">₱3.31 B (41.9%)</td><td class="n">26</td><td class="n">36</td><td class="n">14</td><td class="n">0</td></tr>
-<tr><td>C. Chronic LGUs first</td><td class="n">₱2.96 B (37.5%)</td><td class="n">12</td><td class="n">40</td><td class="n">15</td><td class="n">0</td></tr>
+<tr><td>A. Largest peso gap first</td><td class="n">₱7.04 B (92.5%)</td><td class="n">6</td><td class="n">22</td><td class="n">12</td><td class="n">0</td></tr>
+<tr><td>B. Furthest below poverty peers</td><td class="n">₱3.31 B (43.5%)</td><td class="n">26</td><td class="n">36</td><td class="n">14</td><td class="n">0</td></tr>
+<tr><td>C. Chronic LGUs first</td><td class="n">₱2.96 B (38.9%)</td><td class="n">12</td><td class="n">40</td><td class="n">15</td><td class="n">0</td></tr>
 </tbody></table>
-<div class="note">Note: Under ranking A, 7 clinics cover 50% of the gap, 24 cover 80% and 41 cover 90%. A cap of 2 per region reaches 2 of BARMM's 8 Hold-clinic LGUs but uses only 34 clinics.</div>
+<div class="note">Note: 227 clinic LGUs; 187 wait for the next cycle under any ranking. Under ranking A, 7 clinics cover 50% of the gap, 21 cover 80% and 34 cover 90%. A cap of 2 per region reaches 2 of BARMM's 4 clinic LGUs but uses only 34 clinics.</div>
 </div>
 
 <p><b>Regions need different kinds of help.</b> Splitting the 17 regions at the median FY2023 SEF execution (70.42%) and median 2024 functional literacy (67.6%) separates execution problems from resource problems (Table 5, Figure 4).</p>
@@ -379,7 +380,7 @@
 </tbody></table>
 </div>
 
-<p><b>The clinic in simple terms.</b> A clinic is a 60–90 day help session for an LGU whose school money is stuck. It is not a punishment and not a new office: it brings together people the JC already assigns to help an LGU plan, approve and spend its SEF. These are the Local School Board, which owns the SEF budget (RA 7160 Secs. 98–100), and its secretariat (JC Sec. 9), with the treasurer and budget officer. The DepEd Schools Division Superintendent brings school needs (JC Secs. 6, 11.1). DILG gives technical help (Sec. 11.3), DBM capacity-building in evidence-based budgeting (Sec. 11.2.3), and BLGF reporting help (Sec. 11.4.2). It follows five steps (Table 7); the first can close the case.</p>
+<p><b>The clinic in simple terms.</b> An <i>SEF Help Clinic</i> is a 90-day help session for an LGU whose school money is stuck. It is not a punishment and not a new office: it brings together people the JC already assigns to help an LGU plan, approve and spend its SEF. These are the Local School Board, which owns the SEF budget (RA 7160 Secs. 98–100), and its secretariat (JC Sec. 9), with the treasurer and budget officer. The DepEd Schools Division Superintendent brings school needs (JC Secs. 6, 11.1). DILG gives technical help (Sec. 11.3), DBM capacity-building in evidence-based budgeting (Sec. 11.2.3), and BLGF reporting help (Sec. 11.4.2). It follows five steps (Table 7); the first can close the case.</p>
 
 <div class="tbl" style="width:100%">
 <div class="cap"><b>Table 7:</b> The five clinic steps</div>
@@ -394,42 +395,129 @@
 </tbody></table>
 </div>
 
-<h2>5. Decision Support System (DSS) Overview</h2>
-<p><b>SEF-Guard</b> (https://sef-guard.vercel.app; open source at https://github.com/zneright/icare2026-Liteops-SEF-Guard) turns BLGF filings into a next step for each LGU and for each office that must act. It follows four steps:</p>
-<ul>
-<li><b>Situation</b>: a 3D map of unspent SEF by LGU and region.</li>
-<li><b>Priorities</b>: every LGU on one of the four tracks, with the reason and its peer comparison. Each LGU has a one-page <b>Case File</b>: why it was flagged, the numbers, what can be done and the decision recorded. A <b>recommended action</b> is drawn from the LGU's own figures: a joint clinic or, for a small first-time lag with no large backlog, <b>peer mentoring</b> by a named LGU from the same poverty group (of the 300 Hold-clinic LGUs: 245 clinic, 55 mentoring). It fills in the lead office, due date, success target and the evidence to collect, and first asks whether the balance is reserved for an LSB-approved project (RA 7160 Secs. 99, 100(c), 272). The Case File also runs the <b>timing check</b> (caught-up pesos, lag-adjusted and three-year rates, and a verdict), shows the <b>provincial, regional and national benchmarks</b> of JC Sec. 6, lists the <b>five clinic steps</b> with who, proof and legal basis, cites the <b>legal basis</b> with links, and, for large non-timing balances, notes the <b>voluntary inter-local option</b> of JC Sec. 10.2 with same-province LGUs of lowest SEF collections.</li>
-<li><b>Options</b>: compares the clinic rankings in Table 4, recommends one for a stated objective, and warns when a region is left out or capacity goes unused. It also shows the FY2023→FY2024 validation (Table 2) and the national timing test (Table 3).</li>
-<li><b>Decide &amp; Export</b>: a printable decision memo recording the choice, the options not taken and the reasons; cases keep an append-only audit trail.</li>
-</ul>
-<p>Separate <b>role views</b> serve each user: citizens (a plain-language town scorecard and questions to bring to the LSB), LGUs and LSBs (a peer benchmark and printable brief), DepEd regional and division offices (learning context and clinic list), DILG assessors (a peer-benchmark sheet, labelled diagnostic only) and DBM or DepEd planners (the regional grouping in Table 5). Each view cites its legal basis. Tracks are prompts to verify, never findings of wrongdoing; only offices, not personal names, are stored, and e-mail addresses and phone numbers are removed from notes. Rules, thresholds and code are public, and 58 backend and 12 interface tests check the pipeline, rules and screens.</p>
+<h2>5. The Decision Support System: Three Decisions</h2>
+<p><b>SEF-Guard</b> (https://sef-guard.vercel.app; open source at https://github.com/zneright/icare2026-Liteops-SEF-Guard) starts from a 3D <b>Situation</b> map of unspent SEF by LGU and region, then supports three decisions, each in its own step.</p>
+<p><b>Decision 1: what does each LGU need?</b> (Priorities and the Case File.) Every LGU answers the same four questions and ends at one action (Figure 5). Each LGU's <b>Case File</b> opens with that decision in plain words, shows the four answers with the LGU's own numbers, and fills in the lead office, due date, proof and success target, so an office approves it in one click or records another action. Below it are the evidence: ten years of filings, poverty peers, the timing check, the JC Sec. 6 provincial, regional and national benchmarks, the five clinic steps when a clinic is decided, and the legal basis of each step.</p>
+<figure><svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" font-size="9.5">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
+<g fill="#fff" stroke="#000" stroke-width="1">
+<rect x="20" y="6" width="250" height="30" rx="3" fill="#f2f2f2"/>
+<rect x="20" y="62" width="250" height="28" rx="14"/>
+<rect x="20" y="124" width="250" height="28" rx="14"/>
+<rect x="20" y="192" width="250" height="28" rx="14"/>
+<rect x="20" y="252" width="250" height="28" rx="14"/>
+<rect x="20" y="304" width="250" height="32" rx="3" stroke-width="2.2" fill="#e6e6e6"/>
+<rect x="340" y="62" width="285" height="28" rx="3"/>
+<rect x="340" y="108" width="285" height="28" rx="3"/>
+<rect x="340" y="140" width="285" height="28" rx="3"/>
+<rect x="340" y="192" width="285" height="28" rx="3"/>
+<rect x="340" y="252" width="285" height="28" rx="3"/>
+<rect x="340" y="304" width="285" height="32" rx="3" stroke-dasharray="4 3"/>
+</g>
+<g fill="#000">
+<text x="145" y="19" text-anchor="middle" font-weight="700">All LGUs, FY2023: 1,715</text>
+<text x="145" y="31" text-anchor="middle">₱17.11 B gross unspent</text>
+<text x="145" y="80" text-anchor="middle" font-weight="700">Q1. Is the SEF report complete?</text>
+<text x="145" y="142" text-anchor="middle" font-weight="700">Q2. Did it spend at least 50% of its SEF?</text>
+<text x="145" y="210" text-anchor="middle" font-weight="700">Q3. Was the money just spent the next year?</text>
+<text x="145" y="270" text-anchor="middle" font-weight="700">Q4. Is it a small, first-time gap?</text>
+<text x="145" y="318" text-anchor="middle" font-weight="700">SEF Help Clinic, 90 days: 227 LGUs</text>
+<text x="145" y="330" text-anchor="middle">₱10.58 B unspent · 114 urgent</text>
+<text x="350" y="80" font-weight="700">Verify the report first</text><text x="615" y="80" text-anchor="end">127 · ₱0.10 B</text>
+<text x="350" y="126" font-weight="700">Fix the report categories</text><text x="615" y="126" text-anchor="end">611 · ₱3.44 B</text>
+<text x="350" y="158" font-weight="700">Keep monitoring</text><text x="615" y="158" text-anchor="end">677 · ₱2.55 B</text>
+<text x="350" y="210" font-weight="700">Confirm late payment, then close</text><text x="615" y="210" text-anchor="end">35 · ₱0.32 B</text>
+<text x="350" y="270" font-weight="700">Peer mentoring, 60 days</text><text x="615" y="270" text-anchor="end">38 · ₱0.12 B</text>
+<text x="350" y="318" font-weight="700">Decision 2: who gets a clinic first?</text>
+<text x="350" y="330">40 clinics in cycle 1 (Table 4); 187 wait</text>
+</g>
+<g stroke="#000" stroke-width="1" fill="none" marker-end="url(#ar)">
+<path d="M145 36 V60"/><path d="M270 76 H338"/>
+<path d="M145 90 V122"/><path d="M270 138 H328 V122 H338"/><path d="M328 138 V154 H338"/>
+<path d="M145 152 V190"/><path d="M270 206 H338"/>
+<path d="M145 220 V250"/><path d="M270 266 H338"/>
+<path d="M145 280 V302"/><path d="M270 320 H338"/>
+</g>
+<g font-size="8.5" fill="#000">
+<text x="281" y="72">No</text>
+<text x="151" y="110">Yes · 1,588</text>
+<text x="274" y="133">Yes · 1,288</text>
+<text x="151" y="174">No · 300 · ₱11.02 B</text>
+<text x="281" y="202">Yes</text>
+<text x="151" y="238">No or partly · 265</text>
+<text x="281" y="262">Yes</text>
+<text x="151" y="294">No</text>
+<text x="350" y="104" font-size="7.8">≥95% of spending under General Administration</text>
+</g>
+</svg>
+<figcaption><b>Figure 5:</b> Decision 1 for every LGU: four questions, one action each (FY2023, 50% cutoff; gross unspent = collections minus spending where positive)</figcaption></figure>
+<p><b>Is the clinic still needed?</b> Yes, but only where the data show the money is really stuck. Of the 300 LGUs below 50%, 35 are explained by next-year spending and 38 have small, first-time gaps; neither gets a clinic. The other 227 hold ₱10.58 billion that was not spent the next year either, and the law keeps that money in each LGU's own SEF (Table 6), so the only way to put it into schools is to help that LGU's school board budget, bid and report. Step 1 of every clinic re-checks the books and can still close the case.</p>
+<p><b>Decision 2: who gets a clinic first?</b> (Options.) The office states how many clinics it can run; SEF-Guard ranks the 227 clinic LGUs three ways (Table 4), shows in plain words who each option reaches and who waits, recommends one for the stated objective, and warns when a region such as BARMM is left out or capacity goes unused. The FY2023→FY2024 validation (Table 2) and the timing test (Table 3) sit beside it as evidence.</p>
+<p><b>Decision 3: the final decision.</b> (Decide &amp; Export.) One page brings the three together: the action and count for every LGU group, the clinics chosen and the options not taken, who leads, how long, the proof and how success is checked (Section 6.1). It prints as the decision memo, and each LGU case keeps an append-only audit trail.</p>
+<p>Separate <b>role views</b> serve citizens (a plain-language town scorecard), LGUs and LSBs (a peer benchmark), DepEd offices (learning context and the clinic list), DILG assessors (a diagnostic peer-benchmark sheet) and DBM or DepEd planners (the regional grouping in Table 5). Decisions are prompts to verify, never findings of wrongdoing; only offices, not personal names, are stored. Rules, thresholds and code are public, and 59 backend and 12 interface tests check the pipeline, rules, decisions and screens.</p>
 
 <h2>6. Policy Recommendations</h2>
+<p>Each recommendation carries out one of the three decisions.</p>
+<h3>Decision 1: what each LGU needs</h3>
 <ol>
-<li><b>Adopt a peer-fair, published SEF triage (DILG with BLGF and DepEd).</b> Each year, place every LGU on one of the four tracks, comparing it only with LGUs of the same type in the same PSA poverty cluster, consistent with RA 11292 Sec. 5(a). Judge LGUs on three years, not one, with provincial, regional and national benchmarks (JC 2025 Sec. 6). Use it first as a non-punitive diagnostic in SGLG financial administration and sustainable education monitoring, not as a pass/fail indicator.</li>
-<li><b>Verify filings before acting (BLGF, LGU treasurers, DILG field officers).</b> Reconcile the 127 Check-filing LGUs (113 urgent) first; a ₱0 report is not proof that nothing was spent.</li>
-<li><b>Run joint diagnostic clinics for Hold-clinic LGUs (DepEd Schools Division Offices, DILG and the LSB; 60–90 days).</b> Each clinic starts by checking the SEF books for late payment, continuing appropriations and planned saving (Table 7, step 1), then identifies the cause (late LSB budget, procurement under RA 12009, reporting lag or planned saving) and ends with an approved LSB SEF budget, a procurement plan and minutes. Success means next-year execution at or above the peer median. Use peer mentoring for small, first-time lags.</li>
-<li><b>Allocate scarce clinic capacity by an explicit objective (DepEd regional offices, DBM).</b> Choose between peso coverage and equity (Table 4) in a recorded decision memo, and use a per-region cap so that regions such as BARMM are not left out.</li>
-<li><b>Require SEF reporting by school category (LGU budget officers and accountants, with DILG).</b> Reduce the 67.57% General Administration share so that the public can see what the SEF buys.</li>
-<li><b>Publish plain-language SEF results (LSBs and the DILG Full Disclosure Policy Portal).</b> A town scorecard showing collections, spending, the median for similar towns and the action being taken lets parents and teachers, who already sit on the LSB (RA 7160 Sec. 98), ask informed questions.</li>
-<li><b>Treat execution and resource gaps differently (DBM, DepEd planning).</b> Regions that spend their SEF yet show higher learning need (Table 5) warrant a review of national support; regions that under-spend need execution help first. SEF itself is never moved between LGUs or purposes.</li>
-<li><b>Publish the SEF balance lines (DOF-BLGF with DBM and DepEd).</b> The SEF budget form already carries "Previous Year Unexpended Balances" and "Continuing Appropriation" (JC 2025 Annex E), and BLGF consolidates SEF appropriations and disbursements (Sec. 11.4.1). Publishing these lines with the LIFT SEF data would settle the timing question for every LGU from the data itself.</li>
-<li><b>Offer inter-local cooperation as a voluntary option (DILG, LGUs and sanggunian).</b> For chronic LGUs with large balances that are not explained by timing, the clinic can discuss a sanggunian-approved MOA with neighboring LGUs (RA 7160 Sec. 33; JC 2025 Sec. 10.2). Sharing is the LGU's own decision and only for education.</li>
+<li><b>Adopt the four-question decision path as a peer-fair, published SEF review (DILG with BLGF and DepEd).</b> Each year, run every LGU through Figure 5, comparing it only with LGUs of the same type in the same PSA poverty cluster, consistent with RA 11292 Sec. 5(a), and judging it on three years with provincial, regional and national benchmarks (JC 2025 Sec. 6). Use it first as a non-punitive diagnostic in SGLG financial administration and sustainable education monitoring, not as a pass/fail indicator.</li>
+<li><b>Verify the 127 incomplete reports first (BLGF, LGU treasurers, DILG field officers; 15 days).</b> A ₱0 report is not proof that nothing was spent.</li>
+<li><b>Check timing before any clinic, and publish the SEF balance lines (DOF-BLGF with DBM and DepEd).</b> The 35 LGUs whose next-year spending covers the gap confirm it from the SEF books and close. The SEF budget form already carries "Previous Year Unexpended Balances" and "Continuing Appropriation" (JC 2025 Annex E), and BLGF consolidates SEF appropriations and disbursements (Sec. 11.4.1); publishing these lines with the LIFT data would settle the timing question for every LGU.</li>
+<li><b>Run SEF Help Clinics only where the money is really stuck (DepEd Schools Division Offices, DILG and the LSB, with DBM and BLGF; 90 days).</b> 227 LGUs, ₱10.58 billion. Each clinic follows the five steps in Table 7: re-check the books, find the cause (late LSB budget, procurement under RA 12009, reporting lag, no six-year plan), agree the fix, show proof, check next year. The 38 small, first-time cases get peer mentoring instead.</li>
+<li><b>Report SEF spending by school category (LGU budget officers and accountants, with DILG; 611 LGUs).</b> Reduce the 67.57% General Administration share so that the public can see what the SEF buys.</li>
 </ol>
+<h3>Decision 2: who gets a clinic first</h3>
+<ol start="6">
+<li><b>Allocate scarce clinic capacity by an explicit, recorded objective (DepEd regional offices, DBM).</b> Choose between peso coverage, equity and chronic LGUs (Table 4) in a recorded decision memo, and plan regions that no ranking reaches, such as BARMM, on their own or with a per-region cap.</li>
+</ol>
+<h3>Across all decisions</h3>
+<ol start="7">
+<li><b>Publish plain-language SEF results (LSBs and the DILG Full Disclosure Policy Portal).</b> A town scorecard showing collections, spending, the median for similar towns and the action decided lets parents and teachers, who already sit on the LSB (RA 7160 Sec. 98), ask informed questions.</li>
+<li><b>Treat execution and resource gaps differently (DBM, DepEd planning).</b> Regions that spend their SEF yet show higher learning need (Table 5) warrant a review of national support; regions that under-spend need execution help first. SEF itself is never moved between LGUs or purposes.</li>
+<li><b>Offer inter-local cooperation only as a voluntary option (DILG, LGUs and sanggunian).</b> For chronic clinic LGUs with large balances, the clinic can discuss a sanggunian-approved MOA with neighboring LGUs (RA 7160 Sec. 33; JC 2025 Sec. 10.2). Sharing is the LGU's own decision and only for education.</li>
+</ol>
+
+<h3>6.1 The final decision</h3>
+<div class="box">
+<p><b>We ask DILG, DepEd, DBM and DOF-BLGF to approve one decision on the FY2023 data:</b></p>
+<ol style="margin-bottom:0">
+<li><b>Adopt the four-question decision path</b> for all 1,715 LGUs, with three-year, peer-fair benchmarks, as a non-punitive diagnostic.</li>
+<li><b>Act on every result as in Table 8</b>: verify 127 reports, confirm late payment for 35 LGUs, mentor 38, fix report categories in 611, keep 677 in routine monitoring, and run SEF Help Clinics for the <b>227 LGUs whose money is really stuck (₱10.58 billion)</b>.</li>
+<li><b>Run 40 clinics in the first cycle</b> (400 person-days), picked by ranking B, furthest below poverty peers, which SEF-Guard recommends for a balanced objective: it reaches 26 municipalities, 36 chronic LGUs, 14 regions and ₱3.31 billion of the peer gap (Table 4). Plan BARMM's 4 clinic LGUs on their own, since no ranking reaches them, and the other 187 in the next cycles.</li>
+<li><b>Publish</b> the SEF unexpended-balance and continuing-appropriation lines and every LGU's result.</li>
+<li><b>Decide on scale-up</b> only after comparing clinic LGUs with their peers in the next BLGF year.</li>
+</ol>
+<p style="margin-top:4pt">SEF is never moved: each LGU's own school board spends its own SEF.</p>
+</div>
+
+<div class="tbl" style="width:100%">
+<div class="cap"><b>Table 8:</b> The final decision, LGU by LGU group (FY2023, 50% cutoff)</div>
+<table>
+<thead><tr><th style="width:17%">Action</th><th class="n">LGUs</th><th class="n">Unspent</th><th style="width:19%">Lead</th><th>Time</th><th style="width:20%">Proof</th><th style="width:21%">Success test</th></tr></thead>
+<tbody>
+<tr><td>Verify the report first</td><td class="n">127</td><td class="n">₱0.10 B</td><td>BLGF regional office, treasurer, DILG field officer</td><td>15 days</td><td>Signed SRE and SEF utilization report</td><td>Report matches the treasurer's books</td></tr>
+<tr><td>Confirm late payment, then close</td><td class="n">35</td><td class="n">₱0.32 B</td><td>Treasurer and budget officer, DepEd division office</td><td>15 days</td><td>Year-end SEF report; budget form balance lines</td><td>Paid or committed in FY2024; if not, clinic</td></tr>
+<tr><td>Peer mentoring</td><td class="n">38</td><td class="n">₱0.12 B</td><td>DILG regional office, DepEd division superintendent</td><td>60 days</td><td>Session notes; next LSB budget calendar</td><td>Next-year execution at or above the peer median or 50%</td></tr>
+<tr><td><b>SEF Help Clinic</b></td><td class="n"><b>227</b><br>40 in cycle 1</td><td class="n"><b>₱10.58 B</b></td><td>DepEd division office, DILG, LSB, with DBM and BLGF</td><td>90 days</td><td>Approved LSB SEF budget, procurement plan, minutes</td><td>Next-year execution at or above the peer median or 50%</td></tr>
+<tr><td>Fix the report categories</td><td class="n">611</td><td class="n">₱3.44 B</td><td>Budget officer and accountant, DILG</td><td>30 days</td><td>Itemized SEF utilization report</td><td>General Administration below 95%, spending by school category</td></tr>
+<tr><td>Keep monitoring</td><td class="n">677</td><td class="n">₱2.55 B</td><td>DILG and DepEd</td><td>Yearly</td><td>Quarterly SEF reports</td><td>Stays at or above 50%</td></tr>
+</tbody></table>
+<div class="note">Note: 1,715 LGUs in all. Unspent = collections minus spending where positive (₱17.11 B in all). Staff effort, rulebook estimates: 40 clinics 400 person-days (all 227: 2,270); report checks 254; late-payment checks 35; mentoring 152; category fixes 1,833. Every figure is live in SEF-Guard (<i>/api/dss/decision-flow</i>, Decide &amp; Export step).</div>
+</div>
 
 <h2>7. Implementation Roadmap</h2>
 <div class="tbl" style="width:100%">
 <table>
 <thead><tr><th>Phase and timing</th><th>Actions</th><th>Lead</th><th>Output</th></tr></thead>
 <tbody>
-<tr><td><b>0. Set-up</b><br>Months 0–3</td><td>Agree the rulebook and cutoffs; load the latest BLGF SEF year; select 2–3 pilot regions (e.g. one execution-lag region such as XI or IX and one resource-constrained region such as BARMM)</td><td>DILG, DepEd, BLGF</td><td>Pilot agreement; published rulebook</td></tr>
-<tr><td><b>1. Verify and triage</b><br>Months 3–6</td><td>Reconcile Check-filing LGUs; triage all LGUs and run the timing check; open cases for Hold-clinic LGUs in pilot regions</td><td>BLGF, DILG field offices, DepEd SDOs</td><td>Verified filings; case list with due dates</td></tr>
-<tr><td><b>2. Clinics</b><br>Months 6–12</td><td>Hold 60–90 day clinics and peer mentoring; record cause and evidence in each case</td><td>DepEd SDOs, DILG, LSBs</td><td>LSB budgets, procurement plans, minutes</td></tr>
-<tr><td><b>3. Measure</b><br>Next BLGF year</td><td>Compare clinic LGUs' execution with peers; publish results and town scorecards</td><td>DILG, DepEd, BLGF</td><td>Public evaluation; scorecards on FDP Portal</td></tr>
-<tr><td><b>4. Scale-up decision</b><br>After two cycles</td><td>Decide on national roll-out and whether any indicator enters the SGLG, based on the evaluation</td><td>SGLG Council (RA 11292)</td><td>Roll-out decision</td></tr>
+<tr><td><b>0. Set-up</b><br>Months 0–3</td><td>Approve the final decision; agree the rulebook, cutoffs and clinic capacity; load the latest BLGF SEF year</td><td>DILG, DepEd, DBM, BLGF</td><td>Signed decision memo; published rulebook</td></tr>
+<tr><td><b>1. Verify and confirm</b><br>Months 3–4</td><td>Verify the 127 incomplete reports; confirm late payment for the 35; open cases for every LGU with its action and due date</td><td>BLGF, DILG field offices, LGU treasurers, DepEd SDOs</td><td>Verified filings; closed or re-routed timing cases; case list</td></tr>
+<tr><td><b>2. Clinics, cycle 1</b><br>Months 4–8</td><td>40 SEF Help Clinics (90 days each); 38 peer mentoring pairs; category fixes in 611 LGUs</td><td>DepEd SDOs, DILG, LSBs, DBM</td><td>LSB SEF budgets, procurement plans, minutes, itemized reports</td></tr>
+<tr><td><b>3. Measure</b><br>Next BLGF year</td><td>Compare clinic and mentoring LGUs with their poverty peers; publish results and town scorecards</td><td>DILG, DepEd, BLGF</td><td>Public evaluation; scorecards on FDP Portal</td></tr>
+<tr><td><b>4. Next cycles and scale-up</b><br>After evaluation</td><td>Clinics for the remaining 187 LGUs, plus BARMM's 4; decide whether any indicator enters the SGLG</td><td>SGLG Council (RA 11292)</td><td>Roll-out decision</td></tr>
 </tbody></table>
 </div>
-<p><b>Risks and mitigations.</b> Data lag: use the latest filed year and state it. Late payment and carryover: the timing check, the three-year view and clinic step 1, where documented planned saving closes the case. Misreading flags as accusations: every output carries a "prompt to verify" caveat, and cases record causes, not blame. Limited clinic capacity: the Options step and per-region caps. Weak evidence of impact: the Phase 3 comparison with peers before any scale-up.</p>
+<p><b>Risks and mitigations.</b> Data lag: use the latest filed year and state it. Late payment and carryover: Q3 of the decision path, the three-year view and clinic step 1, where documented planned saving closes the case. Misreading decisions as accusations: every output carries a "prompt to verify" caveat, and cases record causes, not blame. Limited clinic capacity: only the 227 stuck LGUs compete, the ranking is recorded (Decision 2), and BARMM is planned on its own. Weak evidence of impact: the Phase 3 comparison with peers before any scale-up.</p>
 
 <h2>8. References</h2>
 <div class="refs">

@@ -70,3 +70,22 @@ def test_national_catch_up_table(api_client: TestClient) -> None:
     hc = body["hold_clinic"]
     assert hc["lgus"] == 300
     assert hc["by_verdict"]["not_timing"]["share_of_unspent_pct"] > 90
+
+
+def test_decision_path_and_national_flow(api_client) -> None:
+    """Decision 1: every LGU ends at exactly one action, and the Case File shows the path."""
+    flow = api_client.get("/api/dss/decision-flow").json()
+    by = {d["id"]: d["lgus"] for d in flow["decisions"]}
+    assert sum(by.values()) == flow["nodes"]["all"]["lgus"] == 1715
+    assert by == {
+        "verify_filing": 127, "routine_monitoring": 677, "reporting_reconciliation": 611,
+        "confirm_timing": 35, "peer_mentoring": 38, "joint_clinic": 227,
+    }
+    n = flow["nodes"]
+    assert n["spent_below"]["lgus"] == n["spent_next_year"]["lgus"] + n["still_stuck"]["lgus"] == 300
+
+    body = api_client.get(f"/api/dss/triage/lgu/{quote(api_client.get("/api/lgus", params={"page_size": 1, "search": "Davao City"}).json()["items"][0]["lgu_id"], safe='')}").json()
+    path = body["decision_path"]
+    assert path["decision"] == body["recommendation"]["option_id"] == "joint_clinic"
+    assert [s["answer"] for s in path["steps"]] == ["Yes", "No", "No", "No"]
+    assert path["steps"][-1]["ends_with"] == "joint_clinic"
