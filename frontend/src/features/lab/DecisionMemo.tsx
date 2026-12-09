@@ -72,10 +72,10 @@ th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;vertical-align:to
 .box{border-left:4px solid #0f766e;background:#f0fdfa;padding:8px 12px;font-size:14px}
 </style></head><body>
 <div class="meta">SEF-Guard · Special Education Fund decision support · ${esc(d.ruleVersion)}</div>
-<h1>Final decision: SEF action plan</h1>
+<h1>Final decision: ${esc(flow?.region ? `${flow.region} ` : "")}SEF action plan</h1>
 <div class="meta">${esc(date)} · Prepared by: ${esc(office || "(office not stated)")}</div>
 <h2>The final decision</h2>
-<div class="box">Act on every LGU's SEF result with the action below${flow ? ` (${flow.nodes.all.lgus.toLocaleString()} LGUs)` : ""}. Run <strong>${d.clinics}</strong> SEF Help Clinics this cycle (${esc(d.scope)}${d.regionCap ? `, at most ${d.regionCap} per region` : ""}), picked by <strong>${esc(d.option.label)}</strong>. Check every result against the next BLGF year. SEF is never moved: each LGU's own school board spends its own SEF.</div>
+<div class="box">Act on every LGU's SEF result with the action below${flow ? ` (${flow.nodes.all.lgus.toLocaleString()} LGUs)` : ""}. Run <strong>${d.clinics}</strong> SEF Help Clinic${d.clinics === 1 ? "" : "s"} this cycle (${esc(d.scope)}${d.regionCap ? `, at most ${d.regionCap} per region` : ""}), picked by <strong>${esc(d.option.label)}</strong>. Check every result against the next BLGF year. SEF is never moved: each LGU's own school board spends its own SEF.</div>
 ${flow ? `<h2>Decision 1: what each LGU needs</h2><table><thead><tr><th>Action</th><th>LGUs</th><th>Unspent</th><th>Who leads</th><th>Time</th><th>Proof</th></tr></thead><tbody>${planRows(flow, d)}</tbody></table>` : ""}
 <h2>Decision 2: who gets a clinic first, and why this option</h2>
 <p class="meta">Objective: ${esc(OBJECTIVES.find((o) => o.id === d.objective)?.label ?? d.objective)} · recommended by the evidence: ${esc(POLICY_OPTIONS.find((o) => o.id === d.recommendedId)?.label ?? "")}</p>
@@ -93,22 +93,32 @@ ${d.warnings.length ? `<h2>Points to watch</h2><ul>${d.warnings.map((w) => `<li>
 </body></html>`;
 }
 
-export function DecisionMemo({ decision, onGoToOptions }: { decision: PolicyDecision | null; onGoToOptions: () => void }) {
+export function DecisionMemo({
+  decision,
+  onGoToOptions,
+  region = "",
+}: {
+  decision: PolicyDecision | null;
+  onGoToOptions: () => void;
+  /** The region in the top bar; a regional decision from Decision 2 takes precedence. */
+  region?: string;
+}) {
   const [office, setOffice] = useState("");
   const [reason, setReason] = useState("");
   const [flow, setFlow] = useState<DecisionFlow | null>(null);
   const execT = decision?.execThreshold ?? 50;
   const gaT = decision?.gaThreshold ?? 95;
+  const place = decision && decision.scope !== "National" ? decision.scope : region;
   useEffect(() => {
     let cancelled = false;
     api
-      .getDecisionFlow(execT, gaT)
+      .getDecisionFlow(execT, gaT, place || undefined)
       .then((f) => !cancelled && setFlow(f))
       .catch(() => !cancelled && setFlow(null));
     return () => {
       cancelled = true;
     };
-  }, [execT, gaT]);
+  }, [execT, gaT, place]);
   // Each new decision starts with the reasons the evidence gives; the office may edit them
   useEffect(() => {
     setReason(decision ? autoReason(decision) : "");
@@ -161,7 +171,7 @@ export function DecisionMemo({ decision, onGoToOptions }: { decision: PolicyDeci
       <div className="rounded-2xl border border-teal/40 bg-gradient-to-br from-teal/15 via-surface/80 to-sky/10 p-5">
         <div className="kicker text-teal">Decision 3 · The final decision</div>
         <p className="mt-1 text-base font-semibold leading-snug text-ink">
-          Act on every LGU's SEF result with the action in the table below. Run {decision.clinics} SEF Help Clinics this cycle
+          Act on every LGU's SEF result with the action in the table below. Run {decision.clinics} SEF Help Clinic{decision.clinics === 1 ? "" : "s"} this cycle
           {decision.regionCap ? ` (at most ${decision.regionCap} per region)` : ""}, picked by {decision.option.label}. Check every result
           against the next BLGF year. SEF is never moved: each LGU's own school board spends its own SEF.
         </p>
@@ -271,7 +281,9 @@ function PlanTable({ flow, decision }: { flow: DecisionFlow; decision: PolicyDec
   const m = decision ? decision.metrics[decision.option.id] : null;
   return (
     <div className="glass p-5" aria-label="Action plan">
-      <div className="kicker">Decision 1 · What each LGU needs, for all {flow.nodes.all.lgus.toLocaleString()} LGUs</div>
+      <div className="kicker">
+        Decision 1 · What each LGU needs, for all {flow.nodes.all.lgus.toLocaleString()} LGUs{flow.region ? ` in ${flow.region}` : ""}
+      </div>
       <p className="mt-1 text-xs text-ink-muted">
         Every LGU answers the same four questions: Is the report complete? Did it spend at least {flow.thresholds.exec_threshold_pct}%? Was the money just spent
         the next year? Is it a small, first-time gap? Each ends at one action.

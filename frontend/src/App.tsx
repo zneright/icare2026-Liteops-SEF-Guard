@@ -4,11 +4,11 @@
  * records with an append-only audit trail (/api/cases).
  */
 
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from "react";
 import { Download, X } from "lucide-react";
 import { ApplicationShell, WORKSPACE_LABELS, type WorkspaceTab } from "./components/layout/ApplicationShell";
 import { api } from "./lib/api";
-import type { CaseRecord, TrackId } from "./types/api";
+import type { CaseRecord, PlanQueryParams, RegionDecisionRow, TrackId } from "./types/api";
 import type { TriagePreset } from "./features/triage/TriageQueueView";
 import type { LabSubTab } from "./features/lab/NationalPolicyLabView";
 import { STATUS_LABELS, TRACK_META, humanizeId, isActiveCase } from "./features/triage/trackMeta";
@@ -72,12 +72,17 @@ const FLAG_TO_TRACK: Record<string, TrackId> = {
 
 export function App() {
   // Role view: tests run with "Show everything"; a first visit asks "Who are you?"
-  const [role, setRole] = useState<RoleId | null>(() => (loadRole() ?? (import.meta.env.MODE === "test" ? "all" : null)));
+  // MVP: open straight into the flow ("Show everything"); the role switch stays in the top bar.
+  const [role, setRole] = useState<RoleId | null>(() => loadRole() ?? "all");
   const [rolePickerOpen, setRolePickerOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(() => (role && role !== "all" ? "home" : "map"));
   const [labSubTab, setLabSubTab] = useState<LabSubTab>("decision");
   const [decision, setDecision] = useState<PolicyDecision | null>(null);
-  const [tabHistory, setTabHistory] = useState<WorkspaceTab[]>([]);
+  // Back retraces the exact screens: the step and, on a Case File, which LGU was open.
+  const [tabHistory, setTabHistory] = useState<Array<{ tab: WorkspaceTab; lgu: string | null }>>([]);
+  // The region every step works on ("" = all of the Philippines).
+  const [focusRegion, setFocusRegion] = useState("");
+  const [regionRows, setRegionRows] = useState<RegionDecisionRow[]>([]);
   const [apiConnected, setApiConnected] = useState<boolean | null>(null);
   const [caseLguId, setCaseLguId] = useState<string | null>(null);
   const [triagePreset, setTriagePreset] = useState<TriagePreset | null>(null);
@@ -91,7 +96,7 @@ export function App() {
   const [casesTrayOpen, setCasesTrayOpen] = useState(false);
   const [visited, setVisited] = useState<WorkspaceTab[]>(["map"]);
   // The guide opens on entry at its welcome card (the single onboarding path).
-  const [guideOpen, setGuideOpen] = useState(role === "all");
+  const [guideOpen, setGuideOpen] = useState(false);
   const [guideCamera, setGuideCamera] = useState<TourCameraTarget | null>(null);
   // First visit: a loading screen with a percentage, then the welcome card.
   const [booted, setBooted] = useState(import.meta.env.MODE === "test");
@@ -144,15 +149,37 @@ export function App() {
       .catch(() => setCases([]));
   }, [casesVersion]);
 
+  useEffect(() => {
+    api
+      .getDecisionFlow(execThreshold, gaThreshold)
+      .then((f) => setRegionRows(f.regions ?? []))
+      .catch(() => setRegionRows([]));
+  }, [execThreshold, gaThreshold]);
+
+  // Decision 1's list follows the chosen region.
+  useEffect(() => {
+    setTriagePreset((p) => ({ ...(p ?? {}), region: focusRegion || undefined, track: p?.track ?? "", originLabel: focusRegion || undefined, nonce: Date.now() }) as TriagePreset);
+  }, [focusRegion]);
+
+  // A region plans for all of its own LGUs: every LGU whose money is stuck gets a clinic.
+  const regionShare = focusRegion ? regionRows.find((r) => r.region === focusRegion)?.counts?.joint_clinic ?? 0 : 40;
+  // The map's clinic overlay shows the plan the office chose; before that, this region's share.
+  const overlayPlan: PlanQueryParams = decision
+    ? {
+        clinics: decision.clinics,
+        region_cap: decision.regionCap,
+        rule: decision.option.rule,
+        chronic_first: decision.option.chronicFirst,
+        region: decision.scope !== "National" ? decision.scope : undefined,
+      }
+    : { clinics: regionShare, rule: "peer_gap_pct", region: focusRegion || undefined };
+
   const activeCases = cases.filter((c) => isActiveCase(c.status));
   const handleCasesChanged = useCallback(() => setCasesVersion((v) => v + 1), []);
 
   const pushTab = (nextTab: WorkspaceTab) => {
     if (nextTab !== activeTab) {
-      setTabHistory((prev) => {
-        if (prev[prev.length - 1] === activeTab) return prev;
-        return [...prev.slice(-5), activeTab];
-      });
+      setTabHistory((prev) => [...prev.slice(-19), { tab: activeTab, lgu: caseLguId }]);
     }
     setActiveTab(nextTab);
     if (nextTab !== "lab") {
@@ -199,14 +226,21 @@ export function App() {
   };
 
   const handleGoBack = () => {
-    setTabHistory((prev) => {
-      if (prev.length === 0) {
-        setActiveTab("map");
-        return [];
-      }
-      setActiveTab(prev[prev.length - 1]);
-      return prev.slice(0, -1);
-    });
+    const last = tabHistory[tabHistory.length - 1];
+    if (!last) {
+      setActiveTab("map");
+      return;
+    }
+    setTabHistory(tabHistory.slice(0, -1));
+    if (last.lgu) setCaseLguId(last.lgu);
+    setActiveTab(last.tab);
+  };
+
+  // Picking another LGU inside the Case File is a step Back can undo.
+  const pickCaseLgu = (lguId: string) => {
+    if (lguId === caseLguId) return;
+    setTabHistory((prev) => [...prev.slice(-19), { tab: "case", lgu: caseLguId }]);
+    setCaseLguId(lguId);
   };
 
   const openTriage = (preset: Omit<ExplorerFilterPreset, "nonce">) => {
@@ -241,15 +275,21 @@ export function App() {
     pushTab("lab");
   };
 
+  // The trail shows where you are in the flow: region › step › LGU.
+  const STEP_OF: Partial<Record<WorkspaceTab, string>> = { triage: "Decision 1", case: "Decision 1", planner: "Decision 2", lab: "Decision 3" };
   const trailItems: string[] = [];
   if (activeTab !== "map") {
-    tabHistory.slice(-2).forEach((t) => {
-      const lbl = WORKSPACE_LABELS[t];
-      if (!trailItems.includes(lbl)) trailItems.push(lbl);
-    });
-    const curr = WORKSPACE_LABELS[activeTab];
-    if (trailItems[trailItems.length - 1] !== curr) trailItems.push(curr);
+    trailItems.push(focusRegion || "All Philippines");
+    trailItems.push(STEP_OF[activeTab] ? `${STEP_OF[activeTab]} · ${WORKSPACE_LABELS[activeTab]}` : WORKSPACE_LABELS[activeTab]);
+    if (activeTab === "case" && caseContext) trailItems.push(caseContext.name);
   }
+  // Every step stays mounted once opened, so coming back keeps filters, scroll and settings.
+  const pane = (tab: WorkspaceTab, node: ReactNode) =>
+    visited.includes(tab) || activeTab === tab ? (
+      <div key={tab} hidden={activeTab !== tab} className={activeTab === tab ? "sef-step-3d h-full" : "h-full"}>
+        {node}
+      </div>
+    ) : null;
 
   return (
     <ApplicationShell
@@ -295,10 +335,10 @@ export function App() {
           : null
       }
       apiConnected={apiConnected}
+      focusRegion={{ value: focusRegion, options: regionRows.map((r) => r.region), onChange: setFocusRegion }}
     >
       <Suspense fallback={<StepFallback />}>
-      <div key={activeTab} className="sef-step-3d h-full">
-      {activeTab === "home" && role && (
+      {role && pane("home", (
         <div className="mx-auto max-w-[1200px] px-3 py-5 sm:px-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-teal/30 bg-teal/10 px-4 py-2 text-xs text-ink" data-noprint>
             <span>
@@ -334,9 +374,13 @@ export function App() {
           )}
           {role === "all" && <p className="text-sm text-ink-muted">Pick a role to see a focused view.</p>}
         </div>
-      )}
-      {activeTab === "map" && (
+      ))}
+      {pane("map", (
         <GisDssWorkbenchView
+          region={focusRegion}
+          onChangeRegion={setFocusRegion}
+          overlayPlan={overlayPlan}
+          active={activeTab === "map"}
           role={role ?? "all"}
           guideCamera={guideOpen ? guideCamera : null}
           onOpenLgu={openCaseFile}
@@ -353,9 +397,9 @@ export function App() {
             pushTab("lab");
           }}
         />
-      )}
+      ))}
 
-      {activeTab === "triage" && (
+      {pane("triage", (
         <TriageQueueView
           execThreshold={execThreshold}
           gaThreshold={gaThreshold}
@@ -364,24 +408,26 @@ export function App() {
           casesVersion={casesVersion}
           onOpenCaseFile={openCaseFile}
         />
-      )}
+      ))}
 
-      {activeTab === "case" && (
+      {pane("case", (
         <CaseFileView
           role={role ?? "all"}
           lguId={caseLguId}
           execThreshold={execThreshold}
           gaThreshold={gaThreshold}
-          onPickLgu={setCaseLguId}
-          onBackToQueue={() => pushTab("triage")}
+          onPickLgu={pickCaseLgu}
+          onBackToQueue={handleGoBack}
           onInspectPovertyPeers={handleInspectPovertyPeers}
           onInspectRegionalContext={handleInspectRegionalContext}
           onCasesChanged={handleCasesChanged}
         />
-      )}
+      ))}
 
-      {activeTab === "planner" && (
+      {pane("planner", (
         <ClinicPlannerView
+          focusRegion={focusRegion}
+          regionShare={regionShare}
           execThreshold={execThreshold}
           gaThreshold={gaThreshold}
           onOpenCaseFile={openCaseFile}
@@ -392,10 +438,11 @@ export function App() {
             pushTab("lab");
           }}
         />
-      )}
+      ))}
 
-      {activeTab === "lab" && (
+      {pane("lab", (
         <NationalPolicyLabView
+          focusRegion={focusRegion}
           activeSubTab={labSubTab}
           onSelectSubTab={setLabSubTab}
           highlightedPeerGroup={highlightedPeerGroup}
@@ -411,9 +458,9 @@ export function App() {
           gaThreshold={gaThreshold}
           decision={decision}
           onGoToOptions={() => pushTab("planner")}
+          onOpenCaseFile={openCaseFile}
         />
-      )}
-      </div>
+      ))}
       </Suspense>
 
       {!booted && <BootLoader onDone={handleBooted} />}

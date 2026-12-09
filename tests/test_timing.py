@@ -89,3 +89,53 @@ def test_decision_path_and_national_flow(api_client) -> None:
     assert path["decision"] == body["recommendation"]["option_id"] == "joint_clinic"
     assert [s["answer"] for s in path["steps"]] == ["Yes", "No", "No", "No"]
     assert path["steps"][-1]["ends_with"] == "joint_clinic"
+
+
+def test_region_focus_flow_shares_and_map_decisions(api_client) -> None:
+    """One region at a time: the 40 clinics split across regions, a region's own counts, and decisions on the map."""
+    nat = api_client.get("/api/dss/decision-flow", params={"clinics": 40}).json()
+    rows = nat["regions"]
+    assert len(rows) == 17
+    assert sum(r["clinic_share"] for r in rows) == 40
+    # every region with a clinic LGU gets at least one, never more than it needs
+    for r in rows:
+        need = r["counts"]["joint_clinic"]
+        assert (r["clinic_share"] >= 1) == (need >= 1)
+        assert r["clinic_share"] <= need
+    assert sum(r["counts"]["joint_clinic"] for r in rows) == 227
+
+    xi = api_client.get("/api/dss/decision-flow", params={"region": "Region XI"}).json()
+    assert xi["region"] == "Region XI"
+    assert xi["nodes"]["all"]["lgus"] == 54
+    assert {d["id"]: d["lgus"] for d in xi["decisions"]}["joint_clinic"] == 5
+    assert xi["clinic_share"] == 1
+
+    tri = api_client.get("/api/dss/triage", params={"region": "Region XI", "decision": "joint_clinic", "page_size": 50}).json()
+    assert tri["total"] == 5 and all(i["decision"] == "joint_clinic" for i in tri["items"])
+    assert tri["decision_counts"]["joint_clinic"] == 5
+
+    geo = api_client.get("/api/geo/lgus")
+    if geo.status_code == 200:
+        assert all("decision" in p for p in geo.json()["points"])
+
+
+def test_region_plan_lists_every_lgu_most_needed_first(api_client) -> None:
+    """A region plan covers every LGU of the region, clinics first, each with its reason and human check."""
+    p = api_client.get("/api/dss/region-plan", params={"region": "Region XI"}).json()
+    rows = p["rows"]
+    s = p["summary"]
+    assert len(rows) == s["lgus"] == 54
+    assert [r["rank"] for r in rows] == list(range(1, 55))
+    # every LGU whose money is stuck gets a clinic, numbered in order, and they come first
+    clinics = [r for r in rows if r["decision"] == "joint_clinic"]
+    assert len(clinics) == s["clinics"] == 5
+    assert [r["clinic_order"] for r in clinics] == [1, 2, 3, 4, 5]
+    assert rows[: len(clinics)] == clinics
+    # no action comes last; the review levels add up
+    assert rows[-1]["review"] == "skip"
+    assert s["must_review"] + s["quick_review"] + s["skip"] == 54
+    assert all(r["reason"] and r["review_check"] and r["proof"] for r in rows)
+    assert sum(b["lgus"] for b in p["by_decision"]) == 54
+    assert sum(pr["lgus"] for pr in p["provinces"]) == 54
+    assert p["findings"] and "5" in p["clinic_basis"]
+    assert api_client.get("/api/dss/region-plan", params={"region": "Nowhere"}).status_code == 404

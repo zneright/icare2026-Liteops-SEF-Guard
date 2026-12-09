@@ -435,6 +435,8 @@ export interface ChronicStatus {
 }
 
 export interface TriageItem {
+  /** Decision 1's action for this LGU. */
+  decision?: DecisionId | null;
   lgu_id: string;
   lgu_name: string;
   lgu_type: string;
@@ -483,6 +485,7 @@ export interface TriageQueryParams {
   exec_threshold_pct?: number;
   ga_threshold_pct?: number;
   track?: TrackId | "";
+  decision?: DecisionId;
   region?: string;
   lgu_type?: string;
   peer_group?: string;
@@ -500,6 +503,8 @@ export interface TriageListResponse {
   sort_by: string;
   summary: TriageSummary;
   filtered_summary: TriageSummary;
+  /** LGUs per Decision 1 action, after the region/search filters. */
+  decision_counts?: Partial<Record<DecisionId, number>>;
   total: number;
   page: number;
   page_size: number;
@@ -745,8 +750,23 @@ export interface DecisionFlowItem extends DecisionBucket {
   legal_basis: string;
 }
 
+export interface RegionDecisionRow {
+  region: string;
+  lgus: number;
+  counts: Record<DecisionId, number>;
+  clinic_unspent_php: number;
+  /** This region's share of the national clinic budget. */
+  clinic_share: number;
+}
+
 export interface DecisionFlow {
   rule_version: string;
+  /** The region the counts are limited to; null = national. */
+  region?: string | null;
+  national_clinics?: number;
+  /** Clinics available here: the region's share, or the national budget. */
+  clinic_share?: number;
+  regions?: RegionDecisionRow[];
   thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
   questions: string[];
   nodes: Record<
@@ -944,6 +964,8 @@ export interface GeoLguPoint {
   province: string;
   region: string;
   track: TrackId;
+  /** Decision 1 for this LGU (the same id as the recommended action). */
+  decision?: DecisionId | null;
   urgency: string;
   is_chronic: boolean;
   execution_pct: number | null;
@@ -987,4 +1009,83 @@ export interface GeoProvinceProps {
 export interface GeoProvincesResponse {
   type: "FeatureCollection";
   features: Array<{ type: "Feature"; properties: GeoProvinceProps; geometry: { type: string; coordinates: unknown } }>;
+}
+
+/** One LGU in a region plan (most needed first). */
+export interface RegionPlanRow {
+  rank: number;
+  lgu_id: string;
+  lgu_name: string;
+  lgu_type: string;
+  province: string;
+  decision: DecisionId;
+  action: string;
+  plain: string;
+  review: "must_review" | "quick_review" | "skip";
+  review_label: string;
+  review_check: string;
+  clinic_order: number | null;
+  urgent: boolean;
+  chronic: boolean;
+  years_below: number | null;
+  years_evaluated: number | null;
+  execution_pct: number | null;
+  peer_median_execution_pct: number | null;
+  collections_php: number | null;
+  unspent_php: number;
+  peer_gap_php: number | null;
+  ga_share_pct: number | null;
+  timing_verdict: string | null;
+  reason: string;
+  answers: { question: string; answer: string; detail: string }[];
+  why: string[];
+  who: string;
+  duration_days: number;
+  effort_person_days: number;
+  due_date: string;
+  proof: string;
+  success_target: string;
+  mentor: string | null;
+  first_check: string | null;
+}
+
+export interface RegionPlanResponse {
+  rule_version: string;
+  region: string;
+  thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
+  summary: {
+    lgus: number;
+    collections_php: number;
+    expenditures_php: number;
+    execution_pct: number | null;
+    national_execution_pct: number | null;
+    unspent_php: number;
+    urgent: number;
+    chronic: number;
+    must_review: number;
+    quick_review: number;
+    skip: number;
+    clinics: number;
+    clinic_unspent_php: number;
+    team_person_days: number;
+    top3_unspent_share_pct: number;
+  };
+  clinic_basis: string;
+  by_decision: {
+    id: DecisionId;
+    label: string;
+    lgus: number;
+    urgent: number;
+    unspent_php: number;
+    review: RegionPlanRow["review"];
+    who: string;
+    duration_days: number;
+    person_days: number;
+  }[];
+  national_counts: Record<DecisionId, number>;
+  provinces: { province: string; lgus: number; act: number; clinics: number; unspent_php: number; collections_php: number }[];
+  findings: string[];
+  review_levels: Record<string, string>;
+  rows: RegionPlanRow[];
+  caveats: string[];
 }

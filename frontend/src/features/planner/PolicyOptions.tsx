@@ -295,7 +295,7 @@ export function PolicyOptions({
             <Scale className="h-3.5 w-3.5" aria-hidden="true" /> Compare before you choose
           </div>
           <h2 className="mt-1 text-base font-semibold text-ink">
-            Same {base.clinics} clinics, three ways to rank: who is reached?
+            Same {base.clinics} clinic{base.clinics === 1 ? "" : "s"}, three ways to rank: who is reached?
           </h2>
           <p className="mt-0.5 max-w-3xl text-xs text-ink-muted">
             No option is neutral. Ranking by pesos covers more money; ranking by equity reaches more small and poorer
@@ -303,7 +303,7 @@ export function PolicyOptions({
           </p>
           {metrics && (
             <p aria-label="Options in plain words" className="mt-2 max-w-3xl rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-ink">
-              <strong>In plain words:</strong> with {base.clinics} clinics, option A reaches {formatPhpCompact(metrics.peso.pesoCovered)} (
+              <strong>In plain words:</strong> with {base.clinics} clinic{base.clinics === 1 ? "" : "s"}, option A reaches {formatPhpCompact(metrics.peso.pesoCovered)} (
               {formatPct(metrics.peso.pesoPct, 0)} of the stuck money) but only {metrics.peso.municipalities} municipalities. Option B
               reaches {metrics.equity.municipalities} municipalities but {formatPhpCompact(metrics.equity.pesoCovered)}. Option C reaches{" "}
               {metrics.chronic.chronic} LGUs that were below the cutoff every year. {metrics.peso.waiting} LGUs wait for the next cycle under

@@ -13,8 +13,8 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { formatPct, formatPhpCompact } from "../../lib/format";
-import type { GeoLguPoint, GeoProvincesResponse, TrackId } from "../../types/api";
-import { TRACK_META } from "../triage/trackMeta";
+import type { DecisionId, GeoLguPoint, GeoProvincesResponse, TrackId } from "../../types/api";
+import { DECISION_META, decisionOf } from "../../lib/decisions";
 import type { TourCameraTarget } from "./mapCamera";
 import { markBoot } from "../../lib/boot";
 import type { RegionLayer, RegionProps } from "./regionLayer";
@@ -91,7 +91,8 @@ export function TerrainLguMap({
   heightBy: HeightBy;
   basemap: Basemap;
   is3D: boolean;
-  trackFilter: TrackId | "";
+  /** Decision 1 action to show ("" = all). */
+  trackFilter: DecisionId | "";
   selectedRegion: string;
   focusLguId: string | null;
   selectedLguId: string | null;
@@ -139,7 +140,7 @@ export function TerrainLguMap({
       features: points.map((p, i) => {
         const v = vals[i];
         const inFilter =
-          (!trackFilter || p.track === trackFilter) &&
+          (!trackFilter || decisionOf(p) === trackFilter) &&
           (!selectedRegion || p.region === selectedRegion) &&
           (!highlightIds || highlightIds.has(p.lgu_id));
         const base = v > 0 ? 1800 + Math.sqrt(v / max) * 115000 : 700;
@@ -153,7 +154,7 @@ export function TerrainLguMap({
           properties: {
             lgu_id: p.lgu_id,
             h,
-            color: inFilter ? TRACK_HEX[p.track] : "#1E293B",
+            color: inFilter ? DECISION_META[decisionOf(p)].hex : "#1E293B",
             dim: inFilter ? 0 : 1,
           },
           geometry: { type: "Polygon" as const, coordinates: coords },
@@ -674,7 +675,7 @@ export function TerrainLguMap({
         >
           <div
             className="glass-strong p-3 text-xs"
-            style={{ boxShadow: `0 18px 50px rgba(0,0,0,.7), 0 0 26px ${TRACK_HEX[hp.track]}44` }}
+            style={{ boxShadow: `0 18px 50px rgba(0,0,0,.7), 0 0 26px ${DECISION_META[decisionOf(hp)].hex}44` }}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -685,9 +686,9 @@ export function TerrainLguMap({
               </div>
               <span
                 className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold text-canvas"
-                style={{ background: TRACK_HEX[hp.track] }}
+                style={{ background: DECISION_META[decisionOf(hp)].hex }}
               >
-                {TRACK_META[hp.track].label}
+                {DECISION_META[decisionOf(hp)].short}
               </span>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-1.5 tabular-nums">

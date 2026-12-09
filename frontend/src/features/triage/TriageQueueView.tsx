@@ -6,7 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Download, FileText, History, Search, X } from "lucide-react";
 import { api } from "../../lib/api";
 import { formatPct, formatPeerGroupShort, formatPhpCompact } from "../../lib/format";
-import type { CaseRecord, TrackId, TriageListResponse } from "../../types/api";
+import type { CaseRecord, DecisionId, TrackId, TriageListResponse } from "../../types/api";
+import { DECISION_META, DECISION_ORDER } from "../../lib/decisions";
 import { EmptyState, ErrorState, LoadingSkeleton, PageHeader, Pagination } from "../../components/ui/Primitives";
 import { REGIONS, STATUS_LABELS, TRACK_META, TRACK_ORDER, isActiveCase } from "./trackMeta";
 import { TriageInsights } from "./TriageInsights";
@@ -48,6 +49,8 @@ export function TriageQueueView({
 }) {
   const [track, setTrack] = useState<TrackId | "">(preset?.track ?? "");
   const [region, setRegion] = useState(preset?.region ?? "");
+  // Decision 1's action: the cards at the top filter by it.
+  const [decision, setDecision] = useState<DecisionId | "">("");
   const [lguType, setLguType] = useState(preset?.lguType ?? "");
   const [peerGroup, setPeerGroup] = useState(preset?.peerGroup ?? "");
   const [search, setSearch] = useState(preset?.search ?? "");
@@ -86,6 +89,7 @@ export function TriageQueueView({
           exec_threshold_pct: execThreshold,
           ga_threshold_pct: gaThreshold,
           track,
+          decision: decision || undefined,
           region: region || undefined,
           lgu_type: lguType || undefined,
           peer_group: peerGroup || undefined,
@@ -110,7 +114,7 @@ export function TriageQueueView({
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [execThreshold, gaThreshold, track, region, lguType, peerGroup, search, chronicOnly, urgentOnly, sortBy, page, reloadKey]);
+  }, [execThreshold, gaThreshold, track, decision, region, lguType, peerGroup, search, chronicOnly, urgentOnly, sortBy, page, reloadKey]);
 
   useEffect(() => {
     api
@@ -130,10 +134,11 @@ export function TriageQueueView({
   }, [cases]);
 
   const summary = data?.summary;
-  const anyFilter = Boolean(track || region || lguType || peerGroup || search || chronicOnly || urgentOnly);
+  const anyFilter = Boolean(track || decision || region || lguType || peerGroup || search || chronicOnly || urgentOnly);
 
   const clearFilters = () => {
     setTrack("");
+    setDecision("");
     setRegion("");
     setLguType("");
     setPeerGroup("");
@@ -150,9 +155,9 @@ export function TriageQueueView({
   return (
     <div>
       <PageHeader
-        title="Triage Queue"
+        title={region ? `Decision 1: What does each LGU in ${region} need?` : "Decision 1: What does each LGU need?"}
         badge={data ? data.rule_version : undefined}
-        subtitle="Every LGU is placed on exactly one track by the published rulebook. Start at the top of the queue: the largest peso gap against LGUs with the same poverty level comes first."
+        subtitle="Every LGU answers the same four questions (Is the report complete? Did it spend enough? Was the money just spent the next year? Is it a small, first-time gap?) and ends at one action. Click a card to list those LGUs; open one to see its four answers and approve it."
         actions={
           <label className="flex items-center gap-2 text-xs text-ink-muted">
             Execution cutoff
@@ -175,8 +180,40 @@ export function TriageQueueView({
         }
       />
 
-      {/* Track cards — click to filter */}
-      <section aria-label="Triage tracks" data-tour="triage-tracks" className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {/* Decision 1 action cards — click to filter */}
+      <section aria-label="Decision 1 actions" data-tour="triage-tracks" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+        {DECISION_ORDER.map((d) => {
+          const n = data?.decision_counts?.[d] ?? 0;
+          const active = decision === d;
+          return (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                setDecision(active ? "" : d);
+                setPage(1);
+              }}
+              className={`relative overflow-hidden rounded-2xl border bg-surface/80 p-3 text-left backdrop-blur transition-all hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-teal ${
+                active ? "border-white/40 ring-1 ring-white/20" : "border-white/10"
+              }`}
+            >
+              <span aria-hidden="true" className="absolute inset-x-0 top-0 h-1" style={{ background: DECISION_META[d].hex }} />
+              <div className="text-[11px] font-semibold" style={{ color: DECISION_META[d].hex }}>
+                {DECISION_META[d].label}
+              </div>
+              <div className="mt-1 text-2xl font-bold tabular-nums text-ink">
+                {data ? n.toLocaleString() : "—"} <span className="text-xs font-normal text-ink-muted">LGUs</span>
+              </div>
+            </button>
+          );
+        })}
+      </section>
+
+      {/* The rulebook tracks behind the four questions (kept for the cutoff tools) */}
+      <details className="mt-3 rounded-2xl border border-white/10 bg-surface/50 p-3 text-xs">
+        <summary className="cursor-pointer font-medium text-ink">The four rulebook tracks behind these actions</summary>
+      <section aria-label="Triage tracks" className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {TRACK_ORDER.map((t, idx) => {
           const s = summary?.by_track[t];
           const active = track === t;
@@ -217,26 +254,34 @@ export function TriageQueueView({
           );
         })}
       </section>
-      {summary && (
+      </details>
+      {!region && summary && (
         <p className="mt-2 text-[11px] text-ink-muted">
           {summary.total_lgus.toLocaleString()} LGUs triaged at a {execThreshold}% execution cutoff ·{" "}
           {summary.chronic_lgus} chronic (below the cutoff in FY2021, FY2022 and FY2023).
         </p>
       )}
+      {region && data && (
+        <p className="mt-2 text-[11px] text-ink-muted">
+          Showing {region} ({data.total.toLocaleString()} matching LGUs) at a {execThreshold}% execution cutoff.
+        </p>
+      )}
 
-      <TriageInsights
-        execThreshold={execThreshold}
-        gaThreshold={gaThreshold}
-        summary={summary}
-        onPickCutoff={(v) => {
-          onChangeExecThreshold(v);
-          setPage(1);
-        }}
-        onPickRegion={(r) => {
-          setRegion(r);
-          setPage(1);
-        }}
-      />
+      {!region && (
+        <TriageInsights
+          execThreshold={execThreshold}
+          gaThreshold={gaThreshold}
+          summary={summary}
+          onPickCutoff={(v) => {
+            onChangeExecThreshold(v);
+            setPage(1);
+          }}
+          onPickRegion={(r) => {
+            setRegion(r);
+            setPage(1);
+          }}
+        />
+      )}
 
       {/* Filters */}
       <section aria-label="Queue filters" className="glass mt-5 p-3">
@@ -362,9 +407,18 @@ export function TriageQueueView({
                         </td>
                         <td className="px-3 py-2.5 align-top">
                           <div className="flex flex-wrap items-center gap-1">
-                            <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${TRACK_META[item.track].badge}`}>
-                              {TRACK_META[item.track].label}
-                            </span>
+                            {item.decision ? (
+                              <span
+                                className="rounded border px-1.5 py-0.5 text-[10px] font-semibold"
+                                style={{ borderColor: `${DECISION_META[item.decision].hex}80`, color: DECISION_META[item.decision].hex }}
+                              >
+                                {DECISION_META[item.decision].short}
+                              </span>
+                            ) : (
+                              <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${TRACK_META[item.track].badge}`}>
+                                {TRACK_META[item.track].label}
+                              </span>
+                            )}
                             {item.urgency === "urgent" && (
                               <span className="rounded bg-coral px-1.5 py-0.5 text-[10px] font-bold text-canvas">Urgent</span>
                             )}

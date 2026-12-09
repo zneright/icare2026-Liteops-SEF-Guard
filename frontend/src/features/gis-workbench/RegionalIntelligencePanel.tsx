@@ -7,10 +7,10 @@
 
 import { Download, ExternalLink, Globe2, ShieldCheck } from "lucide-react";
 import { api } from "../../lib/api";
+import { DECISION_META, DECISION_ORDER } from "../../lib/decisions";
 import { formatCount, formatPct, formatPhpCompact } from "../../lib/format";
 import { getExecutionSeverity, getSeverity5Step, METRIC_BREAKS } from "../../lib/severityScale";
-import type { RegionalItem, TrackId } from "../../types/api";
-import { TRACK_ORDER, TRACK_META } from "../triage/trackMeta";
+import type { DecisionId, RegionalItem, TrackId } from "../../types/api";
 
 export interface RegionalRecommendation {
   badge: string;
@@ -65,14 +65,15 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
 
 export function RegionalIntelligencePanel({
   region,
-  trackCounts,
+  decisionCounts,
   execThreshold,
   onClearRegion,
   onOpenRegionalDss,
   onViewAllRegionLgus,
 }: {
   region: RegionalItem;
-  /** Rulebook track counts for the region's LGUs (from /api/geo/lgus or triage). */
+  /** Decision 1 action counts for the region's LGUs (from /api/dss/decision-flow). */
+  decisionCounts?: Record<DecisionId, number> | null;
   trackCounts?: Record<TrackId, number> | null;
   execThreshold: number;
   onClearRegion: () => void;
@@ -103,13 +104,21 @@ export function RegionalIntelligencePanel({
           <div className="mt-0.5 text-[11px] text-slate-300">
             {formatCount(region.sef_fy2023.reporting_lgus)} reporting LGUs · FY2023 SEF &amp; Regional Context
           </div>
-          {trackCounts && (
-            <div className="mt-1.5 flex flex-wrap gap-1" aria-label="Rulebook tracks in this region">
-              {TRACK_ORDER.map((t) => (
-                <span key={t} className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${TRACK_META[t].badge}`}>
-                  {trackCounts[t] ?? 0} {TRACK_META[t].label.toLowerCase()}
-                </span>
-              ))}
+          {decisionCounts && (
+            <div className="mt-1.5 flex flex-wrap gap-1" aria-label="Decision 1 actions in this region">
+              {DECISION_ORDER.map((d) => {
+                const n = decisionCounts[d] ?? 0;
+                const meta = DECISION_META[d];
+                return (
+                  <span
+                    key={d}
+                    className="rounded-full border px-1.5 py-0.5 text-[10px] font-semibold"
+                    style={{ borderColor: `${meta.hex}66`, color: meta.hex, backgroundColor: `${meta.hex}18` }}
+                  >
+                    {n} {meta.short.toLowerCase()}
+                  </span>
+                );
+              })}
             </div>
           )}
         </div>

@@ -19,7 +19,8 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from backend.dss.cases import STATUSES, CaseConflictError, CaseError, CaseStore
-from backend.dss.decision import decision_flow, decision_path
+from backend.dss.decision import decide_all, decision_flow, decision_path
+from backend.dss.region_plan import region_plan
 from backend.dss.planner import PRIORITY_RULES, build_plan, plan_curve
 from backend.dss.rulebook import load_rulebook
 from backend.dss.triage import SORT_KEYS, counterfactuals, options_for, recommend, sensitivity, summarize, triage_all, triage_record
@@ -84,6 +85,7 @@ def list_triage(
     exec_threshold_pct: float | None = ExecQ,
     ga_threshold_pct: float | None = GaQ,
     track: TrackLiteral | None = Query(default=None),
+    decision: str | None = Query(default=None, max_length=40, description="Decision 1 action id"),
     region: str | None = Query(default=None, max_length=50),
     lgu_type: Literal["Province", "City", "Municipality"] | None = Query(default=None),
     peer_group: str | None = Query(default=None, max_length=40),
@@ -95,12 +97,19 @@ def list_triage(
     page_size: int = Query(default=25, ge=1, le=200),
 ) -> dict[str, Any]:
     exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
-    all_items = triage_all(_records(request), exec_thr, ga_thr)
+    recs = _records(request)
+    dec = {x["triage"]["lgu_id"]: x["decision"] for x in decide_all(recs, exec_thr, ga_thr)}
+    all_items = [{**t, "decision": dec.get(t["lgu_id"])} for t in triage_all(recs, exec_thr, ga_thr)]
     items = all_items
     if track:
         items = [t for t in items if t["track"] == track]
     if region:
         items = [t for t in items if t["region"].lower() == region.lower()]
+    decision_counts: dict[str, int] = {}
+    for t in items:
+        decision_counts[t["decision"]] = decision_counts.get(t["decision"], 0) + 1
+    if decision:
+        items = [t for t in items if t["decision"] == decision]
     if lgu_type:
         items = [t for t in items if t["lgu_type"] == lgu_type]
     if peer_group:
@@ -121,6 +130,7 @@ def list_triage(
         "sort_by": sort_by,
         "summary": summarize(all_items),
         "filtered_summary": summarize(items),
+        "decision_counts": decision_counts,
         "total": total,
         "page": page,
         "page_size": page_size,
@@ -180,10 +190,27 @@ def get_decision_flow(
     request: Request,
     exec_threshold_pct: float | None = ExecQ,
     ga_threshold_pct: float | None = GaQ,
+    region: str | None = Query(None, description="Limit the counts to one region"),
+    clinics: int = Query(40, ge=0, le=2000, description="National clinic budget, split across regions"),
 ) -> dict[str, Any]:
-    """Decision 1 for every LGU: how many LGUs and pesos end at each action."""
+    """Decision 1 for every LGU (or one region): how many LGUs and pesos end at each action, and each region's clinic share."""
     exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
-    return decision_flow(_records(request), exec_thr, ga_thr)
+    return decision_flow(_records(request), exec_thr, ga_thr, region=region, clinics=clinics)
+
+
+@router.get("/dss/region-plan")
+def get_region_plan(
+    request: Request,
+    region: str = Query(..., description="Region name, e.g. 'Region XI'"),
+    exec_threshold_pct: float | None = ExecQ,
+    ga_threshold_pct: float | None = GaQ,
+) -> dict[str, Any]:
+    """One region's plan: every LGU most needed first, with reasons, who leads, proof and the human check."""
+    exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
+    out = region_plan(_records(request), exec_thr, ga_thr, region)
+    if out is None:
+        raise HTTPException(status_code=404, detail=f"Unknown region: {region}")
+    return out
 
 
 @router.get("/dss/legal")
@@ -391,7 +418,9 @@ def get_geo_lgus(
     if geo is None:
         raise HTTPException(status_code=503, detail=_GEO_MISSING)
     exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
-    tri = {t["lgu_id"]: t for t in triage_all(_records(request), exec_thr, ga_thr)}
+    recs = _records(request)
+    tri = {t["lgu_id"]: t for t in triage_all(recs, exec_thr, ga_thr)}
+    dec = {x["triage"]["lgu_id"]: x["decision"] for x in decide_all(recs, exec_thr, ga_thr)}
     points = []
     for p in geo["points"]:
         t = tri.get(p["lgu_id"])
@@ -408,6 +437,7 @@ def get_geo_lgus(
                 "province": t["province"],
                 "region": t["region"],
                 "track": t["track"],
+                "decision": dec.get(p["lgu_id"]),
                 "urgency": t["urgency"],
                 "is_chronic": t["chronic"]["is_chronic"],
                 "execution_pct": t["execution_pct"],

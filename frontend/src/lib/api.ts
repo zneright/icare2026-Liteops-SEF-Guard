@@ -17,6 +17,7 @@ import type {
   CaseUpdateRequest,
   LguTriageResponse,
   DecisionFlow,
+  RegionPlanResponse,
   TriageListResponse,
   TriageQueryParams,
   ValidationResponse,
@@ -175,9 +176,14 @@ export const api = {
     });
     return fetchJson<LguTriageResponse>(`/api/dss/triage/lgu/${encodeURIComponent(lguId)}?${qs.toString()}`);
   },
-  getDecisionFlow: (execThresholdPct = 50, gaThresholdPct = 95) =>
+  getDecisionFlow: (execThresholdPct = 50, gaThresholdPct = 95, region?: string, clinics = 40) =>
     fetchJson<DecisionFlow>(
-      `/api/dss/decision-flow?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`
+      `/api/dss/decision-flow?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}&clinics=${clinics}` +
+        (region ? `&region=${encodeURIComponent(region)}` : "")
+    ),
+  getRegionPlan: (region: string, execThresholdPct = 50, gaThresholdPct = 95) =>
+    fetchJson<RegionPlanResponse>(
+      `/api/dss/region-plan?region=${encodeURIComponent(region)}&exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`
     ),
   getValidation: (execThresholdPct = 50, gaThresholdPct = 95) =>
     fetchJson<ValidationResponse>(

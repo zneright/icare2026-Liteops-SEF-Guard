@@ -178,25 +178,27 @@ function CatchUpPanel({ t }: { t: CatchUpTable }) {
 }
 
 /** Where the clinic queue comes from: Decision 1 for every LGU, counted. */
-function ClinicQueue({ execThreshold, gaThreshold }: { execThreshold: number; gaThreshold: number }) {
+function ClinicQueue({ execThreshold, gaThreshold, region }: { execThreshold: number; gaThreshold: number; region?: string }) {
   const [flow, setFlow] = useState<DecisionFlow | null>(null);
   useEffect(() => {
     let cancelled = false;
     api
-      .getDecisionFlow(execThreshold, gaThreshold)
+      .getDecisionFlow(execThreshold, gaThreshold, region || undefined)
       .then((f) => !cancelled && setFlow(f))
       .catch(() => !cancelled && setFlow(null));
     return () => {
       cancelled = true;
     };
-  }, [execThreshold, gaThreshold]);
+  }, [execThreshold, gaThreshold, region]);
   if (!flow) return null;
   const by = Object.fromEntries(flow.decisions.map((d) => [d.id, d]));
   const below = flow.nodes.spent_below;
   const box = "rounded-xl border px-3 py-2";
   return (
     <section aria-label="Who needs a clinic" className="glass mb-4 p-4 text-xs text-ink">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Who needs a clinic (from Decision 1)</div>
+      <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+        Who needs a clinic in {region || "the Philippines"} (from Decision 1)
+      </div>
       <div className="mt-2 flex flex-wrap items-stretch gap-2">
         <div className={`${box} border-border bg-canvas`}>
           <div className="text-lg font-bold">{below.lgus}</div>
@@ -236,7 +238,13 @@ export function ClinicPlannerView({
   decision = null,
   onDecide,
   onGoToDecide,
+  focusRegion = "",
+  regionShare = 40,
 }: {
+  /** The region chosen in the top bar; Decision 2 ranks only its clinic LGUs. */
+  focusRegion?: string;
+  /** Clinics this region gets from the national budget of 40 (40 when national). */
+  regionShare?: number;
   execThreshold: number;
   gaThreshold: number;
   onOpenCaseFile: (lguId: string) => void;
@@ -253,6 +261,11 @@ export function ClinicPlannerView({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  // Follow the region chosen in the top bar: its clinic LGUs and its share of the clinics.
+  useEffect(() => {
+    setRegion(focusRegion);
+    setClinics(focusRegion ? Math.max(1, regionShare) : 40);
+  }, [focusRegion, regionShare]);
 
   const params: PlanQueryParams = {
     clinics,
@@ -326,9 +339,13 @@ export function ClinicPlannerView({
   return (
     <div>
       <PageHeader
-        title="Decision 2: Who gets a clinic first?"
+        title={focusRegion ? `Decision 2: Who in ${focusRegion} gets a clinic first?` : "Decision 2: Who gets a clinic first?"}
         badge={plan?.rule_version}
-        subtitle="Not every LGU can get a clinic this year. Say how many clinics you can run, compare three fair ways to pick, and choose one. SEF-Guard shows who is reached and who waits."
+        subtitle={
+          focusRegion
+            ? `${focusRegion} plans for all of its own LGUs: every LGU whose money is really stuck gets an SEF Help Clinic (${regionShare} here). The ranking below only sets who starts first if the regional team cannot run them all at once. Lower the number to see who waits.`
+            : "Not every LGU can get a clinic this year. Pick a region in the top bar to plan its share, or plan nationally: say how many clinics you can run, compare three fair ways to pick, and choose one."
+        }
         actions={
           <>
             <a href={api.clinicPlanCsvUrl(params)} className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted">
@@ -341,7 +358,7 @@ export function ClinicPlannerView({
         }
       />
 
-      <ClinicQueue execThreshold={execThreshold} gaThreshold={gaThreshold} />
+      <ClinicQueue execThreshold={execThreshold} gaThreshold={gaThreshold} region={region} />
 
       <section aria-label="Planner inputs" data-tour="planner-inputs" className="glass flex flex-wrap items-end gap-4 p-4">
         <label className="text-[11px] font-medium text-ink">
@@ -403,7 +420,7 @@ export function ClinicPlannerView({
           <input type="checkbox" checked={chronicFirst} onChange={(e) => setChronicFirst(e.target.checked)} />
           Chronic LGUs ahead of other urgent ones
         </label>
-        <span className="pb-1.5 text-[11px] text-ink-muted">Execution cutoff: {execThreshold}% (set in the Triage Queue)</span>
+        <span className="pb-1.5 text-[11px] text-ink-muted">Execution cutoff: {execThreshold}% (set in Rules)</span>
         <p aria-label="Ranking trade-off" className="w-full text-[11px] leading-snug text-ink-muted">
           {rule === "peer_gap_pct"
             ? "Equity ordering: LGUs furthest below their peers in percentage points come first, whatever their budget. This reaches more small and poorer municipalities but covers fewer pesos."

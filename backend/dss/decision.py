@@ -190,9 +190,49 @@ def decide_all(records: list[dict[str, Any]], exec_threshold_pct: float, ga_thre
     return out
 
 
-def decision_flow(records: list[dict[str, Any]], exec_threshold_pct: float, ga_threshold_pct: float) -> dict[str, Any]:
-    """How many LGUs, and how many pesos, end at each decision."""
-    rows = decide_all(records, exec_threshold_pct, ga_threshold_pct)
+def clinic_shares(rows: list[dict[str, Any]], clinics: int) -> dict[str, int]:
+    """Split a national clinic budget across regions: at least one for every region with a
+    clinic LGU, the rest in proportion to its clinic LGUs (largest remainder), never more than it needs."""
+    need: dict[str, int] = {}
+    for x in rows:
+        if x["decision"] == "joint_clinic":
+            need[x["triage"]["region"]] = need.get(x["triage"]["region"], 0) + 1
+    total_need = sum(need.values())
+    if clinics <= 0 or total_need == 0:
+        return {r: 0 for r in need}
+    if clinics >= total_need:
+        return dict(need)
+    regions = sorted(need, key=lambda r: (-need[r], r))
+    if clinics < len(regions):
+        return {r: (1 if i < clinics else 0) for i, r in enumerate(regions)}
+    share = {r: 1 for r in regions}
+    rest = clinics - len(regions)
+    extra_need = {r: need[r] - 1 for r in regions}
+    pool = sum(extra_need.values())
+    quotas = {r: rest * extra_need[r] / pool if pool else 0.0 for r in regions}
+    for r in regions:
+        share[r] += min(int(quotas[r]), extra_need[r])
+    left = clinics - sum(share.values())
+    for r in sorted(regions, key=lambda r: (-(quotas[r] - int(quotas[r])), -need[r], r)):
+        if left <= 0:
+            break
+        if share[r] < need[r]:
+            share[r] += 1
+            left -= 1
+    return share
+
+
+def decision_flow(
+    records: list[dict[str, Any]],
+    exec_threshold_pct: float,
+    ga_threshold_pct: float,
+    region: str | None = None,
+    clinics: int = 40,
+) -> dict[str, Any]:
+    """How many LGUs, and how many pesos, end at each decision (nationally or for one region)."""
+    all_rows = decide_all(records, exec_threshold_pct, ga_threshold_pct)
+    shares = clinic_shares(all_rows, clinics)
+    rows = [x for x in all_rows if not region or x["triage"]["region"].lower() == region.lower()]
     rb = load_rulebook()
 
     def bucket(sel: list[dict[str, Any]]) -> dict[str, Any]:
@@ -224,8 +264,25 @@ def decision_flow(records: list[dict[str, Any]], exec_threshold_pct: float, ga_t
     verdicts: dict[str, int] = {}
     for x in below:
         verdicts[x["timing_verdict"] or "unknown"] = verdicts.get(x["timing_verdict"] or "unknown", 0) + 1
+    regions: dict[str, dict[str, Any]] = {}
+    for x in all_rows:
+        t = x["triage"]
+        reg = regions.setdefault(t["region"], {"region": t["region"], "lgus": 0, "counts": {d: 0 for d in ORDER}, "clinic_unspent_php": 0.0})
+        reg["lgus"] += 1
+        reg["counts"][x["decision"]] += 1
+        if x["decision"] == "joint_clinic":
+            reg["clinic_unspent_php"] += max(0.0, t["net_unspent_php"] or 0.0)
+    region_rows = []
+    for r in sorted(regions.values(), key=lambda r: r["region"]):
+        r["clinic_unspent_php"] = round(r["clinic_unspent_php"], 2)
+        r["clinic_share"] = shares.get(r["region"], 0)
+        region_rows.append(r)
     return {
         "rule_version": rb["rule_version"],
+        "region": region or None,
+        "national_clinics": clinics,
+        "clinic_share": (shares.get(next((r["region"] for r in region_rows if region and r["region"].lower() == region.lower()), ""), 0) if region else clinics),
+        "regions": region_rows,
         "thresholds": {"exec_threshold_pct": exec_threshold_pct, "ga_threshold_pct": ga_threshold_pct},
         "questions": [
             "Is the SEF report complete?",

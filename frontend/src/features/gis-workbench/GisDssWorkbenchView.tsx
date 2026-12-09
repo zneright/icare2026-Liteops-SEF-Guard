@@ -16,6 +16,9 @@ import type {
   GeoLgusResponse,
   GeoProvincesResponse,
   DiagnosticsSimulationResponse,
+  DecisionFlow,
+  DecisionId,
+  PlanQueryParams,
   RegionalContextResponse,
   TrackId,
   TriageListResponse,
@@ -25,7 +28,8 @@ import { ErrorState, LoadingSkeleton } from "../../components/ui/Primitives";
 import { GIS_METRICS, type GisMetricId } from "./gisMetrics";
 import { useRegionLayer, type MapColorScheme, type MapHeightMode } from "./regionLayer";
 import { RegionalIntelligencePanel } from "./RegionalIntelligencePanel";
-import { TerrainLguMap, TRACK_HEX, type Basemap, type HeightBy } from "./TerrainLguMap";
+import { TerrainLguMap, type Basemap, type HeightBy } from "./TerrainLguMap";
+import { DECISION_META, DECISION_ORDER } from "../../lib/decisions";
 import type { TourCameraTarget } from "./mapCamera";
 import { markBoot } from "../../lib/boot";
 import { useIsMobile } from "../../lib/useIsMobile";
@@ -165,7 +169,18 @@ export function GisDssWorkbenchView({
   onChangeGaThreshold: setGaThreshold,
   guideCamera = null,
   role = "all",
+  region,
+  onChangeRegion: setRegion,
+  overlayPlan,
+  active = true,
 }: {
+  /** The region the whole flow works on ("" = all of the Philippines); shared with every step. */
+  region: string;
+  onChangeRegion: (region: string) => void;
+  /** The clinic plan the overlay shows: the one chosen in Decision 2, else this region's share. */
+  overlayPlan: PlanQueryParams;
+  /** False while another step is shown (the map stays mounted to keep its camera). */
+  active?: boolean;
   /** Role view: tools a role does not use are hidden. */
   role?: RoleId;
   /** Camera target from the guided tour; the map flies there while the stop is shown. */
@@ -187,9 +202,13 @@ export function GisDssWorkbenchView({
   const [heightMode, setHeightMode] = useState<MapHeightMode>("fiscal_scale");
 
   const [search, setSearch] = useState("");
-  const [region, setRegion] = useState("");
   const [peerGroup, setPeerGroup] = useState("");
-  const [trackFilter, setTrackFilter] = useState<TrackId | "">("");
+  // Colour and filter by Decision 1's action (the same six actions as every other step).
+  const [trackFilter, setTrackFilter] = useState<DecisionId | "">("");
+  // A hidden map has no size; tell maplibre to measure again when the step comes back.
+  useEffect(() => {
+    if (active) window.setTimeout(() => window.dispatchEvent(new Event("resize")), 60);
+  }, [active]);
 
   const [mapLevel, setMapLevel] = useState<"lgu" | "region">("lgu");
   const [heightBy, setHeightBy] = useState<HeightBy>("unspent");
@@ -273,7 +292,7 @@ export function GisDssWorkbenchView({
     }
     let cancelled = false;
     api
-      .getClinicPlan({ clinics: 40, exec_threshold_pct: execThreshold, ga_threshold_pct: gaThreshold })
+      .getClinicPlan({ ...overlayPlan, exec_threshold_pct: execThreshold, ga_threshold_pct: gaThreshold })
       .then((plan) => {
         if (!cancelled) setPlanIds(new Set(plan.selected.map((s) => s.lgu_id)));
       })
@@ -283,13 +302,40 @@ export function GisDssWorkbenchView({
     return () => {
       cancelled = true;
     };
-  }, [planOverlay, execThreshold, gaThreshold]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planOverlay, execThreshold, gaThreshold, JSON.stringify(overlayPlan)]);
 
-  const regionTrackCounts = (() => {
-    if (!geo || !region) return null;
-    const c: Record<TrackId, number> = { check_filing: 0, hold_clinic: 0, fix_reporting: 0, monitor: 0 };
+  const [decisionFlow, setDecisionFlow] = useState<DecisionFlow | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getDecisionFlow(execThreshold, gaThreshold)
+      .then((f) => {
+        if (!cancelled) setDecisionFlow(f);
+      })
+      .catch(() => {
+        if (!cancelled) setDecisionFlow(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [execThreshold, gaThreshold]);
+
+  const regionDecisionCounts: Record<DecisionId, number> | null = (() => {
+    if (!region) return null;
+    const fromFlow = decisionFlow?.regions?.find((r) => r.region === region)?.counts;
+    if (fromFlow) return fromFlow;
+    if (!geo) return null;
+    const c: Record<DecisionId, number> = {
+      joint_clinic: 0,
+      verify_filing: 0,
+      peer_mentoring: 0,
+      confirm_timing: 0,
+      reporting_reconciliation: 0,
+      routine_monitoring: 0,
+    };
     geo.points.forEach((p) => {
-      if (p.region === region) c[p.track] += 1;
+      if (p.region === region && p.decision) c[p.decision] += 1;
     });
     return c;
   })();
@@ -335,7 +381,7 @@ export function GisDssWorkbenchView({
         search: search.trim() || undefined,
         region: region || undefined,
         peer_group: peerGroup || undefined,
-        track: trackFilter,
+        decision: trackFilter || undefined,
         sort_by: "peer_gap_php",
         page: 1,
         page_size: 25,
@@ -482,7 +528,7 @@ export function GisDssWorkbenchView({
                 title="What should the map show?"
                 hint={
                   mapLevel === "lgu"
-                    ? "One column per LGU on the terrain. Colour = rulebook track; height = pesos."
+                    ? "One column per LGU on the terrain. Colour = Decision 1 action; height = pesos."
                     : "Regions are colored red (needs attention) to green (reference)."
                 }
               />
@@ -543,16 +589,16 @@ export function GisDssWorkbenchView({
                         : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-white/30"
                     }`}
                   >
-                    <span>Show only the 40-clinic plan</span>
+                    <span>Show only the clinic plan{overlayPlan.clinics ? ` (${overlayPlan.clinics})` : ""}</span>
                     <span className="text-[10px] text-slate-400">{planIds ? `${planIds.size} LGUs` : "off"}</span>
                   </button>
                   )}
                   <div aria-label="Interactive Map Color-Coding Legend" className="rounded-xl border border-white/10 bg-black/20 p-2.5">
                     <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                      Column colour = track
+                      Column colour = Decision 1 action
                     </div>
                     <div className="grid grid-cols-2 gap-1 text-[11px]">
-                      {(Object.keys(TRACK_HEX) as TrackId[]).map((t) => (
+                      {DECISION_ORDER.map((t) => (
                         <button
                           key={t}
                           type="button"
@@ -562,8 +608,8 @@ export function GisDssWorkbenchView({
                             trackFilter === t ? "bg-white/10 text-white" : "text-slate-300"
                           }`}
                         >
-                          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: TRACK_HEX[t], boxShadow: `0 0 8px ${TRACK_HEX[t]}` }} />
-                          {TRACK_META[t].label}
+                          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: DECISION_META[t].hex, boxShadow: `0 0 8px ${DECISION_META[t].hex}` }} />
+                          {DECISION_META[t].short}
                         </button>
                       ))}
                     </div>
@@ -837,16 +883,10 @@ export function GisDssWorkbenchView({
                   ],
                 },
                 {
-                  label: "Filter by triage track",
+                  label: "Filter by Decision 1 action",
                   value: trackFilter,
-                  onChange: (v: string) => setTrackFilter(v as TrackId | ""),
-                  options: [
-                    ["", "All triage tracks"],
-                    ["check_filing", "Check filing"],
-                    ["hold_clinic", "Hold clinic"],
-                    ["fix_reporting", "Fix reporting"],
-                    ["monitor", "Monitor"],
-                  ],
+                  onChange: (v: string) => setTrackFilter(v as DecisionId | ""),
+                  options: [["", "All actions"], ...DECISION_ORDER.map((d) => [d, DECISION_META[d].label])],
                 },
               ].map((f) => (
                 <select
@@ -967,7 +1007,7 @@ export function GisDssWorkbenchView({
           {selectedRegionItem && (
             <RegionalIntelligencePanel
               region={selectedRegionItem}
-              trackCounts={regionTrackCounts}
+              decisionCounts={regionDecisionCounts}
               execThreshold={execThreshold}
               onClearRegion={() => setRegion("")}
               onAnalyzeInDss={onAnalyzeInDss}
@@ -999,7 +1039,7 @@ export function GisDssWorkbenchView({
               {!loadingLgus &&
                 queueItems.map((item, idx) => {
                   const sev = getExecutionSeverity(item.execution_pct, execThreshold);
-                  const trackLabel = TRACK_META[item.track].label;
+                  const trackLabel = item.decision ? DECISION_META[item.decision].label : TRACK_META[item.track].label;
                   return (
                     <div
                       key={item.lgu_id}

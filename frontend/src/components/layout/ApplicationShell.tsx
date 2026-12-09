@@ -140,6 +140,7 @@ export function ApplicationShell({
   context,
   visited = [],
   apiConnected,
+  focusRegion,
   children,
 }: {
   activeTab: WorkspaceTab;
@@ -160,6 +161,8 @@ export function ApplicationShell({
   context?: ShellContext | null;
   visited?: WorkspaceTab[];
   apiConnected: boolean | null;
+  /** The region every step works on ("" = all of the Philippines). */
+  focusRegion?: { value: string; options: string[]; onChange: (region: string) => void } | null;
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -302,6 +305,25 @@ export function ApplicationShell({
               </div>
             )}
 
+            {focusRegion && (
+              <label className="inline-flex items-center gap-1 rounded-full border border-teal/40 bg-teal/10 px-2.5 py-1 text-xs font-semibold text-teal" data-tour="region-picker">
+                <span className="hidden lg:inline">Region:</span>
+                <select
+                  aria-label="Region to work on"
+                  value={focusRegion.value}
+                  onChange={(e) => focusRegion.onChange(e.target.value)}
+                  className="max-w-[9.5rem] cursor-pointer bg-transparent font-semibold text-white focus:outline-none"
+                >
+                  <option value="" className="bg-[#0B1320]">All Philippines</option>
+                  {focusRegion.options.map((r) => (
+                    <option key={r} value={r} className="bg-[#0B1320]">
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             {rules && <RulesChip rules={rules} />}
 
             {onStartTour && (
@@ -384,11 +406,15 @@ export function ApplicationShell({
         </div>
       )}
 
-      {isFullBleedMap ? (
-        <main className="relative h-[calc(100dvh-58px-60px)] w-full overflow-hidden bg-[#050B16] md:h-[calc(100vh-58px)]">{children}</main>
-      ) : (
-        <main className="relative z-10 mx-auto max-w-[1440px] px-3 pb-24 pt-5 sm:px-4 md:py-6 lg:px-8">
-          {showContextTrail && (
+      {/* One main element for every step, so pages stay mounted and keep their place when you come back. */}
+      <main
+        className={
+          isFullBleedMap
+            ? "relative h-[calc(100dvh-58px-60px)] w-full overflow-hidden bg-[#050B16] md:h-[calc(100vh-58px)]"
+            : "relative z-10 mx-auto max-w-[1440px] px-3 pb-24 pt-5 sm:px-4 md:py-6 lg:px-8"
+        }
+      >
+          {!isFullBleedMap && showContextTrail && (
             <div
               aria-label="Navigation context trail"
               className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted"
@@ -414,7 +440,7 @@ export function ApplicationShell({
             </div>
           )}
 
-          {printNote && (
+          {!isFullBleedMap && printNote && (
             <div className="mb-3 hidden border-b border-slate-300 pb-2 text-[11px] print:block">
               <strong>SEF-Guard</strong> · Special Education Fund decision support · printed{" "}
               {new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" })}
@@ -425,11 +451,9 @@ export function ApplicationShell({
               Secs. 98–100, 235, 272.
             </div>
           )}
-          <div key={activeTab} className="animate-fade-up">
-            {children}
-          </div>
+          <div className={isFullBleedMap ? "h-full" : undefined}>{children}</div>
 
-          {(() => {
+          {!isFullBleedMap && (() => {
             const curr = TABS[currIdx];
             const prev = currIdx > 0 ? TABS[currIdx - 1] : null;
             const next = currIdx >= 0 && currIdx < TABS.length - 1 ? TABS[currIdx + 1] : null;
@@ -487,13 +511,12 @@ export function ApplicationShell({
             );
           })()}
 
-          <footer className="mt-8 border-t border-white/10 pt-4 text-[11px] text-ink-muted">
+          {!isFullBleedMap && <footer className="mt-8 border-t border-white/10 pt-4 text-[11px] text-ink-muted">
             SEF-Guard · Special Education Fund decision support (BLGF LIFT FY2023, PSA 2023 poverty tables, DepEd regional
             indicators). Tracks are non-punitive prompts for human verification; they never establish corruption, waste or
             official SGLG compliance.
-          </footer>
-        </main>
-      )}
+          </footer>}
+      </main>
       {/* Phones: the four steps as a bottom tab bar */}
       <nav
         aria-label="Steps"
