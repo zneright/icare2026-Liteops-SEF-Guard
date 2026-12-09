@@ -25,7 +25,7 @@
     "check_filing": {
       "order": 1,
       "label": "Check filing",
-      "verb": "Confirm the FY2023 LIFT / FDP Form 11 filing before any clinic",
+      "verb": "Confirm the FY2023 LIFT SEF filing before any clinic",
       "severity": "high",
       "description": "Expenditures are missing or reported as PHP 0 despite positive collections. A PHP 0 entry often reflects a late or partial filing, so records are reconciled first."
     },
@@ -46,7 +46,7 @@
     "monitor": {
       "order": 4,
       "label": "Monitor",
-      "verb": "Continue quarterly FDP Form 11 monitoring",
+      "verb": "Continue quarterly SEF utilization report monitoring",
       "severity": "clear",
       "description": "No trigger fired at the active cutoffs. Execution above 100% usually reflects legal prior-year carryover drawdowns."
     }
@@ -62,12 +62,12 @@
   },
   "options": {
     "verify_filing": {
-      "title": "Reconcile the FY2023 LIFT / FDP Form 11 filing",
+      "title": "Reconcile the FY2023 LIFT SEF filing",
       "lead_office": "BLGF Regional Office with the City/Municipal Treasurer and DILG Field Officer",
-      "legal_basis": "RA 7160 Sec. 272; DILG MC No. 2024-021 (Full Disclosure Policy)",
+      "legal_basis": "RA 7160 Sec. 272; JC No. 01, s. 2025 Sec. 8 (Full Disclosure Policy posting)",
       "duration_days": 15,
       "effort_person_days": 2,
-      "verification_doc": "Signed FY2023 SRE and FDP Form 11 (SEF Utilization Report)",
+      "verification_doc": "Signed FY2023 SRE and SEF utilization report (JC 2025 Annex D)",
       "description": "Confirm whether expenditures were actually PHP 0 or simply not filed, then correct the record."
     },
     "joint_clinic": {
@@ -94,16 +94,16 @@
       "legal_basis": "DepEd-DBM-DILG-DOF JC No. 01, s. 2025; BLGF SRE reporting guidelines",
       "duration_days": 30,
       "effort_person_days": 3,
-      "verification_doc": "Itemized FDP Form 11 and Statement of Appropriations, Allotments and Obligations",
+      "verification_doc": "Itemized SEF utilization report and Statement of Appropriations, Allotments and Obligations",
       "description": "Separate repairs, materials and allowances that were booked as lump-sum General Administration."
     },
     "routine_monitoring": {
       "title": "Routine quarterly monitoring",
       "lead_office": "Local School Board and DepEd Schools Division Office",
-      "legal_basis": "DILG MC No. 2024-021 (Full Disclosure Policy)",
+      "legal_basis": "JC No. 01, s. 2025 Sec. 8 (Full Disclosure Policy posting)",
       "duration_days": 90,
       "effort_person_days": 0.5,
-      "verification_doc": "Quarterly FDP Form 11",
+      "verification_doc": "Quarterly SEF utilization reports",
       "description": "No intervention now; review the next quarterly report."
     }
   },

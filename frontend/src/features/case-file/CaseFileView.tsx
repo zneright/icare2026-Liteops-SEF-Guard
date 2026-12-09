@@ -21,12 +21,14 @@ import type {
 import { EmptyState, ErrorState, LoadingSkeleton, PageHeader } from "../../components/ui/Primitives";
 import { TRACK_COLOR } from "../../components/charts/chartTheme";
 import { ExecutionHistoryChart, PeerStrip } from "./EvidenceCharts";
+import { ClinicPanel, InterLocalPanel, LegalBasisPanel, TimingPanel } from "./TimingAndLaw";
 import { STATUS_LABELS, STATUS_TRANSITIONS, TRACK_META, humanizeId, isActiveCase } from "../triage/trackMeta";
 
 const DEFAULT_CHECKS = [
   "LSB-approved SEF budget on file",
   "Quarterly SEF expenditure reports reconciled with the LGU Treasurer",
   "Unspent balance explained (multi-year projects, procurement timing, or idle)",
+  "Year-end SEF report and the budget form's unexpended-balance and continuing-appropriation lines checked (JC 2025 Sec. 8, Annex E)",
 ];
 
 function LguPicker({ onPick }: { onPick: (lguId: string) => void }) {
@@ -510,6 +512,8 @@ export function CaseFileView({
             </details>
           </section>
 
+          {data.timing && <TimingPanel timing={data.timing} benchmarks={data.benchmarks} execThreshold={execThreshold} />}
+
           {/* C. Options */}
           <section aria-label="Options" className="glass p-5">
             <SectionTitle letter="C" title="What can be done" hint="the recommended action is picked from this LGU's numbers; another can be chosen" />
@@ -550,6 +554,10 @@ export function CaseFileView({
               })}
             </div>
           </section>
+          {data.clinic_protocol && (
+            <ClinicPanel protocol={data.clinic_protocol} applies={t.track === "hold_clinic" || t.track === "check_filing"} />
+          )}
+          {data.inter_local && <InterLocalPanel note={data.inter_local} />}
         </div>
 
         <div className="space-y-5">
@@ -703,6 +711,7 @@ export function CaseFileView({
               ))}
             </ul>
           </section>
+          {data.legal_basis && data.legal_basis.length > 0 && <LegalBasisPanel entries={data.legal_basis} />}
         </div>
       </div>
     </div>

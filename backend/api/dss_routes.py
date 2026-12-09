@@ -22,6 +22,7 @@ from backend.dss.cases import STATUSES, CaseConflictError, CaseError, CaseStore
 from backend.dss.planner import PRIORITY_RULES, build_plan, plan_curve
 from backend.dss.rulebook import load_rulebook
 from backend.dss.triage import SORT_KEYS, counterfactuals, options_for, recommend, sensitivity, summarize, triage_all, triage_record
+from backend.dss.timing import CASE_LEGAL_IDS, benchmarks, catch_up_table, clinic_protocol, hold_clinic_timing_summary, inter_local_note, legal, load_legal_basis, timing_check
 from backend.dss.validation import backtest
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
 from backend.services.dss_engine import _find_peer_mentors
@@ -143,7 +144,9 @@ def get_lgu_triage(
         peer_group = (rec.get("poverty_peer_context") or {}).get("peer_group_id")
         if peer_group:
             mentors = _find_peer_mentors(_records(request), rec["lgu_id"], peer_group, rec["lgu_type"], limit=3)
-    rec_action = recommend(t, mentors, exec_threshold_pct=exec_thr)
+    timing = timing_check(rec, exec_thr)
+    rec_action = recommend(t, mentors, exec_threshold_pct=exec_thr, timing=timing)
+    records = _records(request)
     return {
         "thresholds": {"exec_threshold_pct": exec_thr, "ga_threshold_pct": ga_thr},
         "triage": t,
@@ -153,7 +156,27 @@ def get_lgu_triage(
         "options": options_for(t, rec_action["option_id"]),
         "cases": _cases(request).list(lgu_id=lgu_id),
         "safeguards": rb["safeguards"],
+        "timing": timing,
+        "benchmarks": benchmarks(rec, records),
+        "inter_local": inter_local_note(rec, t, timing, records),
+        "legal_basis": legal(CASE_LEGAL_IDS),
+        "clinic_protocol": clinic_protocol(),
     }
+
+
+@router.get("/dss/timing")
+def get_timing(request: Request, exec_threshold_pct: float | None = ExecQ) -> dict[str, Any]:
+    """National test of the 'it was spent the next year' explanation, FY2021-FY2025."""
+    exec_thr, ga_thr = _thresholds(exec_threshold_pct, None)
+    out = catch_up_table(_records(request), exec_thr)
+    out["hold_clinic"] = hold_clinic_timing_summary(_records(request), exec_thr, ga_thr)
+    return out
+
+
+@router.get("/dss/legal")
+def get_legal_basis() -> dict[str, Any]:
+    """The legal basis library and the clinic protocol, with section numbers and sources."""
+    return load_legal_basis()
 
 
 @router.get("/dss/validation")
@@ -163,7 +186,10 @@ def get_validation(
     ga_threshold_pct: float | None = GaQ,
 ) -> dict[str, Any]:
     exec_thr, ga_thr = _thresholds(exec_threshold_pct, ga_threshold_pct)
-    return backtest(_records(request), exec_thr, ga_thr)
+    out = backtest(_records(request), exec_thr, ga_thr)
+    out["catch_up"] = catch_up_table(_records(request), exec_thr)
+    out["catch_up"]["hold_clinic"] = hold_clinic_timing_summary(_records(request), exec_thr, ga_thr)
+    return out
 
 
 RuleLiteral = Literal["peer_gap", "threshold_gap", "net_unspent", "peer_gap_pct"]

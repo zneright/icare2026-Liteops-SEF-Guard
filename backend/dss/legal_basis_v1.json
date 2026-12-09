@@ -1,0 +1,241 @@
+{
+  "version": "sef-guard-legal-basis-1.0.0",
+  "checked_on": "2026-12-09",
+  "sources": {
+    "ra7160": {
+      "title": "Republic Act No. 7160, Local Government Code of 1991",
+      "url": "https://lawphil.net/statutes/repacts/ra1991/ra_7160_1991.html"
+    },
+    "jc2025": {
+      "title": "DepEd-DBM-DILG-DOF Joint Circular No. 1, s. 2025, Omnibus Guidelines on the Use of the Special Education Fund (SEF)",
+      "url": "https://www.dbm.gov.ph/wp-content/uploads/Issuances/2025/Joint-Circular/DEPED-DBM-DILG-DOF-JOINT-CIRCULAR-NO.-01,-s.-2025.pdf"
+    },
+    "constitution": {
+      "title": "1987 Constitution of the Republic of the Philippines",
+      "url": "https://lawphil.net/consti/cons1987.html"
+    },
+    "ra11292": {
+      "title": "Republic Act No. 11292, Seal of Good Local Governance Act of 2019",
+      "url": "https://lawphil.net/statutes/repacts/ra2019/ra_11292_2019.html"
+    }
+  },
+  "library": [
+    {
+      "id": "sef_purpose",
+      "topic": "SEF stays in SEF",
+      "cite": "RA 7160 Secs. 309(a) and 272",
+      "source": "ra7160",
+      "says": "The SEF is the LGU's share of the additional 1% real property tax, appropriated only for the purposes in Sec. 272: public school operation and maintenance, school buildings and repairs, facilities and equipment, educational research, books and periodicals, and sports development.",
+      "use": "Unspent SEF cannot be used for non-school purposes. Idle SEF helps no one until that LGU's school board spends it."
+    },
+    {
+      "id": "exclusive_use",
+      "topic": "SEF stays in SEF",
+      "cite": "RA 7160 Sec. 336",
+      "source": "ra7160",
+      "says": "\"Funds shall be available exclusively for the specific purpose for which they have been appropriated.\" Transfers between items need the Code's augmentation rules.",
+      "use": "SEF-Guard never proposes moving SEF to other purposes or other LGUs."
+    },
+    {
+      "id": "separate_books",
+      "topic": "SEF stays in SEF",
+      "cite": "RA 7160 Sec. 310",
+      "source": "ra7160",
+      "says": "Treasurers and accountants keep separate books and depository accounts for each fund.",
+      "use": "The SEF balance can be read from the SEF's own books in the clinic's first step."
+    },
+    {
+      "id": "sef_rebudget",
+      "topic": "SEF stays in SEF",
+      "cite": "JC No. 1, s. 2025, Annex E (SEF Budget Accountability Form No. 2)",
+      "source": "jc2025",
+      "says": "The SEF income and expenditure estimates form carries the lines \"Add: Previous Year Unexpended Balances\" and \"Continuing Appropriation\" into the SEF budget.",
+      "use": "Last year's unspent SEF is budgeted again inside the SEF. Those two lines answer whether money was really unspent or already committed."
+    },
+    {
+      "id": "continuing_appropriation",
+      "topic": "Timing and carryover",
+      "cite": "RA 7160 Sec. 322",
+      "source": "ra7160",
+      "says": "Capital outlay appropriations \"shall continue and remain valid until fully spent, reverted or the project is completed.\"",
+      "use": "Multi-year projects such as school buildings are legal carryover. SEF-Guard records documented planned saving as a valid reason, not a lag."
+    },
+    {
+      "id": "reporting_deadlines",
+      "topic": "Timing and carryover",
+      "cite": "JC No. 1, s. 2025, Sec. 8",
+      "source": "jc2025",
+      "says": "The Local Treasurer and Budget Officer submit quarterly and annual SEF reports to DOF-BLGF through LIFT: the first three quarters by the 15th day of the month after the quarter, the year-end report by February 28 of the next year. The LSB posts the detailed utilization report under DILG's Full Disclosure Policy.",
+      "use": "December spending has two months to reach the year-end report, so a late-December payment is not lost from the year."
+    },
+    {
+      "id": "three_year_benchmark",
+      "topic": "Method",
+      "cite": "JC No. 1, s. 2025, Sec. 6",
+      "source": "jc2025",
+      "says": "LSB data analysis must include the LGU's performance for at least the past three years and local benchmarks against provincial, regional and national averages, and consider the resource constraints of low-income LGUs.",
+      "use": "SEF-Guard's three-year chronic rule, provincial/regional/national benchmarks and poverty-peer comparison follow this section."
+    },
+    {
+      "id": "peer_fairness",
+      "topic": "Method",
+      "cite": "RA 11292 Sec. 5(a)",
+      "source": "ra11292",
+      "says": "The SGLG Council considers that LGUs may not be similarly situated when setting indicators.",
+      "use": "LGUs are compared only with peers of the same type and PSA poverty cluster."
+    },
+    {
+      "id": "lsb_budget",
+      "topic": "Who decides",
+      "cite": "RA 7160 Secs. 98-100; JC No. 1, s. 2025, Sec. 6",
+      "source": "ra7160",
+      "says": "The Local School Board prepares the annual SEF budget, approves it by resolution of the Chair, Co-Chair and a majority of members (Sec. 100(b)), and authorizes disbursement. Formulation, approval and utilization of the SEF budget are the LSB's responsibility.",
+      "use": "The clinic works with the LSB, which already owns the decision."
+    },
+    {
+      "id": "sefip",
+      "topic": "Who decides",
+      "cite": "JC No. 1, s. 2025, Sec. 6.1",
+      "source": "jc2025",
+      "says": "The LSB formulates a six-year SEF Investment Program (SEFIP) consistent with the LGU's development plans, as the basis for the annual SEF budget.",
+      "use": "Planned multi-year saving belongs in the SEFIP; the clinic checks it there."
+    },
+    {
+      "id": "lsb_secretariat",
+      "topic": "Who decides",
+      "cite": "JC No. 1, s. 2025, Sec. 9",
+      "source": "jc2025",
+      "says": "LGUs are encouraged to set up a Local Education Office or LSB Secretariat, responsible for monitoring SEF-funded programs and for collecting and reporting SEF utilization data.",
+      "use": "The LSB Secretariat is the LGU-side owner of the clinic's evidence."
+    },
+    {
+      "id": "procurement",
+      "topic": "Who decides",
+      "cite": "RA 12009; JC No. 1, s. 2025, Sec. 8",
+      "source": "jc2025",
+      "says": "All education-related programs charged to the SEF follow the New Government Procurement Act, its IRR and GPPB guidelines.",
+      "use": "Failed or slow bidding is one cause the clinic looks for."
+    },
+    {
+      "id": "budget_review",
+      "topic": "Who decides",
+      "cite": "RA 7160 Secs. 326-327",
+      "source": "ra7160",
+      "says": "DBM reviews the appropriation ordinances of provinces, highly urbanized and independent component cities, and Metro Manila municipalities; the sangguniang panlalawigan reviews those of component cities and municipalities.",
+      "use": "Budget reviewers can use the Case File when an SEF budget repeats a large unspent balance."
+    },
+    {
+      "id": "dbm_role",
+      "topic": "National agency roles",
+      "cite": "JC No. 1, s. 2025, Sec. 11.2",
+      "source": "jc2025",
+      "says": "DBM ensures synergy in national and local resourcing of education, coordinates in aligning local education spending with national priorities, and supports capacity-building for LGUs in evidence-based budgeting and financial management for education.",
+      "use": "The clinic is DBM's capacity-building role, aimed at the LGUs whose SEF is stuck."
+    },
+    {
+      "id": "dilg_role",
+      "topic": "National agency roles",
+      "cite": "JC No. 1, s. 2025, Sec. 11.3",
+      "source": "jc2025",
+      "says": "DILG advocates implementation, provides technical assistance, guides SEFIP formulation with DepEd, orients new LSBs, and aligns the JC's education indicators with SGLG metrics.",
+      "use": "DILG field officers join the clinic and link results to the SGLG."
+    },
+    {
+      "id": "blgf_role",
+      "topic": "National agency roles",
+      "cite": "JC No. 1, s. 2025, Sec. 11.4",
+      "source": "jc2025",
+      "says": "DOF-BLGF consolidates data on SEF receipts, budget appropriations and disbursements, monitors quarterly SEF reporting through LIFT and gives technical assistance.",
+      "use": "BLGF already holds the appropriation data that would settle the timing question for every LGU."
+    },
+    {
+      "id": "deped_role",
+      "topic": "National agency roles",
+      "cite": "JC No. 1, s. 2025, Sec. 11.1",
+      "source": "jc2025",
+      "says": "DepEd ensures data is available at municipal and city level so LSBs make informed choices, and gives superintendents regular capacity-building as LSB co-chairs.",
+      "use": "The DepEd Schools Division Superintendent brings school needs and data to the clinic."
+    },
+    {
+      "id": "inter_local",
+      "topic": "Joint undertakings",
+      "cite": "1987 Constitution Art. X Sec. 13; RA 7160 Sec. 33; JC No. 1, s. 2025, Sec. 10",
+      "source": "jc2025",
+      "says": "LGUs may group together and pool funds, property and personnel by ordinance and Memorandum of Agreement, approved by the sanggunian after a public hearing. JC Sec. 10.2 encourages LGUs with high SEF allocation to share resources to address educational gaps in neighboring LGUs.",
+      "use": "Sharing SEF with a neighbor is possible only by voluntary agreement, for education, through a sanggunian-approved MOA. It can never be taken from an LGU."
+    },
+    {
+      "id": "joint_venture",
+      "topic": "Joint undertakings",
+      "cite": "RA 7160 Sec. 35",
+      "source": "ra7160",
+      "says": "LGUs may enter joint ventures and cooperative arrangements with people's organizations and NGOs to deliver basic services and capability-building.",
+      "use": "Clinics can bring in civil-society partners for capability-building."
+    }
+  ],
+  "clinic": {
+    "name": "Joint SEF Execution Clinic",
+    "one_line": "A 60-90 day help session for an LGU whose school money is stuck. It is not a punishment and not a new office: it brings together people the 2025 Joint Circular already assigns to help an LGU plan, approve and spend its SEF.",
+    "who": [
+      { "role": "Local School Board (mayor, DepEd official, treasurer, parent and teacher representatives)", "why": "Owns the SEF budget", "basis": "RA 7160 Secs. 98-100" },
+      { "role": "LSB Secretariat or Local Education Office", "why": "Monitors SEF use and keeps the data", "basis": "JC 2025 Sec. 9" },
+      { "role": "Local Treasurer, Budget Officer and Accountant", "why": "Hold the SEF books, reports and unpaid bills", "basis": "RA 7160 Sec. 310; JC 2025 Sec. 8" },
+      { "role": "DepEd Schools Division Superintendent", "why": "Brings school needs and education data", "basis": "JC 2025 Secs. 6, 11.1" },
+      { "role": "DILG field officer", "why": "Technical help, SEFIP guidance, SGLG link", "basis": "JC 2025 Sec. 11.3" },
+      { "role": "DBM (regional office)", "why": "Capacity-building in evidence-based budgeting", "basis": "JC 2025 Sec. 11.2.3" },
+      { "role": "DOF-BLGF", "why": "Help with SEF reports in LIFT", "basis": "JC 2025 Sec. 11.4.2" }
+    ],
+    "steps": [
+      {
+        "step": 1,
+        "title": "Check: was the money really unspent?",
+        "days": "Days 1-15",
+        "do": "Read the year-end SEF report and the SEF budget form's 'Previous Year Unexpended Balances' and 'Continuing Appropriation' lines, unpaid bills at December 31, and any board-approved multi-year project.",
+        "who": "Treasurer, Budget Officer, LSB Secretariat",
+        "proof": "Year-end SEF utilization report; SEF budget form (JC Annex E); list of unpaid obligations; LSB resolution on any multi-year project",
+        "basis": "JC 2025 Sec. 8 and Annex E; RA 7160 Sec. 322",
+        "exit": "If the money was already spent, committed, or saved for a documented project, close the case as 'Timing or planned saving'."
+      },
+      {
+        "step": 2,
+        "title": "Find the cause",
+        "days": "Days 15-30",
+        "do": "Find which step stopped the money: late SEF budget, board not meeting, failed or slow bidding, late or wrong report, or no six-year SEF plan.",
+        "who": "LSB with the DepEd Schools Division Superintendent and DILG field officer",
+        "proof": "LSB minutes; budget calendar; procurement records",
+        "basis": "RA 7160 Secs. 99-100; RA 12009; JC 2025 Sec. 6",
+        "exit": null
+      },
+      {
+        "step": 3,
+        "title": "Agree on the fix",
+        "days": "Days 30-60",
+        "do": "Match the fix to the cause: pass the SEF budget, prepare a procurement plan, correct the LIFT report, or put the saving into the six-year SEF Investment Program.",
+        "who": "LSB and Bids and Awards Committee, with DBM, DILG and BLGF technical help",
+        "proof": "Draft SEF budget or SEFIP; Annual Procurement Plan; corrected report",
+        "basis": "JC 2025 Secs. 6.1, 11.2.3, 11.3, 11.4.2",
+        "exit": null
+      },
+      {
+        "step": 4,
+        "title": "Show proof",
+        "days": "Days 60-90",
+        "do": "Collect the signed documents and post the SEF utilization report for the public.",
+        "who": "LSB Secretariat",
+        "proof": "LSB resolution approving the SEF budget; Annual Procurement Plan; minutes; posted SEF utilization report (Full Disclosure Policy)",
+        "basis": "RA 7160 Sec. 100(b); JC 2025 Sec. 8",
+        "exit": null
+      },
+      {
+        "step": 5,
+        "title": "Check next year",
+        "days": "Next BLGF year",
+        "do": "When the next BLGF year arrives, compare the LGU's spending with its poverty peers and record the result in the case.",
+        "who": "DILG, DepEd and BLGF",
+        "proof": "Next year's BLGF SEF figures in SEF-Guard",
+        "basis": "JC 2025 Secs. 6 and 11.4",
+        "exit": "If spending reached the peer median or the cutoff, mark the case validated."
+      }
+    ]
+  }
+}

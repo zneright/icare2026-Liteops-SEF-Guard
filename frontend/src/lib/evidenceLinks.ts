@@ -26,10 +26,10 @@ export const OFFICIAL_EVIDENCE_LINKS: EvidenceReference[] = [
   {
     id: "dilg-fdpp",
     category: "Verification Portal",
-    title: "DILG Official Portal — Full Disclosure Policy (MC 2024-021 / FDP Form 11)",
+    title: "DILG Official Portal — Full Disclosure Policy",
     shortLabel: "DILG FDP / SGLG Portal",
     url: "https://www.dilg.gov.ph/",
-    purpose: "Official DILG portal for Full Disclosure Policy (FDP Form 11 via fdpp.dilg.gov.ph) to verify quarterly SEF utilization, disaggregated expenditure objects, and Beginning/Ending Cash Balances.",
+    purpose: "Official DILG portal for Full Disclosure Policy (SEF utilization report via fdpp.dilg.gov.ph) to verify quarterly SEF utilization, disaggregated expenditure objects, and Beginning/Ending Cash Balances.",
     relevantFlags: ["ga_flag", "carryover", "zero_missing", "general"],
   },
   {

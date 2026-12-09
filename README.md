@@ -194,7 +194,7 @@ Verified directly against `backend/requirements.txt` and `frontend/package.json`
 | **Frontend DSS** | React `19.1.0`, TypeScript `5.8.3`, Vite `6.3.5`, Tailwind CSS `3.4.17`, Recharts `3.11.3`, MapLibre GL `6.21.0` (3D terrain, Terrarium DEM), Lucide React `0.511.0` |
 | **Reports** | ReportLab `5.1.3` with bundled Noto Sans (SIL OFL) |
 | **Deployment** | Vercel: static Vite frontend (`frontend/`) and the API as a Python function (`api/index.py`, runtime-only `requirements.txt`) |
-| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (52 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (12 workflow tests) |
+| **Automated Testing** | Backend: Pytest `8.4.2`, HTTPX `0.29.0` (58 tests); Frontend: Vitest `3.1.3`, React Testing Library `16.3.0`, jsdom `26.1.0` (12 workflow tests) |
 | **Policy Note & Visuals** | Deterministic Python SVG generator (`scripts/phase6/generate_policy_note_assets.py`), `pypdf 7.2.0`, `pdfplumber 0.11.11`, local headless Edge PDF rendering |
 
 ---
@@ -260,6 +260,21 @@ All headline figures below are reproduced directly from `data/processed/*.json` 
 5. **Separate National Contextual Benchmark (World Bank–UIS `P179209`, April 2024 v2 — National Only):**
    - Pre-COVID Learning Poverty estimated at **91%** (Boys 92%, Girls 90%), driven by **90.4% Learning Deprivation** (SEA-PLM 2019) vs. **5.0% Schooling Deprivation** (UIS ANER 2017), alongside **HCI 0.52**, **LAYS 7.5 years**, and **USD 988 per child (constant PPP$, 2022)**. Never joined to LGU or regional records.
 
+6. **The Unspent Money Is Not Just Paid Late (answering "it was spent the next year"):**
+   - If low spending were only late payment, LGUs below 50% would spend more than they collect the next year. Of the **₱11.12B** left by the 410 LGUs below 50% in FY2023, only **2.0%** was caught up in FY2024 (41 LGUs fully). The same holds every year: 1.5% (FY2021→22), 2.0% (FY2022→23), 0.9% (FY2024→25, preliminary).
+   - The ten largest FY2023 balances (**₱6.38B**, 57.4%) all spent less than they collected in FY2024 (15–68%).
+   - Over **FY2018–FY2025 combined**, when late payments cancel out, 1,529 LGUs still left **₱93.40B** unspent (71.4% spent); 207 stayed below 50%.
+   - Applied to each Hold-clinic LGU: **228 of 300 are "not timing"**, holding **₱10.58B (96.0%)**; 35 are "mostly timing" (₱0.32B) and 36 "partly timing" (₱0.11B).
+   - Live in the app: the **Timing check** in every Case File and the national table under **Options → validation** (`GET /api/dss/timing`). Method in [backend/dss/timing.py](backend/dss/timing.py).
+
+7. **What the Law Allows (verified against JC No. 1, s. 2025, certified true copy, and RA 7160):**
+   - **SEF stays in SEF.** It is appropriated only for Sec. 272 purposes; funds are available "exclusively for the specific purpose for which they have been appropriated" (RA 7160 Secs. 309(a), 310, 336). The SEF budget form carries "Previous Year Unexpended Balances" and "Continuing Appropriation" into the next SEF budget (JC 2025 Annex E). SEF-Guard never proposes moving SEF to other purposes or LGUs.
+   - **Carryover is legal for capital outlays** (RA 7160 Sec. 322), so no LGU is judged on one year; **year-end SEF reports are due February 28** of the next year (JC 2025 Sec. 8).
+   - **Three years and benchmarks** (provincial, regional, national) are what JC 2025 Sec. 6 asks of Local School Boards; every Case File shows them.
+   - **Joint undertakings:** LGUs may pool resources by sanggunian-approved MOA (1987 Constitution Art. X Sec. 13; RA 7160 Sec. 33), and JC 2025 Sec. 10.2 encourages high-SEF LGUs to help neighbors. Voluntary only, for education only.
+   - **DBM's role** under JC 2025 Sec. 11.2 includes capacity-building in evidence-based budgeting, which is what the clinic delivers.
+   - The full library, with sections and sources, is in [backend/dss/legal_basis_v1.json](backend/dss/legal_basis_v1.json) (`GET /api/dss/legal`); the one-page Q&A is [docs/submission/SEF-Guard_DBM_QA_Kit.md](docs/submission/SEF-Guard_DBM_QA_Kit.md).
+
 > **Full policy brief:** [docs/submission/SEF-Guard_Policy_Brief.md](docs/submission/SEF-Guard_Policy_Brief.md) (Markdown) and [docs/submission/Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf) (ICARE 2026 policy note template).
 
 ### Policy Recommendations, linked to the findings above
@@ -271,6 +286,9 @@ All headline figures below are reproduced directly from `data/processed/*.json` 
 | 2. 67.57% of spending booked as General Administration | **Report SEF spending by school category** so the public can see what it bought | Fix-reporting track and reporting reconciliation option |
 | 3. 19.2× tax-base gap across poverty clusters | **Compare each LGU only with its PSA poverty peers**, consistent with RA 11292 Sec. 5(a) ("LGUs may not be similarly situated"); pilot as a non-punitive SGLG diagnostic first | Peer medians in every Case File, the DILG assessment sheet and the LGU benchmark |
 | 4. Execution-lag vs resource-constrained regions | **Technical help where money sits unspent; review national support where local money is used and need remains** (DBM, DepEd planning) | DBM regional quadrant; regional figures only |
+| 6. Only 2.0% of the low spenders' FY2023 balance caught up in FY2024 | **Check timing first, then judge on three years** (clinic step 1: year-end SEF report, unexpended-balance and continuing-appropriation lines, unpaid bills, board-approved projects) | Timing check and JC Sec. 6 benchmarks in every Case File; national table under Options |
+| 6. Balance lines exist but are not published | **Publish the SEF "Previous Year Unexpended Balances" and "Continuing Appropriation" lines** with LIFT data (DOF-BLGF with DBM, DepEd; JC 2025 Annex E, Sec. 11.4.1) | Timing check can then use the LGU's own balance lines |
+| 7. Large, chronic, non-timing balances | **Voluntary inter-local cooperation** by sanggunian-approved MOA (RA 7160 Sec. 33; JC 2025 Sec. 10.2) | Case File lists same-province LGUs with the lowest SEF collections, labelled context only |
 | All | **Publish plain-language results for citizens** through the Local School Board and the DILG Full Disclosure Policy Portal | Public town scorecard with questions to ask the board |
 
 Each recommendation is a prompt for human review. None is a finding of wrongdoing.
@@ -344,7 +362,7 @@ Open **`http://127.0.0.1:5173`** (or `http://localhost:5173`) in your browser.
 
 ### Step 7 — Run Automated Verification Checks
 ```powershell
-# From repository root (52 backend tests: pipeline integrity, provenance, API, rulebook, triage, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
+# From repository root (58 backend tests: pipeline integrity, provenance, API, rulebook, triage, timing check, legal basis, planner, coverage curve, cutoff sensitivity, map positions, PDFs, cases and audit log):
 .\.venv\Scripts\pytest.exe -v tests\
 
 # From frontend/ (12 workflow tests + TypeScript production build):

@@ -576,6 +576,111 @@ export interface Recommendation {
   suggested_note: string;
 }
 
+export type TimingVerdict = "mostly_timing" | "partly_timing" | "not_timing" | "unknown" | "not_applicable";
+
+/** "Was it just spent later?" test from the LGU's own BLGF figures. */
+export interface TimingCheck {
+  base_year: number;
+  next_year: number;
+  rolling_window: string;
+  rolling_execution_pct: number | null;
+  unspent_base_php: number | null;
+  next_year_execution_pct: number | null;
+  next_year_extra_spend_php: number | null;
+  caught_up_php: number | null;
+  caught_up_pct: number | null;
+  lag_adjusted_execution_pct: number | null;
+  next_year_is_preliminary: boolean | null;
+  verdict: TimingVerdict;
+  verdict_text: string;
+}
+
+export interface BenchmarkArea {
+  name: string | null;
+  lgus?: number;
+  aggregate_execution_pct?: number | null;
+  median_execution_pct?: number | null;
+  aggregate_3yr_execution_pct?: number | null;
+}
+
+/** JC No. 1, s. 2025 Sec. 6 benchmarks. */
+export interface Benchmarks {
+  basis: string;
+  base_year: number;
+  window: string;
+  lgu: { execution_pct: number | null; execution_3yr_pct: number | null };
+  province: BenchmarkArea;
+  region: BenchmarkArea;
+  national: BenchmarkArea;
+  note: string;
+}
+
+export interface LegalBasisEntry {
+  id: string;
+  topic: string;
+  cite: string;
+  source: string;
+  says: string;
+  use: string;
+  source_title?: string;
+  url?: string;
+}
+
+export interface InterLocalNote {
+  text: string;
+  neighbors: { lgu_id: string; lgu_name: string; lgu_type: string | null; collections_php: number | null }[];
+  neighbors_note: string;
+  legal_basis: LegalBasisEntry[];
+}
+
+export interface ClinicStep {
+  step: number;
+  title: string;
+  days: string;
+  do: string;
+  who: string;
+  proof: string;
+  basis: string;
+  exit: string | null;
+}
+
+export interface ClinicProtocol {
+  name: string;
+  one_line: string;
+  who: { role: string; why: string; basis: string }[];
+  steps: ClinicStep[];
+}
+
+export interface CatchUpPair {
+  year: number;
+  next_year: number;
+  next_year_preliminary: boolean;
+  lgus_below_cutoff: number;
+  unspent_php: number;
+  caught_up_php: number;
+  caught_up_pct: number | null;
+  fully_caught_up_lgus: number;
+  fully_caught_up_pct: number | null;
+  still_below_next_year_pct: number | null;
+  below_over_two_years_pct: number | null;
+}
+
+export interface CatchUpTable {
+  question: string;
+  exec_threshold_pct: number;
+  pairs: CatchUpPair[];
+  eight_year: { window: string; lgus: number; collections_php: number; expenditures_php: number; gap_php: number; execution_pct: number | null; lgus_below_cutoff: number };
+  top_holders: { year: number; lgus: number; unspent_php: number; share_of_unspent_pct: number | null; spent_more_than_collected_next_year: number; next_year_execution_pct: number[]; names: string[] };
+  method: string[];
+  legal_basis: LegalBasisEntry[];
+  hold_clinic?: {
+    lgus: number;
+    net_unspent_php: number;
+    by_verdict: Record<TimingVerdict, { lgus: number; net_unspent_php: number; share_of_unspent_pct: number | null }>;
+    labels: Record<TimingVerdict, string>;
+  };
+}
+
 export interface LguTriageResponse {
   thresholds: { exec_threshold_pct: number; ga_threshold_pct: number };
   triage: TriageItem;
@@ -586,6 +691,12 @@ export interface LguTriageResponse {
   options: InterventionOption[];
   cases: CaseRecord[];
   safeguards: string[];
+  /** Absent on older API builds. */
+  timing?: TimingCheck;
+  benchmarks?: Benchmarks;
+  inter_local?: InterLocalNote | null;
+  legal_basis?: LegalBasisEntry[];
+  clinic_protocol?: ClinicProtocol;
 }
 
 export interface ValidationRule {
@@ -611,6 +722,8 @@ export interface ValidationResponse {
   rules: ValidationRule[];
   caveats: string[];
   rule_version: string;
+  /** "Was it spent the next year?" national test; absent on older API builds. */
+  catch_up?: CatchUpTable;
 }
 
 export interface CaseListResponse {

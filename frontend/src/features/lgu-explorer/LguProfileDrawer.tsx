@@ -49,7 +49,7 @@ type DrawerTab = "decision" | "spending" | "peers";
 
 const DISPOSITION_OPTIONS = [
   "Pending Human Verification",
-  "Verify FDP Form 11 / LIFT Reporting",
+  "Verify SEF utilization report / LIFT Reporting",
   "Verify Carryover / Multi-Year Plan",
   "Consider 60–90-Day Joint Diagnostic Clinic",
   "Within Reference Range — Routine Monitoring",
@@ -96,7 +96,7 @@ function buildDiagnosticGuidance(lgu: LGUDetailResponse["lgu"]): GuidanceBlock {
       "This LGU has zero reported FY2023 SEF collections or a negative expenditure adjustment, so a standard cash execution ratio cannot be computed reliably.";
     explanations.push("Reported BLGF LIFT records may be incomplete, delayed, or include prior-period accounting adjustments.");
     checklist.push("Verify BLGF LIFT submission status and completeness for FY2023.");
-    checklist.push("Cross-check quarterly DILG FDP Form 11 reports for collections and adjustments.");
+    checklist.push("Cross-check quarterly SEF utilization reports for collections and adjustments.");
     stakeholders.add("BLGF Representatives");
     stakeholders.add("DILG Officials");
   }
@@ -107,7 +107,7 @@ function buildDiagnosticGuidance(lgu: LGUDetailResponse["lgu"]): GuidanceBlock {
     explanations.push("Expenditure reporting to BLGF LIFT may be delayed or unencoded for FY2023.");
     explanations.push("Funds may have been held for planned Local School Board commitments or late-year approval.");
     checklist.push("Verify whether FY2023 BLGF LIFT expenditure schedules were submitted completely.");
-    checklist.push("Compare BLGF LIFT totals against quarterly DILG FDP Form 11 SEF utilization reports.");
+    checklist.push("Compare BLGF LIFT totals against quarterly SEF utilization reports.");
     checklist.push("Review approved FY2023 Local School Board minutes and Annual SEF Budget.");
     stakeholders.add("DepEd Officials");
     stakeholders.add("DILG Officials");
@@ -118,7 +118,7 @@ function buildDiagnosticGuidance(lgu: LGUDetailResponse["lgu"]): GuidanceBlock {
     explanations.push("Collections may have arrived late in the fiscal year relative to expenditure timing.");
     explanations.push("The Local School Board may be accumulating balances for multi-year classroom or capital projects.");
     explanations.push("Local budgeting, documentation, or administrative steps may have delayed disbursement.");
-    checklist.push("Review quarterly collections and disbursement timing in DILG FDP Form 11.");
+    checklist.push("Review quarterly collections and disbursement timing in SEF utilization reports.");
     checklist.push("Verify opening balances, prior-year carryovers, and multi-year capital commitments.");
     checklist.push("Review Local School Board minutes and approved FY2023 SEF plans.");
     stakeholders.add("DepEd Officials");
@@ -129,7 +129,7 @@ function buildDiagnosticGuidance(lgu: LGUDetailResponse["lgu"]): GuidanceBlock {
     whyItMatters =
       "Reported FY2023 expenditures exceed current-year collections (>100%). This is NOT automatically an error because BLGF SEF sheets omit opening balances and LGUs may legally draw down prior-year carryovers.";
     explanations.push("Expenditures likely include lawful drawdowns from prior-year unspent SEF balances.");
-    checklist.push("Verify beginning and ending SEF cash balances in quarterly DILG FDP Form 11.");
+    checklist.push("Verify beginning and ending SEF cash balances in quarterly SEF utilization reports.");
     checklist.push("Confirm reporting period alignment between collections and carryover disbursements.");
   }
 
@@ -140,7 +140,7 @@ function buildDiagnosticGuidance(lgu: LGUDetailResponse["lgu"]): GuidanceBlock {
       lgu.zero_execution_flag || (exec !== null && exec < 50) ? `${whyItMatters} In addition, ${gaNote}` : gaNote;
     explanations.push("Direct school expenditures may have been booked under a single General Administration line in BLGF LIFT.");
     explanations.push("Supporting expenditure schedules may not have been disaggregated across Elementary, Secondary, and Subsidiary categories.");
-    checklist.push("Check itemized expenditure schedules in quarterly DILG FDP Form 11.");
+    checklist.push("Check itemized expenditure schedules in quarterly SEF utilization reports.");
     checklist.push("Verify whether BLGF LIFT category mapping reflects actual school-level spending under JC No. 01, s. 2025.");
     stakeholders.add("BLGF Representatives");
     stakeholders.add("DILG Officials");
@@ -157,7 +157,7 @@ function buildDiagnosticGuidance(lgu: LGUDetailResponse["lgu"]): GuidanceBlock {
     explanations.push("Execution and reporting disaggregation fall within exploratory reference ranges; routine verification remains good practice.");
   }
   if (checklist.length === 0) {
-    checklist.push("Confirm quarterly DILG FDP Form 11 aligns with BLGF LIFT totals.");
+    checklist.push("Confirm quarterly SEF utilization reports align with BLGF LIFT totals.");
     checklist.push("Verify that peer comparisons use the appropriate LGU type and provincial poverty cluster.");
   }
 
@@ -168,7 +168,7 @@ function buildDiagnosticGuidance(lgu: LGUDetailResponse["lgu"]): GuidanceBlock {
 
   const nextStep = needsClinicOption
     ? "Following human verification of source records, authorized officials may consider a non-punitive Joint DepEd–DILG–DBM Local School Board Execution Diagnostic Clinic (60–90-day cycle) if local reporting or execution bottlenecks are confirmed."
-    : "Continue routine Local School Board monitoring and quarterly DILG FDP Form 11 disclosure; no special diagnostic clinic is indicated by current FY2023 flags alone.";
+    : "Continue routine Local School Board monitoring and quarterly SEF utilization report posting; no special diagnostic clinic is indicated by current FY2023 flags alone.";
 
   return {
     whyItMatters,
@@ -407,7 +407,7 @@ export function LguProfileDrawer({
                 <WarningBanner
                   tone="caution"
                   title="Reporting Disaggregation Review Recommended"
-                  message="General Administration accounts for ≥ 95% of reported SEF spending. This flag does not establish actual administrative overhead or misuse — verify disaggregated DILG FDP Form 11 records."
+                  message="General Administration accounts for ≥ 95% of reported SEF spending. This flag does not establish actual administrative overhead or misuse — verify disaggregated SEF utilization reports records."
                 />
               )}
 

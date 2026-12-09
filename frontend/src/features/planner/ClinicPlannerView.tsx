@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Download, FileText, History, ListOrdered } from "lucide-react";
 import { api } from "../../lib/api";
 import { formatPct, formatPhpCompact } from "../../lib/format";
-import type { ClinicPlanResponse, PlanQueryParams, PlanRule, ValidationResponse } from "../../types/api";
+import type { CatchUpTable, ClinicPlanResponse, PlanQueryParams, PlanRule, ValidationResponse } from "../../types/api";
 import { ErrorState, LoadingSkeleton, PageHeader } from "../../components/ui/Primitives";
 import { REGIONS } from "../triage/trackMeta";
 import { CoverageCurve, LiftChart } from "./PlannerCharts";
@@ -98,9 +98,82 @@ function ValidationPanel({ execThreshold, gaThreshold }: { execThreshold: number
               <li key={c}>{c}</li>
             ))}
           </ul>
+          {data.catch_up && <CatchUpPanel t={data.catch_up} />}
         </>
       )}
     </section>
+  );
+}
+
+/** "It was spent the next year": the national test, per year pair, plus the Hold-clinic breakdown. */
+function CatchUpPanel({ t }: { t: CatchUpTable }) {
+  const hc = t.hold_clinic;
+  return (
+    <div data-tour="planner-timing" className="mt-5 border-t border-border pt-4">
+      <h3 className="text-sm font-semibold text-ink">Was the money just spent the next year?</h3>
+      <p className="mt-1 text-xs text-ink-muted">{t.question}</p>
+      <div className="mt-3 overflow-x-auto">
+        <table className="w-full min-w-[640px] text-left text-xs">
+          <thead className="border-b border-border text-[11px] uppercase tracking-wide text-ink-muted">
+            <tr>
+              <th className="py-2 pr-3 font-semibold">Low year → next year</th>
+              <th className="py-2 pr-3 text-right font-semibold">LGUs below {t.exec_threshold_pct}%</th>
+              <th className="py-2 pr-3 text-right font-semibold">Unspent</th>
+              <th className="py-2 pr-3 text-right font-semibold">Pesos caught up</th>
+              <th className="py-2 pr-3 text-right font-semibold">LGUs fully caught up</th>
+              <th className="py-2 text-right font-semibold">Still below over 2 years</th>
+            </tr>
+          </thead>
+          <tbody>
+            {t.pairs.map((p) => (
+              <tr key={p.year} className="border-b border-border last:border-0">
+                <td className="py-2 pr-3 text-ink">FY{p.year} → FY{p.next_year}{p.next_year_preliminary ? "*" : ""}</td>
+                <td className="py-2 pr-3 text-right text-ink">{p.lgus_below_cutoff.toLocaleString()}</td>
+                <td className="py-2 pr-3 text-right text-ink">{formatPhpCompact(p.unspent_php)}</td>
+                <td className="py-2 pr-3 text-right font-semibold text-coral">{formatPct(p.caught_up_pct, 1)}</td>
+                <td className="py-2 pr-3 text-right text-ink">{p.fully_caught_up_lgus} ({formatPct(p.fully_caught_up_pct, 1)})</td>
+                <td className="py-2 text-right text-ink">{formatPct(p.below_over_two_years_pct, 1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="mt-3 grid grid-cols-1 gap-2 text-[11px] text-ink md:grid-cols-3">
+        <div className="rounded-lg border border-border bg-canvas p-2.5">
+          <div className="font-semibold">Eight years combined ({t.eight_year.window})</div>
+          {formatPhpCompact(t.eight_year.gap_php)} still unspent across {t.eight_year.lgus.toLocaleString()} LGUs (
+          {formatPct(t.eight_year.execution_pct, 1)} spent); {t.eight_year.lgus_below_cutoff} LGUs below {t.exec_threshold_pct}% even over all
+          eight years. Late payments would cancel out over this window.
+        </div>
+        <div className="rounded-lg border border-border bg-canvas p-2.5">
+          <div className="font-semibold">Ten largest FY{t.top_holders.year} balances</div>
+          {formatPhpCompact(t.top_holders.unspent_php)} ({formatPct(t.top_holders.share_of_unspent_pct, 1)} of the low spenders' unspent
+          total). {t.top_holders.spent_more_than_collected_next_year} of {t.top_holders.lgus} spent more than they collected the next year.
+        </div>
+        {hc && (
+          <div className="rounded-lg border border-border bg-canvas p-2.5">
+            <div className="font-semibold">Hold-clinic LGUs by timing verdict</div>
+            {(["not_timing", "partly_timing", "mostly_timing"] as const).map((v) => (
+              <div key={v}>
+                {hc.labels[v]}: {hc.by_verdict[v].lgus} LGUs, {formatPhpCompact(hc.by_verdict[v].net_unspent_php)} (
+                {formatPct(hc.by_verdict[v].share_of_unspent_pct, 1)})
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <ul className="mt-2 list-disc space-y-0.5 pl-4 text-[10px] text-ink-muted">
+        {t.method.map((m) => (
+          <li key={m}>{m}</li>
+        ))}
+        <li>* FY2025 is preliminary.</li>
+        {t.legal_basis.map((l) => (
+          <li key={l.id}>
+            {l.cite}: {l.use}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

@@ -433,7 +433,7 @@ def _signoff(st: dict[str, ParagraphStyle], safeguards: list[str]) -> list[Any]:
     return out
 
 
-FOOTER = "Non-punitive decision support · not an official SGLG rating · verify against FDP Form 11 and LSB records"
+FOOTER = "Non-punitive decision support · not an official SGLG rating · verify against SEF utilization report and LSB records"
 
 
 # ---------------------------------------------------------------- LGU action plan

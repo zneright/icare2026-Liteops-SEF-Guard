@@ -242,7 +242,7 @@ class ArtifactStore:
                 "reporting_note": (
                     GA_CONCENTRATION_WARNING
                     if rec["general_administration_concentration_flag"]
-                    else "Expenditures disaggregated beyond General Administration; verify against FDP Form 11."
+                    else "Expenditures disaggregated beyond General Administration; verify against SEF utilization report."
                 ),
             },
             "pillar_3_fiscal_scale_context": {
@@ -354,7 +354,7 @@ class ArtifactStore:
                 if is_below:
                     triggers.append(f"Below selected execution reference threshold (<{exec_threshold_pct:.1f}%)")
                 if is_ga:
-                    triggers.append(f"General Administration concentration (>={ga_threshold_pct:.1f}%) — Verify FDP Form 11")
+                    triggers.append(f"General Administration concentration (>={ga_threshold_pct:.1f}%) — Verify SEF utilization report")
 
                 item: dict[str, Any] = {
                     "lgu_id": r["lgu_id"],
@@ -368,7 +368,7 @@ class ArtifactStore:
                     "general_administration_share_pct": ga_val,
                     "triggers": triggers,
                     "suggested_human_review": (
-                        "Verify BLGF LIFT submission & FDP Form 11 disaggregation with Local School Board."
+                        "Verify BLGF LIFT submission and SEF utilization report breakdown with Local School Board."
                         if (is_ga or is_zero)
                         else "Conduct contextual LSB execution review comparing against poverty-cluster peers."
                     ),
@@ -397,7 +397,7 @@ class ArtifactStore:
             "human_review_guidance": [
                 "Thresholds are exploratory policy simulation parameters — not statutory requirements under RA 7160 or DepEd-DBM-DILG-DOF JC No. 01, s. 2025.",
                 "Never infer corruption, waste, or procurement failure from automated flags alone.",
-                "Verify disaggregated quarterly DILG FDP Form 11 (MC No. 2024-021) before interpreting General Administration concentration.",
+                "Verify disaggregated quarterly SEF utilization reports before interpreting General Administration concentration.",
             ],
             "warnings": {
                 "general_administration_concentration": GA_CONCENTRATION_WARNING,

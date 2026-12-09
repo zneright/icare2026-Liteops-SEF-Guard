@@ -1,0 +1,72 @@
+"""Timing check ("it was spent later"), JC Sec. 6 benchmarks and the legal basis library."""
+
+from __future__ import annotations
+
+from urllib.parse import quote
+
+from fastapi.testclient import TestClient
+
+from backend.dss.timing import load_legal_basis, timing_check
+
+
+def _rec(flows: dict[int, tuple[float, float]]) -> dict:
+    return {
+        "history_2018_2025": [
+            {"fiscal_year": y, "rpt_sef_php": c, "total_sef_exp_php": x, "is_preliminary": y == 2025}
+            for y, (c, x) in flows.items()
+        ]
+    }
+
+
+def test_late_payment_is_recognised_as_timing() -> None:
+    # 30% spent in 2023, the rest paid in 2024 on top of 2024's own spending
+    r = _rec({2021: (100, 90), 2022: (100, 95), 2023: (100, 30), 2024: (100, 170)})
+    t = timing_check(r, 50.0)
+    assert t["verdict"] == "mostly_timing"
+    assert t["caught_up_pct"] == 100.0
+    assert t["lag_adjusted_execution_pct"] == 100.0
+
+
+def test_persistent_low_spending_is_not_timing() -> None:
+    r = _rec({2021: (100, 20), 2022: (100, 25), 2023: (100, 22), 2024: (100, 30)})
+    t = timing_check(r, 50.0)
+    assert t["verdict"] == "not_timing"
+    assert t["caught_up_php"] == 0.0
+    assert t["rolling_execution_pct"] < 50
+
+
+def test_no_next_year_cannot_be_tested() -> None:
+    r = _rec({2021: (100, 20), 2022: (100, 25), 2023: (100, 22)})
+    assert timing_check(r, 50.0)["verdict"] == "unknown"
+
+
+def test_legal_library_cites_jc_2025_and_code() -> None:
+    lib = load_legal_basis()
+    cites = " ".join(e["cite"] for e in lib["library"])
+    for needed in ("Sec. 336", "Sec. 322", "Sec. 33", "JC No. 1, s. 2025, Sec. 10", "Sec. 11.2", "Annex E"):
+        assert needed in cites
+    assert len(lib["clinic"]["steps"]) == 5
+    assert lib["clinic"]["steps"][0]["exit"]  # step 1 can close the case
+
+
+def test_case_file_carries_timing_benchmarks_and_law(api_client: TestClient) -> None:
+    items = api_client.get("/api/lgus", params={"page_size": 1, "search": "Davao City"}).json()["items"]
+    body = api_client.get(f"/api/dss/triage/lgu/{quote(items[0]['lgu_id'], safe='')}").json()
+    assert body["timing"]["verdict"] == "not_timing"
+    assert body["benchmarks"]["national"]["aggregate_execution_pct"] == 70.18
+    assert body["inter_local"] and len(body["inter_local"]["neighbors"]) <= 3
+    assert any(e["id"] == "exclusive_use" for e in body["legal_basis"])
+    assert body["clinic_protocol"]["steps"][0]["title"].startswith("Check")
+    assert any("Not a timing effect" in w for w in body["recommendation"]["why"])
+
+
+def test_national_catch_up_table(api_client: TestClient) -> None:
+    body = api_client.get("/api/dss/timing").json()
+    pairs = {p["year"]: p for p in body["pairs"]}
+    assert set(pairs) == {2021, 2022, 2023, 2024}
+    assert pairs[2024]["next_year_preliminary"] is True
+    # Low spenders do not catch up: well under a tenth of the pesos come back the next year
+    assert all(p["caught_up_pct"] < 10 for p in body["pairs"])
+    hc = body["hold_clinic"]
+    assert hc["lgus"] == 300
+    assert hc["by_verdict"]["not_timing"]["share_of_unspent_pct"] > 90

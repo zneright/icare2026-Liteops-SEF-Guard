@@ -760,7 +760,7 @@ export function GisDssWorkbenchView({
                     </span>
                   </div>
                   <div className="mt-0.5 text-[11px] text-slate-400">
-                    Flag LGUs putting {gaThreshold}%+ under General Admin — check FDP Form 11.
+                    Flag LGUs putting {gaThreshold}%+ under General Admin — check SEF utilization report.
                   </div>
                   <input
                     id="workbench-ga-slider"

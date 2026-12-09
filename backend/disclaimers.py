@@ -15,7 +15,7 @@ PROVINCIAL_CONTEXT_WARNING = (
 GA_CONCENTRATION_WARNING = (
     "Exploratory reporting-granularity flag (>=95% booked under General Administration). "
     "Likely reflects lump-sum BLGF LIFT reporting rather than proven administrative overhead; "
-    "verify disaggregated DILG FDP Form 11 records before administrative action."
+    "verify disaggregated SEF utilization reports before administrative action."
 )
 
 CARRYOVER_WARNING = (

@@ -288,7 +288,7 @@ export function OverviewView({
               <div className="font-semibold text-ink">Execution Lag Signals</div>
               <p className="mt-1 text-ink-muted">
                 <strong>{formatCount(s.lgus_below_50pct_execution)} LGUs</strong> executed below 50%
-                (including {formatCount(s.lgus_zero_execution_with_collections)} with ₱0 spending). Check FDP Form 11 carryovers before concluding bottleneck.
+                (including {formatCount(s.lgus_zero_execution_with_collections)} with ₱0 spending). Check SEF utilization report carryovers before concluding bottleneck.
               </p>
             </div>
             <div className="rounded-lg border border-coral/25 bg-coral-tint/40 p-3">
@@ -524,8 +524,8 @@ export function OverviewView({
           {
             agency: "DILG Provincial / City Field Offices",
             trigger: `745 LGUs with General Admin ≥ 95% (₱22.94B Lump-Sum Coding)`,
-            action: "Require machine-readable quarterly FDP Form 11 object-of-expenditure schedules before assuming overhead — verify actual classroom, teacher, and learning-material spending.",
-            legalBasis: "DILG MC No. 2024-021 (FDP Form 11) · JC No. 01, s. 2025",
+            action: "Require machine-readable quarterly SEF utilization report object-of-expenditure schedules before assuming overhead — verify actual classroom, teacher, and learning-material spending.",
+            legalBasis: "JC No. 01, s. 2025 Sec. 8 (SEF utilization reports)",
           },
           {
             agency: "BLGF Regional Offices & LGU Treasurers",

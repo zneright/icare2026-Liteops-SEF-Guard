@@ -390,6 +390,7 @@ def recommend(
     mentors: list[dict[str, Any]] | None = None,
     exec_threshold_pct: float | None = None,
     today: Any = None,
+    timing: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """One recommended action picked from this LGU's own evidence, ready to accept without typing.
 
@@ -459,7 +460,27 @@ def recommend(
     else:
         target = "Stays above the cutoff in the next reporting year."
 
-    if years_eval >= 3 and track != "check_filing":
+    tv = (timing or {}).get("verdict")
+    if track in ("hold_clinic", "check_filing") and timing and tv not in (None, "unknown", "not_applicable"):
+        if tv == "not_timing":
+            why.append(
+                f"Not a timing effect: only {timing['caught_up_pct']:.0f}% of the FY{timing['base_year']} unspent amount was "
+                f"caught up in FY{timing['next_year']}, and {timing['rolling_window']} execution is "
+                + (f"{timing['rolling_execution_pct']:.1f}%." if timing["rolling_execution_pct"] is not None else "not available.")
+            )
+        elif tv == "partly_timing":
+            why.append(
+                f"Partly timing: {timing['caught_up_pct']:.0f}% of the FY{timing['base_year']} unspent amount was caught up in "
+                f"FY{timing['next_year']}; the clinic's first step confirms the rest."
+            )
+        else:
+            why.append(
+                f"Mostly timing: with FY{timing['next_year']} catch-up, execution reaches {timing['lag_adjusted_execution_pct']:.0f}%. "
+                "Confirm with the SEF books and close the case if they agree."
+            )
+    if tv == "mostly_timing" and track == "hold_clinic":
+        confidence, conf_why = "low", "The next year's figures suggest late payment; confirm with the SEF books first."
+    elif years_eval >= 3 and track != "check_filing":
         confidence, conf_why = "high", "Three years of filings agree."
     elif years_eval >= 2:
         confidence, conf_why = "medium", f"Only {years_eval} years of filings to compare."
@@ -483,9 +504,11 @@ def recommend(
         "confidence_reason": conf_why,
         "mentors": mentors[:3],
         "first_check": (
-            "Before any clinic, ask the Local School Board for its approved SEF budget and whether the unspent "
-            "balance is reserved for a board-approved multi-year project such as school building construction or "
-            "repair (RA 7160 Secs. 99, 100(c) and 272). If documented, treat it as planned saving, not a lag."
+            "Before any clinic, check the SEF books: the year-end SEF report (due February 28, JC No. 1, s. 2025 "
+            "Sec. 8), the SEF budget form's 'Previous Year Unexpended Balances' and 'Continuing Appropriation' lines "
+            "(JC Annex E), unpaid bills at December 31, and whether the balance is reserved for a board-approved "
+            "multi-year project such as a school building (RA 7160 Secs. 99, 272 and 322). If documented, treat it "
+            "as timing or planned saving, not a lag."
             if track in ("hold_clinic", "check_filing") and unspent > 0
             else None
         ),

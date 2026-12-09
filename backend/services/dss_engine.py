@@ -20,7 +20,7 @@ def _d() -> dict[str, Any]:
 
 NON_PUNITIVE_DISCLAIMER = (
     "Non-punitive diagnostic guidance only. Automated fiscal signals require human "
-    "verification against official FDP Form 11 and Local School Board records and "
+    "verification against official SEF utilization report and Local School Board records and "
     "never establish corruption, waste, or official SGLG compliance."
 )
 
@@ -87,7 +87,7 @@ def _classify_lgu(
             root_cause = "Reporting Granularity Lump-Sum (Gen. Admin >= Cutoff)"
             rule_trace = (
                 f"General Administration share ({ga_pct:.1f}%) meets/exceeds >={ga_threshold_pct:.0f}% "
-                "reporting-granularity flag (verify FDP Form 11 sub-item breakdown; not proven overhead)."
+                "reporting-granularity flag (verify SEF utilization report sub-item breakdown; not proven overhead)."
             )
         else:
             root_cause = "Moderate SEF Cash Execution Lag"
@@ -201,7 +201,7 @@ def _build_lgu_recommendations(
             {
                 "priority": "Step 1 (Days 1-15)",
                 "title": (
-                    "Reconcile Missing FY2023 BLGF LIFT & FDP Form 11 Filing"
+                    "Reconcile Missing FY2023 BLGF LIFT SEF Filing"
                     if flags["missing_data"]
                     else "Confirm PHP 0 Expenditure Is Real, Not a Filing Gap"
                 ),
@@ -212,7 +212,7 @@ def _build_lgu_recommendations(
                     "expenditures in BLGF LIFT (a PHP 0 entry often reflects a late or partial filing) "
                     "before scheduling any diagnostic intervention."
                 ),
-                "verification_doc": "Signed FY2023 SRE / FDP Form 11 (SEF Utilization Report)",
+                "verification_doc": "Signed FY2023 SRE / SEF utilization report (JC 2025 Annex D)",
             }
         )
 
@@ -249,7 +249,7 @@ def _build_lgu_recommendations(
                     "reflects lump-sum accounting of school repairs, textbooks, or teacher allowances "
                     "rather than actual overhead."
                 ),
-                "verification_doc": "Itemized FDP Form 11 & Statement of Appropriations, Allotments & Obligations",
+                "verification_doc": "Itemized SEF utilization report & Statement of Appropriations, Allotments & Obligations",
             }
         )
 
@@ -262,11 +262,11 @@ def _build_lgu_recommendations(
                 "legal_basis": "RA 11292 (SGLG Act) & DepEd-DBM-DILG-DOF JC No. 01, s. 2025",
                 "action_step": (
                     f"{name} is within the reference execution range. Continue publishing quarterly "
-                    "FDP Form 11 reports and verify whether >100% execution reflects legal multi-year carryovers."
+                    "SEF utilization reports and verify whether >100% execution reflects legal multi-year carryovers."
                     if flags["carryover_above_100"]
                     else f"{name} is executing within reference range. Document its LSB procurement calendar as a peer benchmark."
                 ),
-                "verification_doc": "Quarterly FDP Form 11 & LSB Minutes",
+                "verification_doc": "Quarterly SEF utilization reports & LSB Minutes",
             }
         )
 
@@ -488,7 +488,7 @@ def build_region_dss(
                 f"{zero_spend_count} reporting PHP 0, to be filing-checked first). The region carries "
                 f"{_fmt_php(unspent_php)} in net unspent FY2023 SEF proxy; use 60-90-day clinic cycles."
             ),
-            "verification_doc": "Regional LSB Clinic Schedule & Verified FDP Form 11 Tracker",
+            "verification_doc": "Regional LSB Clinic Schedule & Verified SEF Utilization Report Tracker",
         },
         {
             "priority": "Wave 2 (Days 30-60)",

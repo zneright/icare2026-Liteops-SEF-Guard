@@ -113,7 +113,7 @@ const POLICY_DOCUMENTS = [
   },
   {
     type: "Official Government Portal",
-    title: "DILG Official Portal — Full Disclosure Policy (MC 2024-021 / FDP Form 11 SEF Utilization)",
+    title: "DILG Official Portal — Full Disclosure Policy",
     note: "Mandates quarterly Report of SEF Utilization including Beginning and Ending Cash Balances (FDP portal: fdpp.dilg.gov.ph).",
     url: "https://www.dilg.gov.ph/",
   },
