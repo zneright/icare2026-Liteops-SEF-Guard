@@ -6,6 +6,7 @@
  * 4. Data & Downloads (FastAPI Integrity Console, SHA-256 hashes, Official Links & Brief Exports)
  */
 
+import { ArrowLeft } from "lucide-react";
 import type { ExplorerFilterPreset } from "../../App";
 import { OverviewView } from "../overview/OverviewView";
 import { PovertyPeersView } from "../poverty-peers/PovertyPeersView";
@@ -17,8 +18,8 @@ import type { PolicyDecision } from "../planner/PolicyOptions";
 
 export type LabSubTab = "decision" | "summary" | "peers" | "education" | "sources";
 
-const SUB_TABS: Array<{ id: LabSubTab; label: string }> = [
-  { id: "decision", label: "Final decision" },
+const PRIMARY_TAB: { id: LabSubTab; label: string } = { id: "decision", label: "Region Action Plan" };
+const APPENDIX_TABS: Array<{ id: LabSubTab; label: string }> = [
   { id: "summary", label: "National Summary" },
   { id: "peers", label: "Fair Poverty Peers" },
   { id: "education", label: "Regional Education" },
@@ -36,18 +37,28 @@ export function NationalPolicyLabView({
   onOpenLibrary,
   execThreshold = 50,
   gaThreshold = 95,
+  onChangeExecThreshold,
+  onChangeGaThreshold,
   decision = null,
   onGoToOptions,
   focusRegion = "",
   onOpenCaseFile,
+  canGoBack = false,
+  backLabel,
+  onGoBack,
 }: {
   /** The region chosen in the top bar ("" = national). */
   focusRegion?: string;
   onOpenCaseFile?: (lguId: string) => void;
+  canGoBack?: boolean;
+  backLabel?: string;
+  onGoBack?: () => void;
   decision?: PolicyDecision | null;
   onGoToOptions?: () => void;
   execThreshold?: number;
   gaThreshold?: number;
+  onChangeExecThreshold?: (v: number) => void;
+  onChangeGaThreshold?: (v: number) => void;
   activeSubTab: LabSubTab;
   onSelectSubTab: (sub: LabSubTab) => void;
   highlightedPeerGroup?: string | null;
@@ -59,24 +70,55 @@ export function NationalPolicyLabView({
 }) {
   return (
     <div className="space-y-5">
-      {/* Clear 1-Line Purpose Header */}
-      <div className="rounded-xl border border-border bg-surface px-4 py-3">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-forest">
-          Step 4 · Decision 3: the final decision
+      {/* Clear Policy Purpose Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
+        <div>
+          <div className="text-[11px] font-bold uppercase tracking-wider text-forest">
+            Step 2 · Region Action Plan &amp; Policy Evidence
+          </div>
+          <p className="mt-0.5 text-xs text-ink-muted">
+            Review every flagged LGU for your region, record Approve / Change / Skip, and print the signed landscape A4 Regional Action Plan. Supporting national and cluster analyses sit cleanly beside it.
+          </p>
         </div>
-        <p className="mt-0.5 text-xs text-ink-muted">
-          One page with all three decisions: what every LGU needs, who gets a clinic first, and the final plan to approve, with who leads, how long and how success is checked. Print or download it as the decision memo. The evidence sits in the other tabs.
-        </p>
+        {(canGoBack || true) && (
+          <button
+            type="button"
+            onClick={() => (onGoBack && canGoBack ? onGoBack() : onOpenMap())}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-teal/40 bg-teal/10 px-3 py-1.5 text-xs font-semibold text-teal hover:bg-teal/20"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            {backLabel ?? `Back to ${focusRegion || "Region"} Map`}
+          </button>
+        )}
       </div>
 
-      {/* Clean 4-Tab Evidence & Sources Switcher */}
+      {/* Primary Decision Tab + Policy Evidence Appendices */}
       <div
         role="tablist"
         data-tour="lab-tabs"
-        aria-label="Proof and Sources sections"
-        className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3"
+        aria-label="Region Action Plan and Policy Evidence Appendices"
+        className="flex flex-wrap items-center gap-2 border-b border-border pb-3"
       >
-        {SUB_TABS.map((t) => {
+        <button
+          key={PRIMARY_TAB.id}
+          type="button"
+          role="tab"
+          aria-selected={activeSubTab === PRIMARY_TAB.id}
+          onClick={() => onSelectSubTab(PRIMARY_TAB.id)}
+          className={`rounded-full border px-4 py-1.5 text-xs font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-forest ${activeSubTab === PRIMARY_TAB.id
+            ? "border-forest bg-forest text-canvas shadow-sm"
+            : "border-border bg-surface text-ink hover:border-forest/50"
+            }`}
+        >
+          {PRIMARY_TAB.label}
+        </button>
+
+        <span aria-hidden="true" className="mx-1 hidden h-5 w-px bg-border sm:inline-block" />
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+          Policy Evidence Appendices:
+        </span>
+
+        {APPENDIX_TABS.map((t) => {
           const active = activeSubTab === t.id;
           return (
             <button
@@ -85,11 +127,10 @@ export function NationalPolicyLabView({
               role="tab"
               aria-selected={active}
               onClick={() => onSelectSubTab(t.id)}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-forest ${
-                active
-                  ? "border-forest bg-forest text-canvas shadow-sm"
-                  : "border-border bg-surface text-ink-muted hover:text-ink"
-              }`}
+              className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-forest ${active
+                ? "border-forest bg-forest text-canvas shadow-sm"
+                : "border-border bg-surface text-ink-muted hover:text-ink"
+                }`}
             >
               {t.label}
             </button>
@@ -99,7 +140,14 @@ export function NationalPolicyLabView({
 
       {activeSubTab === "decision" && (
         focusRegion ? (
-          <RegionPlan region={focusRegion} execThreshold={execThreshold} gaThreshold={gaThreshold} onOpenCaseFile={onOpenCaseFile} />
+          <RegionPlan
+            region={focusRegion}
+            execThreshold={execThreshold}
+            gaThreshold={gaThreshold}
+            onChangeExecThreshold={onChangeExecThreshold}
+            onChangeGaThreshold={onChangeGaThreshold}
+            onOpenCaseFile={onOpenCaseFile}
+          />
         ) : (
           <>
             <div className="glass mb-4 p-4 text-xs text-ink">

@@ -120,8 +120,8 @@ const POLICY_DOCUMENTS = [
   {
     type: "Official Inter-Agency Circular",
     title: "DepEd–DBM–DILG–DOF Joint Circular No. 01, s. 2025 — Omnibus Guidelines on SEF",
-    note: "Updated SEF allowable expenditure categories aligned with EDCOM 2 and ARAL learning recovery.",
-    url: "https://www.deped.gov.ph/",
+    note: "Omnibus Guidelines on the Use of the SEF — allowable SEF uses, 6-year SEFIP planning, continuing appropriations, Sec. 8 / Annex E, and reporting.",
+    url: "https://www.dbm.gov.ph/index.php/joint-circulars?view=article&id=3897%3Ajoint-circular-no-1-s-2025-deped-dbm-dilg-dof&catid=390",
   },
   {
     type: "Official Statistics Portal",
@@ -329,14 +329,14 @@ export function DataPolicyLibraryView({ execThreshold = 50, gaThreshold = 95 }: 
               </select>
             </div>
             <a
-              href={selectedRegion ? api.getRegionPdfUrl(selectedRegion, execThreshold, gaThreshold) : undefined}
+              href={selectedRegion ? api.regionPlanPdfUrl(selectedRegion, execThreshold, gaThreshold) : undefined}
               aria-disabled={!selectedRegionObj}
               target="_blank"
               rel="noreferrer"
               className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-sky px-3 py-1.5 font-medium text-canvas hover:opacity-90 aria-disabled:pointer-events-none aria-disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Download {selectedRegion} report (PDF)
+              Download {selectedRegion} TA Plan (PDF)
             </a>
           </div>
 
@@ -359,17 +359,17 @@ export function DataPolicyLibraryView({ execThreshold = 50, gaThreshold = 95 }: 
 
           <div className="flex flex-col justify-between rounded-lg border border-border bg-canvas p-4 text-xs">
             <div>
-              <div className="font-semibold text-violet">4. Case Register (CSV)</div>
+              <div className="font-semibold text-violet">4. Regional TA Decisions (CSV)</div>
               <p className="mt-1 text-ink-muted">
-                Every case recorded in the Case File: LGU, track, chosen option, status, office and due date. Free-text notes are not exported.
+                Every Approve, Change, or Skip decision saved by DILG Regional planners in SQLite (office/role attribution, threshold cutoffs, and timestamps).
               </p>
             </div>
             <a
-              href={api.casesCsvUrl()}
+              href={api.decisionsCsvUrl()}
               className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-md bg-violet px-3 py-1.5 font-medium text-canvas hover:opacity-90"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              Download Case Register (CSV)
+              Download TA Decisions (CSV)
             </a>
           </div>
         </div>

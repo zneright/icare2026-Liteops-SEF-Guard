@@ -27,6 +27,9 @@ import type {
   SensitivityResponse,
   GeoLgusResponse,
   GeoProvincesResponse,
+  SavedDecision,
+  DecisionUpsertRequest,
+  DecisionReadiness,
 } from "../types/api";
 
 export const API_BASE_URL: string =
@@ -51,7 +54,7 @@ export class ApiError extends Error {
 async function fetchJson<T>(
   path: string,
   timeoutMs = 15000,
-  init: { method?: "GET" | "POST" | "PATCH"; body?: unknown } = {}
+  init: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown } = {}
 ): Promise<T> {
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), timeoutMs);
@@ -181,10 +184,56 @@ export const api = {
       `/api/dss/decision-flow?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}&clinics=${clinics}` +
         (region ? `&region=${encodeURIComponent(region)}` : "")
     ),
-  getRegionPlan: (region: string, execThresholdPct = 50, gaThresholdPct = 95) =>
-    fetchJson<RegionPlanResponse>(
-      `/api/dss/region-plan?region=${encodeURIComponent(region)}&exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`
+  getRegionPlan: (
+    region: string,
+    execThresholdPct = 50,
+    gaThresholdPct = 95,
+    capacityDays?: number | null
+  ) => {
+    const qs = new URLSearchParams({
+      region,
+      exec_threshold_pct: String(execThresholdPct),
+      ga_threshold_pct: String(gaThresholdPct),
+    });
+    if (capacityDays !== undefined && capacityDays !== null) {
+      qs.set("capacity_days", String(capacityDays));
+    }
+    return fetchJson<RegionPlanResponse>(`/api/dss/region-plan?${qs.toString()}`);
+  },
+  regionPlanPdfUrl: (
+    region: string,
+    execThresholdPct = 50,
+    gaThresholdPct = 95,
+    capacityDays?: number | null,
+    preparedBy = ""
+  ) => {
+    const qs = new URLSearchParams({
+      region,
+      exec_threshold_pct: String(execThresholdPct),
+      ga_threshold_pct: String(gaThresholdPct),
+    });
+    if (capacityDays !== undefined && capacityDays !== null) {
+      qs.set("capacity_days", String(capacityDays));
+    }
+    if (preparedBy.trim()) qs.set("prepared_by", preparedBy.trim());
+    return `${API_BASE_URL}/api/dss/region-plan.pdf?${qs.toString()}`;
+  },
+  getDecisions: (region?: string) =>
+    fetchJson<{ total: number; items: SavedDecision[]; readiness?: DecisionReadiness }>(
+      region ? `/api/dss/decisions?region=${encodeURIComponent(region)}` : "/api/dss/decisions"
     ),
+  saveDecision: (lguId: string, body: DecisionUpsertRequest) =>
+    fetchJson<SavedDecision>(`/api/dss/decisions/${encodeURIComponent(lguId)}`, 15000, { method: "PUT", body }),
+  deleteDecision: (lguId: string, reviewerRole = "DILG Regional Office (LGCDD)") =>
+    fetchJson<{ lgu_id: string; deleted: boolean }>(
+      `/api/dss/decisions/${encodeURIComponent(lguId)}?reviewer_role=${encodeURIComponent(reviewerRole)}`,
+      15000,
+      { method: "DELETE" }
+    ),
+  decisionsCsvUrl: (region?: string) =>
+    region
+      ? `${API_BASE_URL}/api/dss/decisions/export.csv?region=${encodeURIComponent(region)}`
+      : `${API_BASE_URL}/api/dss/decisions/export.csv`,
   getValidation: (execThresholdPct = 50, gaThresholdPct = 95) =>
     fetchJson<ValidationResponse>(
       `/api/dss/validation?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`
@@ -200,7 +249,7 @@ export const api = {
   updateCase: (caseId: string, body: CaseUpdateRequest) =>
     fetchJson<CaseRecord>(`/api/cases/${encodeURIComponent(caseId)}`, 15000, { method: "PATCH", body }),
   getCaseAudit: (caseId: string) => fetchJson<CaseAuditResponse>(`/api/cases/${encodeURIComponent(caseId)}/audit`),
-  casesCsvUrl: () => `${API_BASE_URL}/api/cases/export.csv`,
+  casesCsvUrl: () => `${API_BASE_URL}/api/dss/decisions/export.csv`,
   getClinicPlan: (params: PlanQueryParams) =>
     fetchJson<ClinicPlanResponse>(`/api/dss/plan?${planQuery(params)}`),
   clinicPlanCsvUrl: (params: PlanQueryParams) => `${API_BASE_URL}/api/dss/plan.csv?${planQuery(params)}`,

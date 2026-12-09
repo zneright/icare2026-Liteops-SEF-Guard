@@ -13,7 +13,11 @@ export const DECISION_ORDER: DecisionId[] = [
 export const DECISION_META: Record<DecisionId, { label: string; short: string; hex: string }> = {
   verify_filing: { label: "Verify the report first", short: "Verify report", hex: "#A78BFA" },
   confirm_timing: { label: "Confirm late payment, then close", short: "Confirm late payment", hex: "#FBBF24" },
-  joint_clinic: { label: "SEF Help Clinic (90 days)", short: "SEF Help Clinic", hex: "#F87171" },
+  joint_clinic: {
+    label: "LGCDD Technical Assistance & SEFIP Coaching (1 Quarter)",
+    short: "LGCDD TA & SEFIP Coaching",
+    hex: "#F87171",
+  },
   peer_mentoring: { label: "Peer mentoring (60 days)", short: "Peer mentoring", hex: "#FB923C" },
   reporting_reconciliation: { label: "Fix the report categories", short: "Fix report categories", hex: "#38BDF8" },
   routine_monitoring: { label: "Keep monitoring", short: "Keep monitoring", hex: "#2BB389" },

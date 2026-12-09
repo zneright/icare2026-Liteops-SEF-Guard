@@ -7,7 +7,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../App";
 import { api, ApiError } from "../lib/api";
 import { getExecutionSeverity, getSeverity5Step, SEVERITY_5STEP_HEX } from "../lib/severityScale";
-import type { GeoLgusResponse, GeoProvincesResponse, PlanCurveResponse, RegionPlanResponse, SensitivityResponse, CaseRecord, ClinicPlanResponse, DecisionFlow, LguTriageResponse, ValidationResponse, PovertyPeersResponse, TriageItem, TriageListResponse } from "../types/api";
+import type { GeoLgusResponse, GeoProvincesResponse, RegionPlanResponse, DecisionFlow, LguTriageResponse, PovertyPeersResponse, SavedDecision, TriageItem, TriageListResponse } from "../types/api";
 
 const { mockMapRemove, mockFlyTo, mockEaseTo } = vi.hoisted(() => ({
   mockMapRemove: vi.fn(),
@@ -29,6 +29,7 @@ vi.mock("maplibre-gl", () => {
     getCanvas = vi.fn(() => ({ style: { cursor: "" } }));
     flyTo = mockFlyTo;
     easeTo = mockEaseTo;
+    fitBounds = vi.fn();
     remove = mockMapRemove;
     on = vi.fn((event: string, ...rest: unknown[]) => {
       const cb = rest[rest.length - 1] as (...args: unknown[]) => void;
@@ -149,6 +150,45 @@ const MOCK_REGIONAL = {
   },
   region_count: 17,
   regions: [
+    {
+      region: "Region XI",
+      geographic_grain: "Administrative Region",
+      sef_fy2023: {
+        fiscal_year: 2023,
+        reporting_lgus: 54,
+        reported_sef_collections_php: 1_900_000_000,
+        reported_sef_expenditures_php: 1_007_000_000,
+        net_unspent_sef_proxy_php: 893_270_000,
+        aggregate_cash_execution_ratio_pct: 53.0,
+        median_lgu_cash_execution_ratio_pct: 71.2,
+        lgus_below_50pct: 6,
+      },
+      basic_education: {
+        enrolment_reference_period: "SY 2022-2023",
+        schools_reference_period: "SY 2023-2024",
+        ner_elem_total_pct: 84.5,
+        ner_jhs_total_pct: 68.2,
+        ner_shs_total_pct: 48.1,
+        csr_elem_total_pct: 94.0,
+        csr_jhs_total_pct: 89.0,
+        schools_elem_public_sy2023_24: 1700,
+        teachers_public_elem_sy2022_23: 15000,
+      },
+      learning_and_literacy: {
+        nat_g6_reference_period: "SY 2021-2022",
+        nat_g10_g12_reference_period: "SY 2022-2023",
+        flemms_reference_period: "2024",
+        nat_g6_overall_mps: 43.2,
+        nat_g6_math_mps: 37.5,
+        nat_g6_english_mps: 42.1,
+        nat_g10_overall_mps: 41.0,
+        nat_g12_overall_mps: 42.3,
+        basic_lit_2024_pct: 91.0,
+        func_lit_2024_pct: 72.5,
+        func_lit_2024_male_pct: 70.1,
+        func_lit_2024_female_pct: 75.0,
+      },
+    },
     {
       region: "BARMM",
       geographic_grain: "Administrative Region",
@@ -430,18 +470,32 @@ const MOCK_FLOW: DecisionFlow = {
   rule_version: "sef-guard-rulebook-1.0.0",
   regions: [
     {
-      region: "Region XI",
-      lgus: 3,
+      region: "BARMM",
+      lgus: 124,
       counts: {
-        joint_clinic: 1,
+        joint_clinic: 4,
+        verify_filing: 50,
+        peer_mentoring: 5,
+        confirm_timing: 5,
+        reporting_reconciliation: 50,
+        routine_monitoring: 10,
+      },
+      clinic_unspent_php: 11_871_512,
+      clinic_share: 4,
+    },
+    {
+      region: "Region XI",
+      lgus: 54,
+      counts: {
+        joint_clinic: 5,
         verify_filing: 0,
         peer_mentoring: 0,
         confirm_timing: 1,
-        reporting_reconciliation: 1,
-        routine_monitoring: 0,
+        reporting_reconciliation: 25,
+        routine_monitoring: 23,
       },
-      clinic_unspent_php: 740_590_000,
-      clinic_share: 1,
+      clinic_unspent_php: 778_610_000,
+      clinic_share: 5,
     },
   ],
   thresholds: { exec_threshold_pct: 50, ga_threshold_pct: 95 },
@@ -518,7 +572,7 @@ const MOCK_LGU_TRIAGE: LguTriageResponse = {
   },
   decision_path: {
     decision: "joint_clinic",
-    label: "SEF Help Clinic (90 days)",
+    label: "LGCDD Technical Assistance & SEFIP Coaching (1 Quarter)",
     plain: "The money is really stuck.",
     who: "DepEd division office, DILG and the Local School Board",
     kind: "help",
@@ -557,117 +611,6 @@ const MOCK_LGU_TRIAGE: LguTriageResponse = {
   ],
   cases: [],
   safeguards: ["Flags are signals for human review, never findings of wrongdoing."],
-};
-
-const MOCK_CASE: CaseRecord = {
-  case_id: "SEF-20261207-ABC123",
-  lgu_id: BK_ID,
-  lgu_name: "Bacolod-Kalawi",
-  region: "BARMM",
-  track: "hold_clinic",
-  chosen_option: "joint_clinic",
-  status: "open",
-  assigned_office: "DepEd SDO Lanao del Sur",
-  due_date: "2027-03-31",
-  disposition: null,
-  checklist: [],
-  notes: "",
-  rule_version: "sef-guard-rulebook-1.0.0",
-  exec_threshold_pct: 50,
-  ga_threshold_pct: 95,
-  created_at: "2026-12-07T01:00:00+00:00",
-  updated_at: "2026-12-07T01:00:00+00:00",
-};
-
-const EMPTY_CASES = {
-  total: 0,
-  status_counts: { open: 0, verifying: 0, clinic_scheduled: 0, resolved: 0, validated: 0 },
-  items: [],
-};
-
-const PLAN_ROW = {
-  ...MOCK_TRIAGE_ITEM,
-  is_chronic: true,
-  priority_value_php: 38_960_000,
-  rank: 1,
-  why_selected: "chronic, urgent, PHP 38.96M below the poverty-peer median",
-};
-
-const MOCK_PLAN: ClinicPlanResponse = {
-  rule_version: "sef-guard-rulebook-1.0.0",
-  thresholds: { exec_threshold_pct: 50, ga_threshold_pct: 95 },
-  inputs: { clinics: 40, region_cap: null, rule: "peer_gap", rule_label: "Pesos below the poverty-peer median", chronic_first: true, region: null },
-  ordering: ["Chronic", "Urgent (high backlog or chronic)", "Pesos below the poverty-peer median"],
-  summary: {
-    eligible_lgus: 300,
-    selected_lgus: 40,
-    unused_clinics: 0,
-    waiting_lgus: 260,
-    region_cap_skipped: 0,
-    chronic_selected: 40,
-    urgent_selected: 40,
-    priority_value_covered_php: 2_960_000_000,
-    priority_value_total_php: 7_900_000_000,
-    priority_value_covered_pct: 37.5,
-    net_unspent_covered_php: 4_100_000_000,
-    regions_covered: 15,
-    effort_person_days: 400,
-    clinic_duration_days: 90,
-  },
-  selected: [PLAN_ROW],
-  next_in_line: [{ ...PLAN_ROW, lgu_id: "x::taguig::city", lgu_name: "Taguig City", rank: undefined, why_waiting: "Capacity reached" }],
-  by_region: [{ region: "BARMM", eligible: 20, selected: 4, priority_value_php: 1e8 }],
-  filing_checks: { lgus: 127, note: "Check filing first (desk verification with BLGF); these do not use clinic capacity.", top: [] },
-  caveats: ["A planning aid."],
-};
-
-const MOCK_VALIDATION: ValidationResponse = {
-  question: "Of the LGUs each rule flags on FY2023 data, how many still executed below 50% in FY2024?",
-  base_year: 2023,
-  outcome_year: 2024,
-  thresholds: { exec_threshold_pct: 50, ga_threshold_pct: 95 },
-  evaluated_lgus: 1600,
-  excluded_lgus: 115,
-  outcome_base_rate_pct: 14.2,
-  rules: [
-    {
-      rule_id: "below_cutoff",
-      label: "FY2023 execution below the cutoff (any LGU)",
-      flagged_lgus: 400,
-      flagged_still_below_pct: 37.0,
-      unflagged_below_pct: 8.8,
-      lift: 4.21,
-      precision_pct: 37.0,
-      recall_pct: 62.0,
-      confusion: { tp: 148, fp: 252, fn: 106, tn: 1094 },
-    },
-  ],
-  caveats: ["Persistence check, not a causal evaluation of any intervention."],
-  rule_version: "sef-guard-rulebook-1.0.0",
-};
-
-const MOCK_SENSITIVITY: SensitivityResponse = {
-  rule_version: "sef-guard-rulebook-1.0.0",
-  points: [30, 40, 50, 60].map((c) => ({
-    exec_threshold_pct: c,
-    by_track: { check_filing: 127, hold_clinic: 99 + (c - 30) * 7, fix_reporting: 600, monitor: 889 - (c - 30) * 7 },
-    urgent: 100,
-    chronic: 50,
-  })),
-};
-
-const MOCK_CURVE: PlanCurveResponse = {
-  rule_version: "sef-guard-rulebook-1.0.0",
-  eligible_lgus: 300,
-  priority_value_total_php: 7_900_000_000,
-  milestones: { pct_50: 7, pct_80: 24, pct_90: 41 },
-  points: [0, 20, 40, 60].map((n) => ({
-    clinics: n,
-    lgus: n,
-    priority_value_covered_php: n * 150_000_000,
-    priority_value_covered_pct: Math.min(100, n * 2),
-    net_unspent_covered_php: n * 200_000_000,
-  })),
 };
 
 const MOCK_GEO: GeoLgusResponse = {
@@ -722,31 +665,31 @@ const MOCK_REGION_PLAN: RegionPlanResponse = {
   region: "Region XI",
   thresholds: { exec_threshold_pct: 50, ga_threshold_pct: 95 },
   summary: {
-    lgus: 3,
-    collections_php: 1_000_000_000,
-    expenditures_php: 530_000_000,
+    lgus: 4,
+    collections_php: 1_200_000_000,
+    expenditures_php: 560_000_000,
     execution_pct: 53.0,
     national_execution_pct: 70.2,
-    unspent_php: 786_090_000,
-    urgent: 1,
-    chronic: 1,
-    must_review: 2,
+    unspent_php: 822_010_000,
+    urgent: 2,
+    chronic: 2,
+    must_review: 3,
     quick_review: 1,
     skip: 0,
-    clinics: 1,
-    clinic_unspent_php: 740_590_000,
-    team_person_days: 14,
+    clinics: 2,
+    clinic_unspent_php: 776_510_000,
+    team_person_days: 24,
     top3_unspent_share_pct: 100,
   },
-  clinic_basis: "Every LGU whose money is really stuck gets a clinic: 1 in Region XI.",
+  clinic_basis: "Every LGU whose money is really stuck gets a clinic: 2 in Region XI.",
   by_decision: [
-    { id: "joint_clinic", label: "SEF Help Clinic (90 days)", lgus: 1, urgent: 1, unspent_php: 740_590_000, review: "must_review", who: "DepEd SDO, DILG & LSB", duration_days: 90, person_days: 10 },
+    { id: "joint_clinic", label: "LGCDD Technical Assistance & SEFIP Coaching (1 Quarter)", lgus: 2, urgent: 2, unspent_php: 776_510_000, review: "must_review", who: "DepEd SDO, DILG & LSB", duration_days: 90, person_days: 20 },
     { id: "confirm_timing", label: "Confirm late payment, then close", lgus: 1, urgent: 0, unspent_php: 2_330_000, review: "must_review", who: "LGU treasurer & DepEd SDO", duration_days: 15, person_days: 1 },
     { id: "reporting_reconciliation", label: "Fix the report categories", lgus: 1, urgent: 0, unspent_php: 43_170_000, review: "quick_review", who: "LGU budget officer & DILG", duration_days: 30, person_days: 3 },
   ],
   national_counts: { joint_clinic: 300, verify_filing: 127, peer_mentoring: 55, confirm_timing: 44, reporting_reconciliation: 569, routine_monitoring: 620 },
   provinces: [{ province: "Davao Del Sur", lgus: 2, act: 1, clinics: 1, unspent_php: 783_760_000, collections_php: 950_000_000 }],
-  findings: ["1 LGU holds money that is really stuck and gets an SEF Help Clinic."],
+  findings: ["2 LGUs hold money that is really stuck and get LGCDD Technical Assistance & SEFIP Coaching (1 Quarter)."],
   review_levels: { must_review: "Needs a decision", quick_review: "Report fixes", skip: "No action" },
   rows: [
     {
@@ -756,8 +699,8 @@ const MOCK_REGION_PLAN: RegionPlanResponse = {
       lgu_type: "City",
       province: "Davao Del Sur",
       decision: "joint_clinic",
-      action: "SEF Help Clinic (90 days)",
-      plain: "Run a 90-day SEF Help Clinic.",
+      action: "LGCDD Technical Assistance & SEFIP Coaching (1 Quarter)",
+      plain: "Run a 1-quarter LGCDD coaching cycle.",
       review: "must_review",
       review_label: "Needs a decision",
       review_check: "Ask the treasurer whether the balance is committed.",
@@ -787,6 +730,42 @@ const MOCK_REGION_PLAN: RegionPlanResponse = {
     },
     {
       rank: 2,
+      lgu_id: "davao de oro::davao de oro::province",
+      lgu_name: "Davao De Oro",
+      lgu_type: "Province",
+      province: "Davao De Oro",
+      decision: "joint_clinic",
+      action: "LGCDD Technical Assistance & SEFIP Coaching (1 Quarter)",
+      plain: "Run a 1-quarter LGCDD coaching cycle.",
+      review: "must_review",
+      review_label: "Needs a decision",
+      review_check: "Check provincial school board procurement schedule.",
+      clinic_order: 2,
+      urgent: true,
+      chronic: true,
+      years_below: 3,
+      years_evaluated: 3,
+      execution_pct: 27.0,
+      peer_median_execution_pct: 79.0,
+      collections_php: 49_000_000,
+      unspent_php: 35_920_000,
+      peer_gap_php: 25_000_000,
+      ga_share_pct: 55.0,
+      timing_verdict: null,
+      reason: "Spent 27.0% of its FY2023 SEF; below 50% in 3 of 3 years.",
+      answers: [{ question: "Q1. Did it spend below 50%?", answer: "Yes", detail: "27.0%" }],
+      why: ["Below 50% in 3 of 3 years."],
+      who: "DepEd SDO, DILG & LSB",
+      duration_days: 90,
+      effort_person_days: 10,
+      due_date: "2027-03-10",
+      proof: "Approved LSB SEF budget & APP",
+      success_target: "Next year SEF >= 50%",
+      mentor: null,
+      first_check: "Verify LSB budget",
+    },
+    {
+      rank: 3,
       lgu_id: "davao oriental::san isidro::municipality",
       lgu_name: "San Isidro",
       lgu_type: "Municipality",
@@ -822,7 +801,7 @@ const MOCK_REGION_PLAN: RegionPlanResponse = {
       first_check: "Check FY2024 books",
     },
     {
-      rank: 3,
+      rank: 4,
       lgu_id: "davao del sur::davao del sur::province",
       lgu_name: "Davao Del Sur",
       lgu_type: "Province",
@@ -886,47 +865,113 @@ describe("SEF-Guard Five-Step Workspace", () => {
     vi.spyOn(api, "getDiagnostics").mockResolvedValue(MOCK_DIAGNOSTICS);
     vi.spyOn(api, "getTriage").mockResolvedValue(MOCK_TRIAGE);
     vi.spyOn(api, "getLguTriage").mockResolvedValue(MOCK_LGU_TRIAGE);
-    vi.spyOn(api, "listCases").mockResolvedValue(EMPTY_CASES);
-    vi.spyOn(api, "getCaseAudit").mockResolvedValue({ case_id: MOCK_CASE.case_id, append_only: true, events: [] });
-    vi.spyOn(api, "getSensitivity").mockResolvedValue(MOCK_SENSITIVITY);
-    vi.spyOn(api, "getPlanCurve").mockResolvedValue(MOCK_CURVE);
-    vi.spyOn(api, "getClinicPlan").mockResolvedValue(MOCK_PLAN);
-    vi.spyOn(api, "getValidation").mockResolvedValue(MOCK_VALIDATION);
     vi.spyOn(api, "getDecisionFlow").mockResolvedValue(MOCK_FLOW);
-    vi.spyOn(api, "getRegionPlan").mockResolvedValue(MOCK_REGION_PLAN);
+    const savedMap = new Map<string, SavedDecision>();
+    vi.spyOn(api, "getRegionPlan").mockImplementation(async (_reg, exec = 50, ga = 95, capacityDays = null) => {
+      const constrained = capacityDays !== null && capacityDays < 24;
+      return {
+        ...MOCK_REGION_PLAN,
+        thresholds: { exec_threshold_pct: exec, ga_threshold_pct: ga },
+        capacity_summary: constrained
+          ? {
+            capacity_days_budget: capacityDays ?? 24,
+            allocated_priority_ta_days: 10,
+            is_constrained: true,
+            priority_ta_person_days_total: 20,
+            team_person_days_total: 24,
+            wave_1_lgus: 1,
+            wave_2_lgus: 1,
+            wave_1_person_days: 10,
+            wave_1_unspent_php: 740_590_000,
+            wave_1_share_of_priority_unspent_pct: 95.4,
+            wave_1_share_of_region_unspent_pct: 90.1,
+          }
+          : {
+            capacity_days_budget: 24,
+            allocated_priority_ta_days: 20,
+            is_constrained: false,
+            priority_ta_person_days_total: 20,
+            team_person_days_total: 24,
+            wave_1_lgus: 2,
+            wave_2_lgus: 0,
+            wave_1_person_days: 20,
+            wave_1_unspent_php: 776_510_000,
+            wave_1_share_of_priority_unspent_pct: 100,
+            wave_1_share_of_region_unspent_pct: 94.5,
+          },
+        rows: MOCK_REGION_PLAN.rows.map((r, idx) => ({
+          ...r,
+          ta_bucket: r.decision === "joint_clinic" ? "deploy_ta" : "verify_reporting",
+          wave: r.decision === "joint_clinic" ? (constrained && idx === 1 ? "wave_2" : "wave_1") : null,
+          saved_decision: savedMap.get(r.lgu_id) ?? null,
+        })),
+      };
+    });
+    vi.spyOn(api, "saveDecision").mockImplementation(async (lguId, body) => {
+      const rec: SavedDecision = {
+        lgu_id: lguId,
+        region: "Region XI",
+        status: body.status,
+        override_action: body.override_action ?? null,
+        rationale: body.rationale ?? "",
+        reviewer_role: body.reviewer_role ?? "DILG Regional Office (LGCDD)",
+        exec_threshold_pct: body.exec_threshold_pct ?? 50,
+        ga_threshold_pct: body.ga_threshold_pct ?? 95,
+        updated_at: "2026-12-10T01:00:00Z",
+      };
+      savedMap.set(lguId, rec);
+      return rec;
+    });
+    vi.spyOn(api, "deleteDecision").mockImplementation(async (lguId) => {
+      const existed = savedMap.delete(lguId);
+      return { lgu_id: lguId, deleted: existed };
+    });
     // Default: map positions not built -> the Situation Map falls back to the 17-region map.
     vi.spyOn(api, "getGeoLgus").mockRejectedValue(new ApiError(503, "not built"));
     vi.spyOn(api, "getGeoProvinces").mockRejectedValue(new ApiError(503, "not built"));
   });
 
-  it("Situation Map: renders map, shared rule setting, metric layers, region intelligence, queue to Case File, and cleans up on unmount", async () => {
+  it("Situation Map: defaults to 2-step Regional Planner on Region XI, renders Policy Mandate, filters layers, hands off to Region Action Plan, and cleans up on unmount", async () => {
     mockMapRemove.mockClear();
     mockFlyTo.mockClear();
     const { unmount } = render(<App />);
     await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
+
+    // Compact 2-step top bar & Policy Mandate Strip
+    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
+    expect(within(nav).getByRole("button", { name: /Region Map/i })).toBeInTheDocument();
+    expect(within(nav).getByRole("button", { name: /Region Action Plan/i })).toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: /Priorities/i })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole("button", { name: /Options/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Open cases/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "DILG Regional Planner" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("region", { name: "Policy mandate" })).toHaveTextContent(/SEF-TAP/i);
+
+    const regionSelect = screen.getByLabelText(/Region to work on/i) as HTMLSelectElement;
+    expect(regionSelect.value).toBe("Region XI");
+
     expect(screen.getByRole("heading", { name: "Map controls" })).toBeInTheDocument();
-    // One onboarding path: the old map tour and workflow panel are gone
-    expect(screen.queryByLabelText("What SEF-Guard DSS Does")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Replay Guided 3D Tour/i })).not.toBeInTheDocument();
     expect(screen.getByText(/NAMRIA \/ PSA \/ UN OCHA/i)).toBeInTheDocument();
     expect(await screen.findByLabelText("Region colour legend")).toBeInTheDocument();
     expect(getExecutionSeverity(30, 50).hex).toBe(SEVERITY_5STEP_HEX[0]);
     expect(getExecutionSeverity(95, 50).hex).toBe(SEVERITY_5STEP_HEX[4]);
     expect(getSeverity5Step(41, [40, 44, 47, 50]).hex).toBe(SEVERITY_5STEP_HEX[1]);
 
-    // Cutoff preset + slider recount via /api/diagnostics and re-triage the queue
+    // Region-aware queue badge, 3 DILG routing buckets, and Selected Region Intelligence panel
+    expect(await screen.findByText(/Queue: 1 LGUs in Region XI/i)).toBeInTheDocument();
+    const intel = screen.getByLabelText("Selected Region Intelligence");
+    expect(within(intel).getByLabelText("DILG operational routing buckets")).toHaveTextContent(/Deploy LGCDD Coaching/i);
+    expect(screen.getByRole("button", { name: /Open Region XI TA Action Plan/i })).toBeInTheDocument();
+
+    // Cutoff preset + slider recount via /api/diagnostics
     fireEvent.click(screen.getByRole("button", { name: /^Strict/i }));
     await waitFor(() =>
       expect(api.getDiagnostics).toHaveBeenCalledWith(expect.objectContaining({ exec_threshold_pct: 75 }))
-    );
-    await waitFor(() =>
-      expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ exec_threshold_pct: 75 }))
     );
     fireEvent.change(screen.getByLabelText("Spending cutoff"), { target: { value: "65" } });
     await waitFor(() =>
       expect(api.getDiagnostics).toHaveBeenCalledWith(expect.objectContaining({ exec_threshold_pct: 65 }))
     );
-    // The map's controls drive the single shared rule setting shown in the header
     expect(screen.getByRole("button", { name: /Rule settings: spending cutoff 65%, General Administration cutoff 95%/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Rule settings:/i }));
     fireEvent.click(screen.getByRole("button", { name: /Reset to 50% \/ 95%/i }));
@@ -938,34 +983,26 @@ describe("SEF-Guard Five-Step Workspace", () => {
       expect(btn).toHaveAttribute("aria-pressed", "true");
     }
 
-    // Track filter replaces the old P1/P2/P3 filter
+    // Track filter
     fireEvent.change(screen.getByLabelText("Filter by Decision 1 action"), { target: { value: "joint_clinic" } });
     await waitFor(() =>
       expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ decision: "joint_clinic" }))
     );
 
-    fireEvent.change(screen.getByLabelText("Filter by region"), { target: { value: "BARMM" } });
-    await waitFor(() => expect(screen.getByLabelText("Selected Region Intelligence")).toBeInTheDocument());
-    expect(screen.getByText(/Suggested Action:/i)).toBeInTheDocument();
-    expect(mockFlyTo).toHaveBeenCalled();
-    expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ region: "BARMM" }));
-
-    const queue = screen.getByLabelText("Triage Queue");
-    await waitFor(() => expect(within(queue).getByText(/Hold clinic · urgent/i)).toBeInTheDocument());
-    // Every LGU opens in one place: the Case File, with the full profile folded inside it
-    expect(screen.queryByRole("button", { name: /Open profile for/i })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
-    expect(await screen.findByRole("region", { name: /Full LGU profile/i })).toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: /LGU Profile Details/i })).not.toBeInTheDocument();
+    // 1-click Region Action Plan handoff from Selected Region Intelligence
+    fireEvent.click(screen.getByRole("button", { name: /Open Region XI TA Action Plan/i }));
+    const plan = await screen.findByLabelText("Region plan");
+    expect(within(plan).getByText(/Region XI: what to do with each of its 4 LGUs/i)).toBeInTheDocument();
 
     unmount();
     expect(mockMapRemove).toHaveBeenCalled();
   }, 40000);
 
-  it("Evidence: renders National Summary, Fair Poverty Peers, and Regional Education sub-tabs", async () => {
+  it("Policy Evidence Appendices: renders National Summary, Fair Poverty Peers, and Regional Education sub-tabs", async () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Region Action Plan/i }));
+    expect(await screen.findByText(/Policy Evidence Appendices:/i)).toBeInTheDocument();
     fireEvent.click(await screen.findByRole("tab", { name: /National Summary/i }));
 
     await waitFor(() =>
@@ -993,15 +1030,14 @@ describe("SEF-Guard Five-Step Workspace", () => {
   it("Data & Downloads: renders integrity console, dataset catalog, policy links, and the case register export", async () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Region Action Plan/i }));
     fireEvent.click(await screen.findByRole("tab", { name: /Data & Downloads/i }));
     await waitFor(() => expect(screen.getByRole("heading", { name: "Data & Policy Library" })).toBeInTheDocument());
     expect(screen.getByLabelText("Live FastAPI Backend and Reproducible Integrity Console")).toBeInTheDocument();
     expect(screen.getByText(/Verified Dataset Catalog \(6 Categories\)/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Download National Brief/i })).toBeInTheDocument();
-    const csv = screen.getByRole("link", { name: /Download Case Register \(CSV\)/i });
-    expect(csv.getAttribute("href")).toMatch(/\/api\/cases\/export\.csv$/);
-    expect(screen.queryByText(/Session Brief/i)).not.toBeInTheDocument();
+    const csv = screen.getByRole("link", { name: /Download TA Decisions \(CSV\)/i });
+    expect(csv.getAttribute("href")).toMatch(/\/api\/dss\/decisions\/export\.csv$/);
     const worldBankPdfUrl =
       "https://documents1.worldbank.org/curated/en/099090524085540633/pdf/P179209-b0057b3a-fd8c-476a-a1c6-271b276117ff.pdf";
     expect(
@@ -1013,210 +1049,109 @@ describe("SEF-Guard Five-Step Workspace", () => {
     vi.spyOn(api, "getOverview").mockRejectedValue(new Error("Unable to connect to SEF-Guard backend"));
     render(<App />);
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Region Action Plan/i }));
     fireEvent.click(await screen.findByRole("tab", { name: /National Summary/i }));
     await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
     expect(screen.getByText(/Backend Data Unavailable/i)).toBeInTheDocument();
   });
 
-  it("Triage Queue: track cards filter the queue, rows show track, chronic and peer gap, and open the Case File", async () => {
-    render(<App />);
-    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Priorities/i }));
-
-    await waitFor(() => expect(screen.getByRole("heading", { name: /Decision 1: What does each LGU/ })).toBeInTheDocument());
-    const tracks = screen.getByLabelText("Triage tracks");
-    await waitFor(() => expect(within(tracks).getByText("300")).toBeInTheDocument());
-    expect(within(tracks).getByText("115 urgent")).toBeInTheDocument();
-    expect(screen.getByText(/96 chronic/i)).toBeInTheDocument();
-
-    const holdCard = within(tracks).getByRole("button", { name: /Hold clinic/i });
-    fireEvent.click(holdCard);
-    expect(holdCard).toHaveAttribute("aria-pressed", "true");
-    await waitFor(() =>
-      expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ track: "hold_clinic", sort_by: "peer_gap_php" }))
-    );
-
-    fireEvent.click(screen.getByLabelText("Chronic only"));
-    await waitFor(() =>
-      expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ chronic_only: true }))
-    );
-
-    const table = screen.getByLabelText("Triage queue");
-    await waitFor(() => expect(within(table).getByText("Bacolod-Kalawi")).toBeInTheDocument());
-    expect(within(table).getByText("Chronic")).toBeInTheDocument();
-    expect(within(table).getByText(/48\.7 pts below/i)).toBeInTheDocument();
-
-    // Region filter shows the regional brief download
-    // Other steps stay mounted (hidden) to keep their place: use the visible filter
-    const visibleRegion = screen.getAllByLabelText("Filter by region").find((el) => !el.closest("[hidden]"))!;
-    fireEvent.change(visibleRegion, { target: { value: "BARMM" } });
-    await waitFor(() => expect(screen.getByRole("link", { name: /Regional brief \(PDF\)/i })).toBeInTheDocument());
-
-    fireEvent.click(within(table).getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
-    await waitFor(() =>
-      expect(screen.getByRole("heading", { name: /Bacolod-Kalawi — Case File/i })).toBeInTheDocument()
-    );
-    expect(api.getLguTriage).toHaveBeenCalledWith(BK_ID, 50, 95);
-  });
-
-  it("Case File: shows verdict, counterfactual, options, opens a case, and lists it in the Cases tray", async () => {
-    const createSpy = vi.spyOn(api, "createCase").mockResolvedValue(MOCK_CASE);
+  it("Read-Only Evidence Dossier (Case File): zero write forms/inputs, shows header, Q1-Q4, 5 legal URLs, and returns via Back", async () => {
     render(<App />);
     await waitFor(() =>
       expect(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i })).toBeInTheDocument()
     );
     fireEvent.click(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
+
+    const dossierHeader = await screen.findByLabelText("Read-Only LGU Verification Dossier");
+    expect(within(dossierHeader).getByText(/READ-ONLY EVIDENCE DOSSIER · RECORD DECISIONS IN REGIONAL TA PLAN/i)).toBeInTheDocument();
+    expect(within(dossierHeader).getByText(/RA 11292 Cluster:/i)).toBeInTheDocument();
+    expect(within(dossierHeader).getByRole("link", { name: /Download LGU PDF/i })).toBeInTheDocument();
 
     const path = await screen.findByLabelText("How we decided");
     expect(within(path).getByText(/Q3. Was the money just spent the next year/)).toBeInTheDocument();
     expect(within(path).getByText(/the track changes to Monitor/i)).toBeInTheDocument();
 
-    const options = screen.getByLabelText("Options");
-    const recommended = within(options).getByRole("radio", { name: /Joint LSB–SDO budget-execution clinic/i });
-    expect(recommended).toBeChecked();
-    expect(within(options).getByText("Recommended")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Action plan \(PDF\)/i })).toBeInTheDocument();
-    expect(screen.getByText(/never findings of wrongdoing/i)).toBeInTheDocument();
+    const legalSec = screen.getByLabelText("Statutory Basis and Official References");
+    for (const urlPart of [
+      "ra_7160_1991.html",
+      "joint-circular-no-1-s-2025",
+      "ra_11292_2019.html",
+      "ra_12009_2024.html",
+      "fdpp.dilg.gov.ph/fdpp/about",
+    ]) {
+      expect(
+        within(legalSec)
+          .getAllByRole("link")
+          .some((a) => (a.getAttribute("href") ?? "").includes(urlPart))
+      ).toBe(true);
+    }
 
-    // The evidence-based recommendation pre-fills the form, so nothing has to be typed
-    const rec = screen.getByLabelText("Recommended action");
-    expect(within(rec).getByRole("heading", { name: "SEF Help Clinic (90 days)" })).toBeInTheDocument();
-    expect(within(rec).getByText("Urgent")).toBeInTheDocument();
-    expect(within(rec).getByText(/Below the cutoff in 3 of 3 years/)).toBeInTheDocument();
-    expect(within(rec).getByText(/High confidence/)).toBeInTheDocument();
-    const decision = screen.getByLabelText("Decision");
-    expect(within(decision).getByLabelText(/Office responsible/i)).toHaveValue("DepEd SDO with DILG");
-    expect(within(decision).getByLabelText(/Due date/i)).toHaveValue("2027-02-05");
+    const noteCard = screen.getByLabelText("View-only LGU evidence");
+    expect(within(noteCard).getByText(/All decisions and the signed A4 PDF live in one place/i)).toBeInTheDocument();
 
-    vi.spyOn(api, "listCases").mockResolvedValue({ ...EMPTY_CASES, total: 1, items: [MOCK_CASE] });
-    vi.spyOn(api, "getLguTriage").mockResolvedValue({ ...MOCK_LGU_TRIAGE, cases: [MOCK_CASE] });
-    fireEvent.click(within(rec).getByRole("button", { name: /Approve this decision and open the case/i }));
+    // Zero interactive write controls, forms, inputs, textareas, or selects inside the visible dossier pane
+    const mainEl = screen.getByRole("main");
+    const visibleDossier = mainEl.querySelector('div[class*="sef-step-3d"]') as HTMLElement;
+    expect(visibleDossier.querySelectorAll("form, input, textarea, select").length).toBe(0);
+    expect(screen.queryByRole("button", { name: /Approve this decision and open the case/i })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Options")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Open case$/i })).not.toBeInTheDocument();
 
-    await waitFor(() =>
-      expect(createSpy).toHaveBeenCalledWith(
-        expect.objectContaining({
-          lgu_id: BK_ID,
-          chosen_option: "joint_clinic",
-          assigned_office: "DepEd SDO with DILG",
-          due_date: "2027-02-05",
-          actor_office: expect.any(String),
-        })
-      )
-    );
-    await waitFor(() => expect(screen.getByRole("button", { name: "Open cases (1 active)" })).toBeInTheDocument());
-    await waitFor(() => expect(screen.getByText(MOCK_CASE.case_id)).toBeInTheDocument());
-    expect(screen.getByRole("button", { name: /Mark: Verifying records/i })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: /Open cases \(1 active\)/i }));
-    const tray = await screen.findByRole("dialog", { name: "Cases" });
-    expect(within(tray).getByText("Bacolod-Kalawi")).toBeInTheDocument();
-    expect(within(tray).getByRole("link", { name: /Case register \(CSV\)/i })).toBeInTheDocument();
+    // Context-aware return button goes straight back to Region Map
+    fireEvent.click(within(dossierHeader).getByRole("button", { name: /Back to Region XI Map/i }));
+    await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
   });
 
-  it("Map queue opens the Case File and cross-view filters route into the Triage Queue", async () => {
+  it("Universal Back-to-Previous-State Navigation: restores Map -> Region Plan -> Evidence Tab -> Dossier -> Back -> Back, and Citizen View -> Back", async () => {
     render(<App />);
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i })).toBeInTheDocument()
-    );
-    fireEvent.click(screen.getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
-    await waitFor(() => expect(api.getLguTriage).toHaveBeenCalledWith(BK_ID, 50, 95));
+    await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
 
+    // Step 1 (Region XI Map) -> Step 2 (Region XI Action Plan)
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
-    fireEvent.click(await screen.findByRole("tab", { name: /Regional Education/i }, { timeout: 5000 }));
-    await waitFor(() => expect(screen.getByRole("button", { name: /View Region LGUs for BARMM/i })).toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: /View Region LGUs for BARMM/i }));
-    await waitFor(() => expect(screen.getByRole("heading", { name: /Decision 1: What does each LGU/ })).toBeInTheDocument());
-    await waitFor(() => expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ region: "BARMM" })));
-    expect(screen.getByText(/Regional Education \(BARMM\)/)).toBeInTheDocument();
+    fireEvent.click(within(nav).getByRole("button", { name: /Region Action Plan/i }));
+    expect(await screen.findByLabelText("Region plan")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /^Back$/i }));
-    await waitFor(() => expect(screen.getByRole("tab", { name: /Fair Poverty Peers/i })).toBeInTheDocument());
+    // Step 2 (Action Plan) -> Fair Poverty Peers sub-tab
     fireEvent.click(screen.getByRole("tab", { name: /Fair Poverty Peers/i }));
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: /Inspect LGUs in NCR District Context/i })).toBeInTheDocument()
-    );
-    fireEvent.click(screen.getByRole("button", { name: /Inspect LGUs in NCR District Context/i }));
-    await waitFor(() =>
-      expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ peer_group: "NCR_CONTEXTUAL_CLUSTER_6" }))
-    );
+    await waitFor(() => expect(screen.getByText(/NCR Separate Context/i)).toBeInTheDocument());
+
+    // Step 2 (Fair Poverty Peers) -> Citizens View -> Back to Fair Poverty Peers
+    fireEvent.click(screen.getByRole("button", { name: "Citizen View" }));
+    expect(await screen.findByRole("heading", { name: /Is my town spending its school money\?/i })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /Back to Fair Poverty Peers/i })[0]);
+    await waitFor(() => expect(screen.getByText(/NCR Separate Context/i)).toBeInTheDocument());
+
+    // Back from Fair Poverty Peers -> Region XI Action Plan -> Back -> Region XI Map
+    fireEvent.click(screen.getAllByRole("button", { name: /Back to Region XI Action Plan/i })[0]);
+    await waitFor(() => expect(screen.getByLabelText("Region plan")).toBeInTheDocument());
+    fireEvent.click(screen.getAllByRole("button", { name: /Back to Region XI Map/i })[0]);
+    await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
   }, 40000);
 
-  it("Clinic Planner: capacity input drives the plan, shows who waits, exports, and shows the FY2023 to FY2024 rule check", async () => {
-    const planSpy = vi.spyOn(api, "getClinicPlan").mockResolvedValue(MOCK_PLAN);
-    vi.spyOn(api, "getValidation").mockResolvedValue(MOCK_VALIDATION);
+  it("Guide: opens from the Guide button, advances 3D choreography across stops cleanly, and writes nothing", async () => {
+    const saveSpy = vi.spyOn(api, "saveDecision");
     render(<App />);
-    const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Options/i }));
-
-    await waitFor(() => expect(screen.getByRole("heading", { name: /Decision 2: Who gets a clinic first/ })).toBeInTheDocument());
-    await waitFor(() => expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ clinics: 40, rule: "peer_gap", chronic_first: false })));
-    const summary = await screen.findByLabelText("Plan summary");
-    expect(within(summary).getByText("40 / 300")).toBeInTheDocument();
-    expect(within(summary).getByText(/37\.5% of/)).toBeInTheDocument();
-    expect(within(screen.getByLabelText("Selected LGUs")).getByText(/chronic, urgent, PHP 38\.96M/)).toBeInTheDocument();
-    expect(within(screen.getByLabelText("Next in line")).getByText(/Capacity reached/)).toBeInTheDocument();
-    expect(screen.getByText(/127 LGUs need a filing check first/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Plan \(PDF\)/ }).getAttribute("href")).toMatch(/\/api\/dss\/plan\.pdf\?.*clinics=40/);
-
-    fireEvent.click(screen.getByRole("button", { name: "80" }));
-    await waitFor(() => expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ clinics: 80 })));
-    fireEvent.change(screen.getByLabelText("Maximum clinics per region"), { target: { value: "3" } });
-    await waitFor(() => expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ region_cap: 3 })));
-    fireEvent.change(screen.getByLabelText("Rank LGUs by"), { target: { value: "net_unspent" } });
-    await waitFor(() => expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ rule: "net_unspent" })));
-
-    const validation = await screen.findByLabelText("Rule validation");
-    await waitFor(() => expect(within(validation).getByText("4.21×")).toBeInTheDocument());
-    expect(within(validation).getByText(/not a causal evaluation/i)).toBeInTheDocument();
-
-    // Policy options: the same capacity ranked three ways, then one is chosen and carried into the memo
-    const options = screen.getByLabelText("Policy options");
-    expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ rule: "peer_gap_pct", chronic_first: false }));
-    expect(planSpy).toHaveBeenCalledWith(expect.objectContaining({ rule: "peer_gap", chronic_first: true }));
-    const recOpt = await within(options).findByLabelText("Recommended option");
-    expect(within(recOpt).getByText(/scores highest/)).toBeInTheDocument();
-    fireEvent.click(within(options).getByRole("button", { name: "Cover the most money" }));
-    expect(within(options).getByRole("button", { name: "Cover the most money" })).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(await within(options).findByRole("button", { name: /Choose option Equity/i }));
-    expect(within(options).getAllByText("Chosen").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: /write the decision memo/i }));
-    const memo = await screen.findByLabelText("Decision memo");
-    expect(within(memo).getByText(/picked by B · Equity/i)).toBeInTheDocument();
-    expect(within(memo).getByLabelText("Action plan")).toHaveTextContent(/227 need one/);
-    expect(within(memo).getByRole("button", { name: /Print or save as PDF/i })).toBeInTheDocument();
-    // The memo writes its own reasons from the evidence
-    expect((within(memo).getByLabelText(/Why this option/i) as HTMLTextAreaElement).value).toMatch(/chose Equity over the recommended|scores highest/);
-
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Primary navigation" })).getByRole("button", { name: /Options/i }));
-    fireEvent.click(within(await screen.findByLabelText("Selected LGUs")).getByRole("button", { name: /Open case file for Bacolod-Kalawi/i }));
-    await waitFor(() => expect(api.getLguTriage).toHaveBeenCalledWith(BK_ID, 50, 95));
-  });
-
-  it("Guide: opens from the Guide button, Start leads into the tour, Skip closes it, and it can be reopened", async () => {
-    render(<App />);
-    // MVP: the app opens straight into the flow; the guide waits for the Guide button
+    await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
     expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument();
-    fireEvent.click(await screen.findByRole("button", { name: /Start guided tour/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Start guided tour/i }));
     const guide = await screen.findByRole("dialog", { name: "Guided tour" });
     expect(within(guide).getByText(/Welcome · SEF-Guard/i)).toBeInTheDocument();
-    expect(within(guide).getByText(/of school money went unspent/i)).toBeInTheDocument();
-    expect(screen.queryByRole("dialog", { name: /SEF-Guard Guided 3D Tour/i })).not.toBeInTheDocument();
+    expect(within(guide).getByText(/3D Camera/i)).toBeInTheDocument();
 
-    fireEvent.click(within(guide).getByRole("button", { name: /Start the tour/i }));
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Three decisions, left to right/);
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Two steps, left to right/i);
+
+    for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => expect(screen.getByLabelText("Region plan")).toBeInTheDocument());
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Step 2: Region Action Plan & PDF Sign-Off/i);
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
+    expect(saveSpy).not.toHaveBeenCalled();
+  }, 40000);
 
-    fireEvent.click(screen.getByRole("button", { name: /Start guided tour/i }));
-    const reopened = await screen.findByRole("dialog", { name: "Guided tour" });
-    fireEvent.click(within(reopened).getByRole("button", { name: /Skip tour/i }));
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
-  });
-
-  it("Situation Map (terrain): one column per LGU, track legend filters, plan overlay, and the queue lights up columns", async () => {
+  it("Situation Map (terrain): one column per LGU, track legend filters, plan overlay, and region-aware queue badge", async () => {
     vi.spyOn(api, "getGeoLgus").mockResolvedValue(MOCK_GEO);
     vi.spyOn(api, "getGeoProvinces").mockResolvedValue(MOCK_PROVINCES);
     render(<App />);
@@ -1224,51 +1159,30 @@ describe("SEF-Guard Five-Step Workspace", () => {
 
     const legend = screen.getByLabelText("Interactive Map Color-Coding Legend");
     expect(within(legend).getByText(/2 of 2 LGUs placed/i)).toBeInTheDocument();
-    const holdBtn = within(legend).getByRole("button", { name: /SEF Help Clinic/i });
+    const holdBtn = within(legend).getByRole("button", { name: /LGCDD TA & SEFIP Coaching/i });
     fireEvent.click(holdBtn);
     expect(holdBtn).toHaveAttribute("aria-pressed", "true");
     await waitFor(() => expect(api.getTriage).toHaveBeenCalledWith(expect.objectContaining({ decision: "joint_clinic" })));
 
     fireEvent.click(screen.getByRole("button", { name: /Show only the clinic plan/i }));
-    await waitFor(() => expect(api.getClinicPlan).toHaveBeenCalledWith(expect.objectContaining({ clinics: 40 })));
+    await waitFor(() => expect(api.getRegionPlan).toHaveBeenCalledWith("Region XI", 50, 95));
 
     fireEvent.click(screen.getByRole("button", { name: /Satellite/i, pressed: false }));
     expect(screen.getByRole("button", { name: /Show dark terrain/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Switch to flat 2D map/i }));
     expect(screen.getByRole("button", { name: /Switch to 3D terrain/i })).toBeInTheDocument();
 
-    // Switching to the region level restores the regional metric layers
     fireEvent.click(screen.getByRole("button", { name: "17 regions" }));
     expect(screen.getByRole("button", { name: /SEF Execution \(%\)/i })).toBeInTheDocument();
   }, 40000);
 
-  it("Mission guide: walks all four steps with the keyboard, spotlights anchors, and writes nothing", async () => {
-    const createSpy = vi.spyOn(api, "createCase");
+  it("Citizen View toggle: 1-click toggle shows plain-language public scorecard with sources and toggles back cleanly", async () => {
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: /Start guided tour/i }));
-    const guide = await screen.findByRole("dialog", { name: "Guided tour" });
-    expect(within(guide).getByText(/Welcome · SEF-Guard/i)).toBeInTheDocument();
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Three decisions, left to right/);
 
-    // → through the map stops (including rule setting and region picker) into Step 2
-    for (let i = 0; i < 5; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(screen.getByRole("heading", { name: /Decision 1: What does each LGU/ })).toBeInTheDocument());
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Six actions, one rulebook/);
-
-    for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(screen.getByRole("heading", { name: /Decision 2: Who gets a clinic first/ })).toBeInTheDocument());
-
-    fireEvent.keyDown(window, { key: "Escape" });
-    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
-    expect(createSpy).not.toHaveBeenCalled();
-  }, 40000);
-
-  it("Role views: the public sees a plain-language scorecard with sources; switching role opens the regional quadrant", async () => {
-    window.localStorage.setItem("sef-guard-role", "public");
-    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Citizen View" }));
     expect(await screen.findByRole("heading", { name: /Is my town spending its school money\?/i })).toBeInTheDocument();
+
     fireEvent.change(screen.getByPlaceholderText(/Type a city, municipality or province/i), { target: { value: "Bacolod" } });
     fireEvent.click(await screen.findByRole("button", { name: /Bacolod-Kalawi/i }));
     const card = await screen.findByLabelText("Town scorecard");
@@ -1281,37 +1195,70 @@ describe("SEF-Guard Five-Step Workspace", () => {
       expect.stringContaining("lawphil.net")
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Change role" }));
-    const picker = await screen.findByRole("dialog", { name: "Choose your view" });
-    fireEvent.click(within(picker).getByRole("button", { name: /DBM or DepEd Central Planning/i }));
-    expect(await screen.findByLabelText("Regional quadrant")).toBeInTheDocument();
-    expect(window.localStorage.getItem("sef-guard-role")).toBe("dbm");
+    fireEvent.click(screen.getByRole("button", { name: "DILG Regional Planner" }));
+    await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
   }, 40000);
 
-  it("Region plan: picking a region opens Region plan in Decision 3 and Approve, Change, and Skip increment Reviewed X of Y", async () => {
+  it("Region Action Plan: displays Region XI plan, persists Approve/Change/Skip to backend, and links PDF export", async () => {
     render(<App />);
-    const regionSelect = await screen.findByLabelText(/Region to work on/i);
-    await waitFor(() => expect(within(regionSelect).getByRole("option", { name: "Region XI" })).toBeInTheDocument());
-    fireEvent.change(regionSelect, { target: { value: "Region XI" } });
-
     const nav = screen.getByRole("navigation", { name: "Primary navigation" });
-    fireEvent.click(within(nav).getByRole("button", { name: /Decide/i }));
+    fireEvent.click(within(nav).getByRole("button", { name: /Region Action Plan/i }));
 
     const plan = await screen.findByLabelText("Region plan");
-    expect(within(plan).getByText(/Region XI: what to do with each of its 3 LGUs/i)).toBeInTheDocument();
-    expect(within(plan).getByText(/Reviewed 0 of 3 LGUs that need a person/i)).toBeInTheDocument();
+    expect(within(plan).getByText(/Region XI: what to do with each of its 4 LGUs/i)).toBeInTheDocument();
+    expect(within(plan).getByText(/Reviewed 0 of 4 LGUs that need a person/i)).toBeInTheDocument();
+    expect(within(plan).getAllByRole("link", { name: /Download Complete Regional TA Plan \(PDF\)/i })[0]).toHaveAttribute(
+      "href",
+      expect.stringContaining("/api/dss/region-plan.pdf?region=Region+XI")
+    );
 
-    // Approve Davao City (must_review) -> 1 of 3
-    fireEvent.click(within(plan).getByRole("button", { name: /Approve SEF Help Clinic \(90 days\) for Davao City/i }));
-    expect(within(plan).getByText(/Reviewed 1 of 3 LGUs that need a person/i)).toBeInTheDocument();
+    fireEvent.click(within(plan).getByRole("button", { name: /Approve LGCDD Technical Assistance & SEFIP Coaching \(1 Quarter\) for Davao City/i }));
+    expect(within(plan).getByText(/Reviewed 1 of 4 LGUs that need a person/i)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(api.saveDecision).toHaveBeenCalledWith(
+        "davao del sur::davao city::city",
+        expect.objectContaining({ status: "approve" })
+      )
+    );
 
-    // Change San Isidro (must_review) -> 2 of 3
+    // Server-side Team Capacity Wave selector (50% = 12d -> Wave 1 vs Wave 2)
+    fireEvent.click(within(plan).getByRole("button", { name: /50% \(12d\)/i }));
+    await waitFor(() => expect(api.getRegionPlan).toHaveBeenCalledWith("Region XI", 50, 95, 12));
+    expect(await within(plan).findByText(/Wave 1 \(Now\)/i)).toBeInTheDocument();
+    expect(within(plan).getByText(/Wave 2 \(Next Quarter\)/i)).toBeInTheDocument();
+
+    // 3-bucket routing filter pills
+    const actionTable = within(plan).getByRole("table", { name: "Region action list" });
+    fireEvent.click(within(plan).getByRole("button", { name: /Verify & Fix Reporting \(2\)/i }));
+    expect(within(actionTable).getByText("San Isidro")).toBeInTheDocument();
+    expect(within(actionTable).getAllByText("Davao Del Sur").length).toBeGreaterThanOrEqual(1);
+    expect(within(actionTable).queryByText("Davao City")).not.toBeInTheDocument();
+
     fireEvent.change(within(plan).getByLabelText(/Change the action for San Isidro/i), { target: { value: "joint_clinic" } });
-    expect(within(plan).getByText(/Reviewed 2 of 3 LGUs that need a person/i)).toBeInTheDocument();
+    expect(within(plan).getByText(/Reviewed 2 of 4 LGUs that need a person/i)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(api.saveDecision).toHaveBeenCalledWith(
+        "davao oriental::san isidro::municipality",
+        expect.objectContaining({ status: "change", override_action: "joint_clinic" })
+      )
+    );
 
-    // Switch to Report fixes tab and Skip Davao Del Sur (quick_review) -> 3 of 3
-    fireEvent.click(within(plan).getByRole("tab", { name: /Report fixes \(1\)/i }));
     fireEvent.click(within(plan).getByRole("button", { name: /Skip Davao Del Sur/i }));
-    expect(within(plan).getByText(/Reviewed 3 of 3 LGUs that need a person/i)).toBeInTheDocument();
+    expect(within(plan).getByText(/Reviewed 3 of 4 LGUs that need a person/i)).toBeInTheDocument();
+    await waitFor(() =>
+      expect(api.saveDecision).toHaveBeenCalledWith(
+        "davao del sur::davao del sur::province",
+        expect.objectContaining({ status: "skip" })
+      )
+    );
+
+    // Reset persists via DELETE /api/dss/decisions/{lgu_id}
+    const resetBtn = within(plan).getByRole("button", { name: /Reset decision for Davao Del Sur/i });
+    await waitFor(() => expect(resetBtn).not.toBeDisabled());
+    fireEvent.click(resetBtn);
+    await waitFor(() =>
+      expect(api.deleteDecision).toHaveBeenCalledWith("davao del sur::davao del sur::province", expect.any(String))
+    );
+    expect(within(plan).getByText(/Reviewed 2 of 4 LGUs that need a person/i)).toBeInTheDocument();
   });
 });

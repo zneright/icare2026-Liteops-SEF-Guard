@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, Volume2, VolumeX, X } from "lucide-react";
 import type { WorkspaceTab } from "../../components/layout/ApplicationShell";
 import type { TourCameraTarget } from "../gis-workbench/mapCamera";
+import type { GuideCameraPreset } from "../gis-workbench/TerrainLguMap";
 import { GuideMock, type GuideMockKind } from "./GuideMocks";
 
 export interface GuideStop {
@@ -18,25 +19,57 @@ export interface GuideStop {
   body: string;
   /** Where the 3D map camera flies while this stop is shown (map stops only). */
   camera?: TourCameraTarget;
+  /** Live region-aware 3D camera choreography preset. */
+  cameraPreset?: GuideCameraPreset;
   /** A small illustration of what the user will see, with example values. */
   mock?: GuideMockKind;
 }
 
 export const GUIDE_STOPS: GuideStop[] = [
-  { tab: "map", anchor: null, camera: { center: [122.4, 11.6], zoom: 4.85, pitch: 52, bearing: -12 }, mock: "welcome", title: "₱14.42B of school money went unspent in FY2023", body: "LGUs collected ₱48.37B in Special Education Fund taxes for public schools, and ₱14.42B of it was not spent. SEF-Guard helps DepEd, DILG, DBM and local school boards decide where to start helping, never to punish. Take the tour of the four steps, or skip it and explore." },
-  { tab: "map", anchor: "stepper", camera: { center: [121.6, 12.6], zoom: 5.35, pitch: 58, bearing: 18 }, mock: "steps", title: "Three decisions, left to right", body: "See where the gap is, then make three decisions: what each LGU needs, who gets a clinic first, and the final plan. Any LGU opens in its own case file along the way." },
-  { tab: "map", anchor: "map-canvas", camera: { center: [124.25, 7.75], zoom: 7.6, pitch: 68, bearing: -28 }, title: "One column per LGU", body: "Each column is a city, municipality or province on the terrain. Height is the unspent SEF; colour is its rulebook track: violet check filing, red hold clinic, blue fix reporting, green monitor." },
-  { tab: "map", anchor: "rules", camera: { center: [123.6, 10.6], zoom: 6.6, pitch: 62, bearing: -16 }, mock: "rules", title: "One rule setting for every step", body: "The spending and General Administration cutoffs live here. The map, the six actions, every case file, the clinic plan and the PDFs all use them, so the numbers always agree. Change them once; everything updates." },
-  { tab: "map", anchor: "region-picker", camera: { center: [125.6, 7.1], zoom: 7.1, pitch: 58, bearing: -18 }, title: "Focus on one region", body: "Pick any of the 17 regions here. The map, Decision 1, Decision 2 and the Decision 3 region plan all follow the region you choose." },
-  { tab: "map", anchor: "map-queue", camera: { center: [121.02, 14.58], zoom: 8.6, pitch: 66, bearing: 32 }, title: "Start from the biggest gaps", body: "The queue on the right lists LGUs below their poverty peers, largest peso gap first. Click a row to fly the camera there; press Case file to decide." },
-  { tab: "triage", anchor: "triage-tracks", mock: "tracks", title: "Six actions, one rulebook", body: "Every LGU lands on one of six Decision 1 actions: SEF Help Clinic, Verify the report first, Peer mentoring, Confirm late payment, Fix the report categories, or Keep monitoring. Click any card to filter the queue." },
-  { tab: "triage", anchor: "triage-table", title: "The queue", body: "Sorted by pesos below the poverty-peer median. Open any row's case file to see the evidence and record a decision." },
-  { tab: "case", anchor: "case-verdict", mock: "verdict", title: "Decision 1: four questions, one action", body: "Is the report complete? Did it spend at least 50%? Was the money just spent the next year? Is it a small, first-time gap? The answers lead to one action. It is a prompt to verify, never a finding of wrongdoing." },
-  { tab: "case", anchor: "case-decision", mock: "decision", title: "Approve it", body: "Approve the decision in one click, or pick another action. The office responsible (an office, never a person), the due date and the proof are filled in. Every change is kept in an append-only audit trail." },
-  { tab: "planner", anchor: "planner-options", mock: "options", title: "Decision 2: who gets a clinic first", body: "Only LGUs whose money is really stuck need a clinic. The same clinics ranked three ways: biggest peso gap, equity (furthest below peers) and chronic first. See who each reaches and who waits. No option is neutral, so choose the one your office can defend." },
-  { tab: "lab", anchor: "decision-memo", mock: "memo", title: "Decision 3: the final decision", body: "One page: the action for every LGU, the clinics this cycle, the options not taken, who leads, how long, and how success is checked. Print it or save it as a PDF for the meeting." },
-  { tab: "lab", anchor: "region-plan", title: "Region plan: every LGU reviewed", body: "When a region is chosen in the top bar, Decision 3 lists every LGU in that region from most to least in need so a regional team can Approve, Change or Skip each action and print the signed plan." },
-  { tab: "lab", anchor: "cases", title: "Your cases", body: "Open cases are counted here on every step. The register downloads as CSV with the full audit trail on the server." },
+  {
+    tab: "map",
+    anchor: null,
+    cameraPreset: "regional_sweep",
+    mock: "welcome",
+    title: "₱14.42B of school money went unspent in FY2023",
+    body: "LGUs collected ₱48.37B in Special Education Fund taxes for public schools, and ₱14.42B of it went unspent. SEF-Guard turns verified BLGF LIFT data into proactive, non-punitive DILG Regional Technical Assistance (SEF-TAP).",
+  },
+  {
+    tab: "map",
+    anchor: "stepper",
+    cameraPreset: "regional_sweep",
+    mock: "steps",
+    title: "Two steps, left to right",
+    body: "Step 1 frames your chosen region on the 3D terrain map. Step 2 ranks every LGU in that region, simulates team capacity waves, records Approve / Change / Skip, and downloads the complete Regional TA Plan PDF.",
+  },
+  {
+    tab: "map",
+    anchor: "region-picker",
+    cameraPreset: "priority_spotlight",
+    title: "Focus any of the 17 regions",
+    body: "Pick any region here (default Region XI pilot). Surrounding columns dim automatically while the 3D camera spotlights the region's highest-unspent LGUs and syncs live with Step 2.",
+  },
+  {
+    tab: "map",
+    anchor: "rules",
+    cameraPreset: "rules_angle",
+    mock: "rules",
+    title: "One rule setting for every step",
+    body: "The spending and General Administration cutoffs live here. The 3D map, triage funnel, Region Action Plan, Read-Only Evidence Dossier, and PDFs all recompute live from these same cutoffs.",
+  },
+  {
+    tab: "map",
+    anchor: "map-queue",
+    cameraPreset: "priority_spotlight",
+    title: "Spot priority LGUs without misclassifying",
+    body: "Notice the 4-Step Funnel separating Performing LGUs and Reporting Fixes from Priority Coaching. Click any LGU for its read-only dossier, or jump straight to the Region Action Plan.",
+  },
+  {
+    tab: "lab",
+    anchor: "region-plan",
+    title: "Step 2: Region Action Plan & PDF Sign-Off",
+    body: "Adjust policy cutoffs and team capacity waves, record Approve / Change / Skip (persisted to SQLite), and click Download Complete Regional TA Plan (PDF) for a signed A4 briefing.",
+  },
 ];
 
 const PAD = 8;
@@ -80,12 +113,14 @@ export function MissionGuide({
   onClose,
   startAt,
   onCamera,
+  onCameraPreset,
 }: {
   activeTab: WorkspaceTab;
   onGoToStep: (tab: WorkspaceTab) => void;
   onClose: () => void;
   /** Receives the 3D camera for each map stop, and null when the stop has none. */
   onCamera?: (camera: TourCameraTarget | null) => void;
+  onCameraPreset?: (preset: GuideCameraPreset | null) => void;
   startAt?: number;
 }) {
   const [idx, setIdx] = useState(() => {
@@ -131,10 +166,17 @@ export function MissionGuide({
   useEffect(() => {
     cardRef.current?.focus();
     onCamera?.(stop.camera ?? null);
+    onCameraPreset?.(stop.cameraPreset ?? null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idx]);
 
-  useEffect(() => () => onCamera?.(null), [onCamera]);
+  useEffect(
+    () => () => {
+      onCamera?.(null);
+      onCameraPreset?.(null);
+    },
+    [onCamera, onCameraPreset]
+  );
 
   // Card placement: below the anchor if there is room, else above, else centred.
   // The position sits on a wrapper so the card's own 3D entrance animation cannot override it.
@@ -151,23 +193,23 @@ export function MissionGuide({
   // Phones: the card sits above the bottom step bar, full width.
   if (typeof window !== "undefined" && window.innerWidth < 768) cardStyle = { left: 12, right: 12, bottom: 72 };
 
-  const stepNo = ({ home: 1, map: 1, triage: 2, case: 2, planner: 3, lab: 4 } as const)[stop.tab];
+  const stepNo = stop.tab === "lab" ? 2 : 1;
+  const progressPct = Math.round(((idx + 1) / GUIDE_STOPS.length) * 100);
 
   // Portal to <body>: a transformed or backdrop-filtered ancestor would otherwise
   // become the containing block for these fixed elements and shift them off the anchor.
   return createPortal(
     <div className="fixed inset-0 z-[60]" aria-live="polite">
-      {/* dim layer with a cut-out around the anchor */}
+      {/* dim layer with a pulsing 3D beacon around the anchor */}
       {rect ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed rounded-xl ring-2 ring-teal transition-all duration-500 ease-out"
+          className="sef-guide-beacon pointer-events-none fixed rounded-xl ring-2 ring-teal transition-all duration-500 ease-out"
           style={{
             left: rect.left - PAD,
             top: rect.top - PAD,
             width: rect.width + PAD * 2,
             height: rect.height + PAD * 2,
-            boxShadow: "0 0 0 9999px rgba(3,8,18,0.62), 0 0 48px rgba(45,212,191,0.55)",
           }}
         />
       ) : (
@@ -181,12 +223,19 @@ export function MissionGuide({
         role="dialog"
         aria-modal="false"
         aria-label="Guided tour"
-        className="glass-strong sef-guide-card-3d max-h-[70dvh] w-full overflow-y-auto p-4 text-ink outline-none"
+        className="glass-strong sef-guide-card-3d max-h-[68dvh] w-full overflow-y-auto p-4 text-ink outline-none"
         key={idx}
       >
         <div className="flex items-start justify-between gap-2">
-          <div className="kicker">
-            {idx === 0 ? "Welcome · SEF-Guard" : `Step ${stepNo} of 4 · ${idx}/${GUIDE_STOPS.length - 1}`}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="kicker">
+              {idx === 0 ? "Welcome · SEF-Guard" : `Step ${stepNo} of 2 · ${idx}/${GUIDE_STOPS.length - 1}`}
+            </span>
+            {stop.cameraPreset && (
+              <span className="sef-guide-pill-3d rounded-full border border-teal/40 bg-teal/15 px-1.5 py-0.5 text-[9px] font-semibold text-teal">
+                3D Camera
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-1">
             <button
@@ -212,15 +261,23 @@ export function MissionGuide({
         <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{stop.body}</p>
         {stop.mock && <GuideMock kind={stop.mock} />}
 
-        <div className="mt-3 flex items-center gap-1" aria-hidden="true">
-          {GUIDE_STOPS.map((s, i) => (
-            <span
-              key={i}
-              className={`h-1 flex-1 rounded-full transition-colors ${
-                i === idx ? "bg-teal" : i < idx ? "bg-teal/40" : "bg-white/10"
-              } ${i > 0 && GUIDE_STOPS[i - 1].tab !== s.tab ? "ml-1.5" : ""}`}
-            />
-          ))}
+        <div className="mt-3 space-y-1.5" aria-hidden="true">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="sef-guide-rail-fill h-full rounded-full bg-gradient-to-r from-teal to-sky" style={{ width: `${progressPct}%` }} />
+          </div>
+          <div className="flex items-center gap-1">
+            {GUIDE_STOPS.map((s, i) => (
+              <button
+                key={i}
+                type="button"
+                tabIndex={-1}
+                onClick={() => setIdx(i)}
+                className={`sef-guide-pill-3d h-1.5 flex-1 rounded-full transition-colors ${
+                  i === idx ? "bg-teal" : i < idx ? "bg-teal/40" : "bg-white/10"
+                } ${i > 0 && GUIDE_STOPS[i - 1].tab !== s.tab ? "ml-1.5" : ""}`}
+              />
+            ))}
+          </div>
         </div>
 
         <div className="mt-3 flex items-center justify-between">

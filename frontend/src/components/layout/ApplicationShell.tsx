@@ -13,12 +13,12 @@ export type WorkspaceTab = "home" | "map" | "triage" | "case" | "planner" | "lab
 export type ViewId = WorkspaceTab | "overview" | "lgu-explorer" | "poverty-peers" | "regional-context";
 
 export const WORKSPACE_LABELS: Record<WorkspaceTab, string> = {
-  home: "My view",
-  map: "Situation",
+  home: "Citizen View",
+  map: "Region Map",
   triage: "Priorities",
-  case: "Case File",
+  case: "Evidence Dossier",
   planner: "Options",
-  lab: "Decide & Export",
+  lab: "Region Action Plan",
 };
 
 /** Four steps, each answering one policy question. The Case File is the detail view of one LGU,
@@ -32,10 +32,8 @@ export interface NavTab {
 }
 
 export const NAV_TABS: NavTab[] = [
-  { id: "map", step: 1, label: "Situation", verb: "Where is the gap?", hint: "Where SEF money sits unspent, by LGU and by region, on one 3D terrain map" },
-  { id: "triage", step: 2, label: "Priorities", verb: "Decision 1", hint: "Every LGU answers four questions and ends at one action; open any LGU's case file to see its path and approve it" },
-  { id: "planner", step: 3, label: "Options", verb: "Decision 2", hint: "Only LGUs whose money is really stuck need a clinic; compare three fair ways to pick them and choose one" },
-  { id: "lab", step: 4, label: "Decide & Export", verb: "Decision 3", hint: "One page with the action for every LGU, the clinics this cycle, who leads, and how success is checked; print it as the memo" },
+  { id: "map", step: 1, label: "Region Map", verb: "Spatial Triage", hint: "Spot where unspent SEF concentrates across your region" },
+  { id: "lab", step: 2, label: "Region Action Plan", verb: "Decide & Sign Off", hint: "Stress-test thresholds & capacity, review every flagged LGU, and print the signed A4 plan" },
 ];
 
 const TRACK_DOT: Record<TrackId, string> = {
@@ -76,9 +74,8 @@ function RulesChip({ rules }: { rules: ShellRules }) {
         aria-expanded={open}
         aria-label={`Rule settings: spending cutoff ${rules.execThreshold}%, General Administration cutoff ${rules.gaThreshold}%`}
         data-tour="rules"
-        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums ${
-          isDefault ? "border-white/15 bg-white/[0.04] text-ink" : "border-earth/50 bg-earth-tint text-earth"
-        } hover:border-white/40`}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums ${isDefault ? "border-white/15 bg-white/[0.04] text-ink" : "border-earth/50 bg-earth-tint text-earth"
+          } hover:border-white/40`}
       >
         <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="hidden md:inline">Rules:</span> &lt;{rules.execThreshold}%<span className="hidden sm:inline"> · GA ≥{rules.gaThreshold}%</span>
@@ -129,12 +126,14 @@ export function ApplicationShell({
   onReturnHome,
   canGoBack = false,
   onGoBack,
+  backLabel,
   trailItems = [],
   activeCaseCount = 0,
   onOpenCasesTray,
   onStartTour,
   rules,
   role,
+  modeToggle,
   steps,
   printNote,
   context,
@@ -148,13 +147,15 @@ export function ApplicationShell({
   onReturnHome: () => void;
   canGoBack?: boolean;
   onGoBack?: () => void;
+  backLabel?: string;
   trailItems?: string[];
   activeCaseCount?: number;
   onOpenCasesTray?: () => void;
   onStartTour?: () => void;
   rules?: ShellRules;
   role?: { label: string; onOpenHome: () => void; onChange: () => void; isHome: boolean } | null;
-  /** The step bar for the current role; defaults to the four policy steps. */
+  modeToggle?: { mode: "regional" | "citizen"; onChange: (m: "regional" | "citizen") => void } | null;
+  /** The step bar for the current role; defaults to the two compact regional steps. */
   steps?: NavTab[];
   /** Printed at the top of every printout from this role's view. */
   printNote?: string;
@@ -166,15 +167,21 @@ export function ApplicationShell({
   children: React.ReactNode;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mandateOpen, setMandateOpen] = useState(true);
   const TABS = steps ?? NAV_TABS;
   const isFullBleedMap = activeTab === "map";
   const showContextTrail = !isFullBleedMap && (canGoBack || trailItems.length > 0);
-  // The Case File is part of step 2 (Priorities).
-  const stepTab: WorkspaceTab = activeTab === "case" && !TABS.some((t) => t.id === "case") ? "triage" : activeTab;
+  // The Case File is the read-only evidence dossier supporting Step 2 (Region Action Plan).
+  const stepTab: WorkspaceTab =
+    activeTab === "case" && !TABS.some((t) => t.id === "case")
+      ? TABS.some((t) => t.id === "lab")
+        ? "lab"
+        : "triage"
+      : activeTab;
   const currIdx = TABS.findIndex((t) => t.id === stepTab);
 
   return (
-    <div className="relative min-h-screen text-ink">
+    <div className={`relative flex flex-col text-ink ${isFullBleedMap ? "h-screen overflow-hidden" : "min-h-screen"}`}>
       {!isFullBleedMap && <MapBackdrop />}
 
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1320]/90 backdrop-blur-xl">
@@ -203,11 +210,24 @@ export function ApplicationShell({
                 alt="SEF-Guard logo"
                 className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_0_10px_rgba(20,184,166,0.35)]"
               />
-              <span className="hidden flex-col leading-tight sm:flex">
+                <span className="hidden flex-col leading-tight sm:flex">
                 <span className="font-serif text-base font-bold tracking-tight text-white">SEF-Guard</span>
                 <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-teal">SEF decision support</span>
               </span>
             </button>
+
+            {canGoBack && onGoBack && (
+              <button
+                type="button"
+                onClick={onGoBack}
+                aria-label={backLabel ?? "Back"}
+                title={backLabel ?? "Back"}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-teal/50 hover:text-teal"
+              >
+                <ArrowLeft className="h-3 w-3" aria-hidden="true" />
+                <span className="hidden xl:inline">Back</span>
+              </button>
+            )}
 
             {/* Mission stepper */}
             <nav aria-label="Primary navigation" className="hidden items-center md:flex" data-tour="stepper">
@@ -227,20 +247,18 @@ export function ApplicationShell({
                       onClick={() => onSelectTab(tab.id)}
                       aria-current={activeTab === tab.id ? "page" : undefined}
                       title={tab.hint}
-                      className={`group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-medium transition-all ${
-                        active
-                          ? "bg-teal/15 text-white ring-1 ring-teal/60 shadow-glow"
-                          : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
-                      }`}
+                      className={`group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-medium transition-all ${active
+                        ? "bg-teal/15 text-white ring-1 ring-teal/60 shadow-glow"
+                        : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
+                        }`}
                     >
                       <span
-                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${
-                          active
-                            ? "bg-teal text-canvas"
-                            : done
+                        className={`inline-flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold transition-colors ${active
+                          ? "bg-teal text-canvas"
+                          : done
                             ? "bg-teal/20 text-teal"
                             : "bg-white/5 text-slate-400 ring-1 ring-white/10"
-                        }`}
+                          }`}
                       >
                         {done ? <Check className="h-3 w-3" aria-hidden="true" /> : tab.step}
                       </span>
@@ -288,7 +306,36 @@ export function ApplicationShell({
               </div>
             )}
 
-            {role && (
+            {modeToggle ? (
+              <div
+                role="group"
+                aria-label="Workspace mode"
+                className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-semibold"
+              >
+                <button
+                  type="button"
+                  aria-pressed={modeToggle.mode === "regional"}
+                  onClick={() => modeToggle.onChange("regional")}
+                  className={`rounded-full px-2.5 py-0.5 transition-colors ${modeToggle.mode === "regional"
+                    ? "bg-teal text-canvas shadow-sm"
+                    : "text-slate-300 hover:text-white"
+                    }`}
+                >
+                  DILG Regional Planner
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={modeToggle.mode === "citizen"}
+                  onClick={() => modeToggle.onChange("citizen")}
+                  className={`rounded-full px-2.5 py-0.5 transition-colors ${modeToggle.mode === "citizen"
+                    ? "bg-sky text-canvas shadow-sm"
+                    : "text-slate-300 hover:text-white"
+                    }`}
+                >
+                  Citizen View
+                </button>
+              </div>
+            ) : role && (
               <div className="inline-flex items-center overflow-hidden rounded-full border border-sky/40 bg-sky/10 text-[11px] font-semibold text-ink">
                 <button
                   type="button"
@@ -344,11 +391,10 @@ export function ApplicationShell({
                 onClick={onOpenCasesTray}
                 aria-label={`Open cases (${activeCaseCount} active)`}
                 data-tour="cases"
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${
-                  activeCaseCount > 0
-                    ? "border-coral/50 bg-coral/10 text-coral hover:bg-coral/20"
-                    : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
-                }`}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${activeCaseCount > 0
+                  ? "border-coral/50 bg-coral/10 text-coral hover:bg-coral/20"
+                  : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                  }`}
               >
                 <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="hidden sm:inline">Cases:</span> {activeCaseCount}
@@ -361,13 +407,12 @@ export function ApplicationShell({
               className="inline-flex items-center gap-1.5 text-[11px] text-slate-400"
             >
               <span
-                className={`h-2 w-2 rounded-full ${
-                  apiConnected === true
-                    ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
-                    : apiConnected === false
+                className={`h-2 w-2 rounded-full ${apiConnected === true
+                  ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
+                  : apiConnected === false
                     ? "bg-amber-400"
                     : "bg-slate-500"
-                }`}
+                  }`}
               />
               <span className="hidden xl:inline">
                 {apiConnected === true ? "FY2023 live" : apiConnected === false ? "Offline" : "…"}
@@ -384,6 +429,38 @@ export function ApplicationShell({
         </div>
       </header>
 
+      {mandateOpen && (
+        <div
+          role="region"
+          aria-label="Policy mandate"
+          data-noprint
+          className="relative z-20 flex items-center justify-between gap-2 border-b border-white/10 bg-[#08101C]/95 px-3 py-1 text-[11px] text-slate-300 sm:px-4 lg:px-6"
+        >
+          <p className="min-w-0 truncate">
+            {modeToggle?.mode === "citizen" ? (
+              <>
+                <strong className="text-sky">Public SEF Scorecard</strong> (DILG FDP Form 11 &amp;{" "}
+                <strong className="text-slate-100">RA 7160 Secs. 98–100</strong>) · Same verified BLGF LIFT public records.
+              </>
+            ) : (
+              <>
+                <strong className="text-teal">DILG Proactive SEF Technical Assistance &amp; SEFIP Coaching Protocol (SEF-TAP)</strong> · Unspent SEF stays with the LGU{" "}
+                <strong className="text-slate-100">(RA 7160 Sec. 272)</strong> · JC No. 01, s. 2025 / SEFIP ·{" "}
+                <strong className="text-slate-100">RA 11292</strong> · Advisory only — human review mandatory.
+              </>
+            )}
+          </p>
+          <button
+            type="button"
+            onClick={() => setMandateOpen(false)}
+            aria-label="Dismiss policy mandate strip"
+            className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+          >
+            <X className="h-3 w-3" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {mobileOpen && (
         <div className="relative z-20 border-b border-white/10 bg-[#0F1A2B] px-4 py-3 text-slate-200 md:hidden">
           <div className="flex flex-col gap-1">
@@ -395,9 +472,8 @@ export function ApplicationShell({
                   onSelectTab(tab.id);
                   setMobileOpen(false);
                 }}
-                className={`rounded-md px-2 py-1.5 text-left text-xs ${
-                  activeTab === tab.id ? "bg-teal/15 font-semibold text-teal" : "text-slate-300"
-                }`}
+                className={`rounded-md px-2 py-1.5 text-left text-xs ${activeTab === tab.id ? "bg-teal/15 font-semibold text-teal" : "text-slate-300"
+                  }`}
               >
                 {tab.step}. {tab.label}
               </button>
@@ -410,117 +486,117 @@ export function ApplicationShell({
       <main
         className={
           isFullBleedMap
-            ? "relative h-[calc(100dvh-58px-60px)] w-full overflow-hidden bg-[#050B16] md:h-[calc(100vh-58px)]"
-            : "relative z-10 mx-auto max-w-[1440px] px-3 pb-24 pt-5 sm:px-4 md:py-6 lg:px-8"
+            ? "relative min-h-0 flex-1 w-full overflow-hidden bg-[#050B16] pb-[60px] md:pb-0"
+            : "relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-3 pb-24 pt-5 sm:px-4 md:py-6 lg:px-8"
         }
       >
-          {!isFullBleedMap && showContextTrail && (
-            <div
-              aria-label="Navigation context trail"
-              className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted"
-            >
-              <div className="flex items-center gap-2">
-                {trailItems.map((segment, idx) => (
-                  <React.Fragment key={`${segment}-${idx}`}>
-                    {idx > 0 && <span aria-hidden="true" className="text-slate-600">/</span>}
-                    <span className={idx === trailItems.length - 1 ? "font-medium text-ink" : undefined}>{segment}</span>
-                  </React.Fragment>
-                ))}
-              </div>
-              {canGoBack && onGoBack && (
-                <button
-                  type="button"
-                  onClick={onGoBack}
-                  className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-xs font-medium text-ink hover:border-teal/50 hover:text-teal"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                  Back
-                </button>
-              )}
+        {!isFullBleedMap && showContextTrail && (
+          <div
+            aria-label="Navigation context trail"
+            className="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted"
+          >
+            <div className="flex items-center gap-2">
+              {trailItems.map((segment, idx) => (
+                <React.Fragment key={`${segment}-${idx}`}>
+                  {idx > 0 && <span aria-hidden="true" className="text-slate-600">/</span>}
+                  <span className={idx === trailItems.length - 1 ? "font-medium text-ink" : undefined}>{segment}</span>
+                </React.Fragment>
+              ))}
             </div>
-          )}
-
-          {!isFullBleedMap && printNote && (
-            <div className="mb-3 hidden border-b border-slate-300 pb-2 text-[11px] print:block">
-              <strong>SEF-Guard</strong> · Special Education Fund decision support · printed{" "}
-              {new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" })}
-              <br />
-              {printNote}
-              <br />
-              Sources: BLGF LIFT FY2023 SEF reports, PSA 2023 poverty statistics, DepEd and PSA FLEMMS regional data; RA 7160
-              Secs. 98–100, 235, 272.
-            </div>
-          )}
-          <div className={isFullBleedMap ? "h-full" : undefined}>{children}</div>
-
-          {!isFullBleedMap && (() => {
-            const curr = TABS[currIdx];
-            const prev = currIdx > 0 ? TABS[currIdx - 1] : null;
-            const next = currIdx >= 0 && currIdx < TABS.length - 1 ? TABS[currIdx + 1] : null;
-            if (!curr) return null;
-            return (
-              <section
-                aria-label="Standardized Workflow Navigation"
-                className="glass mt-8 flex flex-wrap items-center justify-between gap-3 p-4 text-xs"
+            {canGoBack && onGoBack && (
+              <button
+                type="button"
+                onClick={onGoBack}
+                className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-xs font-medium text-ink hover:border-teal/50 hover:text-teal"
               >
-                <div>
-                  <div className="kicker">
-                    Step {curr.step} of {TABS.length} · {curr.verb}
-                    {activeTab === "case" ? " · LGU case file" : ""}
-                  </div>
-                  <div className="mt-0.5 font-medium text-ink">
-                    {activeTab === "case" ? "Case File" : curr.label}:{" "}
-                    <span className="font-normal text-ink-muted">
-                      {activeTab === "case" ? "Decision 1 for this LGU: the action, how it was reached, the numbers, and the case your office records" : curr.hint}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {activeTab === "case" && (
-                    <button
-                      type="button"
-                      onClick={() => onSelectTab("triage")}
-                      className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-ink hover:bg-white/10"
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                      Back to Priorities
-                    </button>
-                  )}
-                  {prev && activeTab !== "case" && (
-                    <button
-                      type="button"
-                      onClick={() => onSelectTab(prev.id)}
-                      className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-ink hover:bg-white/10"
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                      Step {prev.step}: {prev.label}
-                    </button>
-                  )}
-                  {next && (
-                    <button
-                      type="button"
-                      onClick={() => onSelectTab(next.id)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal to-sky px-3.5 py-1.5 font-semibold text-canvas shadow-glow hover:brightness-110"
-                    >
-                      Next — Step {next.step}: {next.label}
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              </section>
-            );
-          })()}
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                {backLabel ?? "Back"}
+              </button>
+            )}
+          </div>
+        )}
 
-          {!isFullBleedMap && <footer className="mt-8 border-t border-white/10 pt-4 text-[11px] text-ink-muted">
-            SEF-Guard · Special Education Fund decision support (BLGF LIFT FY2023, PSA 2023 poverty tables, DepEd regional
-            indicators). Tracks are non-punitive prompts for human verification; they never establish corruption, waste or
-            official SGLG compliance.
-          </footer>}
+        {!isFullBleedMap && printNote && (
+          <div className="mb-3 hidden border-b border-slate-300 pb-2 text-[11px] print:block">
+            <strong>SEF-Guard</strong> · Special Education Fund decision support · printed{" "}
+            {new Date().toLocaleDateString("en-PH", { year: "numeric", month: "long", day: "numeric" })}
+            <br />
+            {printNote}
+            <br />
+            Sources: BLGF LIFT FY2023 SEF reports, PSA 2023 poverty statistics, DepEd and PSA FLEMMS regional data; RA 7160
+            Secs. 98–100, 235, 272.
+          </div>
+        )}
+        <div className={isFullBleedMap ? "h-full" : undefined}>{children}</div>
+
+        {!isFullBleedMap && (() => {
+          const curr = TABS[currIdx];
+          const prev = currIdx > 0 ? TABS[currIdx - 1] : null;
+          const next = currIdx >= 0 && currIdx < TABS.length - 1 ? TABS[currIdx + 1] : null;
+          if (!curr) return null;
+          return (
+            <section
+              aria-label="Standardized Workflow Navigation"
+              className="glass mt-8 flex flex-wrap items-center justify-between gap-3 p-4 text-xs"
+            >
+              <div>
+                <div className="kicker">
+                  Step {curr.step} of {TABS.length} · {curr.verb}
+                  {activeTab === "case" ? " · LGU case file" : ""}
+                </div>
+                <div className="mt-0.5 font-medium text-ink">
+                  {activeTab === "case" ? "Case File" : curr.label}:{" "}
+                  <span className="font-normal text-ink-muted">
+                    {activeTab === "case" ? "Decision 1 for this LGU: the action, how it was reached, the numbers, and the case your office records" : curr.hint}
+                  </span>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {activeTab === "case" && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab("lab")}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-ink hover:bg-white/10"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    Back to Region Action Plan
+                  </button>
+                )}
+                {prev && activeTab !== "case" && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab(prev.id)}
+                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-ink hover:bg-white/10"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                    Step {prev.step}: {prev.label}
+                  </button>
+                )}
+                {next && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectTab(next.id)}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-teal to-sky px-3.5 py-1.5 font-semibold text-canvas shadow-glow hover:brightness-110"
+                  >
+                    Next — Step {next.step}: {next.label}
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            </section>
+          );
+        })()}
+
+        {!isFullBleedMap && <footer className="mt-8 border-t border-white/10 pt-4 text-[11px] text-ink-muted">
+          SEF-Guard · Special Education Fund decision support (BLGF LIFT FY2023, PSA 2023 poverty tables, DepEd regional
+          indicators). Tracks are non-punitive prompts for human verification; they never establish corruption, waste or
+          official SGLG compliance.
+        </footer>}
       </main>
-      {/* Phones: the four steps as a bottom tab bar */}
+      {/* Phones: workflow steps as a bottom tab bar */}
       <nav
         aria-label="Steps"
-        className="fixed inset-x-0 bottom-0 z-40 grid h-[60px] grid-cols-4 border-t border-white/10 bg-[#0B1320]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className={`fixed inset-x-0 bottom-0 z-40 grid h-[60px] ${TABS.length === 2 ? "grid-cols-2" : "grid-cols-4"} border-t border-white/10 bg-[#0B1320]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden`}
       >
         {TABS.map((tab) => {
           const on = stepTab === tab.id;
@@ -533,9 +609,8 @@ export function ApplicationShell({
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${on ? "text-teal" : "text-slate-400"}`}
             >
               <span
-                className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${
-                  on ? "bg-teal text-canvas shadow-glow" : "bg-white/5 ring-1 ring-white/10"
-                }`}
+                className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${on ? "bg-teal text-canvas shadow-glow" : "bg-white/5 ring-1 ring-white/10"
+                  }`}
               >
                 {tab.step}
               </span>

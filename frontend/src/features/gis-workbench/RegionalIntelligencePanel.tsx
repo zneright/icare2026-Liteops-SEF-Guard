@@ -5,12 +5,12 @@
  * Strictly non-punitive and regional-grain safe.
  */
 
-import { Download, ExternalLink, Globe2, ShieldCheck } from "lucide-react";
+import { ArrowRight, Download, ExternalLink, Globe2, ShieldCheck } from "lucide-react";
 import { api } from "../../lib/api";
 import { DECISION_META, DECISION_ORDER } from "../../lib/decisions";
 import { formatCount, formatPct, formatPhpCompact } from "../../lib/format";
 import { getExecutionSeverity, getSeverity5Step, METRIC_BREAKS } from "../../lib/severityScale";
-import type { DecisionId, RegionalItem, TrackId } from "../../types/api";
+import type { DecisionId, RegionalItem, TaBucketId, TrackId } from "../../types/api";
 
 export interface RegionalRecommendation {
   badge: string;
@@ -48,7 +48,7 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
       headline: "Significant Unspent SEF Backlog for Joint Diagnostic Clinics",
       rationale: `${region.region} shows ${formatPct(exec)} aggregate FY2023 execution, ${formatPhpCompact(unspent)} net unspent proxy, and ${formatCount(lagCount)} LGUs below 50% execution.`,
       recommendedAction:
-        "Deploy 60–90-day Joint DepEd–DILG–DBM Diagnostic Clinics to review LSB planning bottlenecks, procurement timelines, and carryover obligations.",
+        "Launch a quarterly DILG LGCDD + DepEd TA coaching sprint to review LSB planning bottlenecks, procurement timelines, and carryover obligations.",
     };
   }
 
@@ -66,6 +66,7 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
 export function RegionalIntelligencePanel({
   region,
   decisionCounts,
+  regionBuckets,
   execThreshold,
   onClearRegion,
   onOpenRegionalDss,
@@ -74,6 +75,7 @@ export function RegionalIntelligencePanel({
   region: RegionalItem;
   /** Decision 1 action counts for the region's LGUs (from /api/dss/decision-flow). */
   decisionCounts?: Record<DecisionId, number> | null;
+  regionBuckets?: Record<TaBucketId, number> | null;
   trackCounts?: Record<TrackId, number> | null;
   execThreshold: number;
   onClearRegion: () => void;
@@ -97,6 +99,11 @@ export function RegionalIntelligencePanel({
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="font-serif text-sm font-bold text-white">{region.region}</span>
+            {region.region === "Region XI" && (
+              <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-200">
+                Pilot Demo Region (switch any of 17 regions)
+              </span>
+            )}
             <span className={`rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase ${rec.badgeClass}`}>
               {rec.badge}
             </span>
@@ -104,6 +111,48 @@ export function RegionalIntelligencePanel({
           <div className="mt-0.5 text-[11px] text-slate-300">
             {formatCount(region.sef_fy2023.reporting_lgus)} reporting LGUs · FY2023 SEF &amp; Regional Context
           </div>
+          {regionBuckets && (() => {
+            const totalLgus = region.sef_fy2023.reporting_lgus;
+            const deployPct = totalLgus > 0 ? ((regionBuckets.deploy_ta / totalLgus) * 100).toFixed(1) : "0.0";
+            return (
+              <div
+                aria-label="4-step regional triage funnel"
+                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-[#0B1320]/90 p-1.5 text-[10px]"
+              >
+                <div className="rounded border border-slate-700/80 bg-slate-900/70 px-1.5 py-1">
+                  <div className="text-[9px] uppercase tracking-wider text-slate-400">1. Total LGUs</div>
+                  <div className="font-bold tabular-nums text-white">{formatCount(totalLgus)} LGUs</div>
+                </div>
+                <div className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-1">
+                  <div className="text-[9px] uppercase tracking-wider text-emerald-300">2. Routine Monitoring</div>
+                  <div className="font-bold tabular-nums text-emerald-100">{regionBuckets.routine_monitoring} Performing</div>
+                </div>
+                <div className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-1">
+                  <div className="text-[9px] uppercase tracking-wider text-sky-300">3. Verify / Fix Reporting</div>
+                  <div className="font-bold tabular-nums text-sky-100">{regionBuckets.verify_reporting} Don&apos;t Misclassify</div>
+                </div>
+                <div className="rounded border border-rose-400/50 bg-rose-500/15 px-1.5 py-1">
+                  <div className="text-[9px] uppercase tracking-wider text-rose-300">4. Priority Coaching</div>
+                  <div className="font-bold tabular-nums text-rose-100">
+                    {regionBuckets.deploy_ta} LGUs ({deployPct}% · {formatPhpCompact(region.sef_fy2023.net_unspent_sef_proxy_php)} reg. unspent)
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+          {regionBuckets && (
+            <div className="mt-1.5 flex flex-wrap gap-1" aria-label="DILG operational routing buckets">
+              <span className="rounded border border-rose-400/40 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200">
+                {regionBuckets.deploy_ta} Deploy LGCDD Coaching
+              </span>
+              <span className="rounded border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-200">
+                {regionBuckets.verify_reporting} Verify &amp; Fix Reporting
+              </span>
+              <span className="rounded border border-emerald-400/40 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-200">
+                {regionBuckets.routine_monitoring} Routine Monitoring
+              </span>
+            </div>
+          )}
           {decisionCounts && (
             <div className="mt-1.5 flex flex-wrap gap-1" aria-label="Decision 1 actions in this region">
               {DECISION_ORDER.map((d) => {
@@ -214,7 +263,7 @@ export function RegionalIntelligencePanel({
         </p>
       </div>
 
-      {/* Action Buttons: Direct Regional DSS + Real Binary PDF */}
+      {/* Action Buttons: Direct Regional Action Plan + Real Binary PDF */}
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
         {onOpenRegionalDss && (
           <button
@@ -223,11 +272,12 @@ export function RegionalIntelligencePanel({
             className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-teal-400/60 bg-teal-600 px-2.5 py-1.5 text-[10px] font-semibold text-white hover:bg-teal-500"
           >
             <Globe2 className="h-3 w-3" aria-hidden="true" />
-            Open Region in Triage Queue
+            Open {region.region} TA Action Plan
+            <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </button>
         )}
         <a
-          href={api.getRegionPdfUrl(region.region, execThreshold)}
+          href={api.regionPlanPdfUrl(region.region, execThreshold)}
           download
           className="inline-flex items-center justify-center gap-1 rounded border border-amber-400/60 bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/25"
         >

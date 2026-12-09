@@ -754,6 +754,7 @@ export interface RegionDecisionRow {
   region: string;
   lgus: number;
   counts: Record<DecisionId, number>;
+  buckets?: Record<TaBucketId, number>;
   clinic_unspent_php: number;
   /** This region's share of the national clinic budget. */
   clinic_share: number;
@@ -1011,6 +1012,63 @@ export interface GeoProvincesResponse {
   features: Array<{ type: "Feature"; properties: GeoProvinceProps; geometry: { type: string; coordinates: unknown } }>;
 }
 
+export type TaBucketId = "deploy_ta" | "verify_reporting" | "routine_monitoring";
+
+export interface SavedDecision {
+  lgu_id: string;
+  region: string;
+  status: "approve" | "change" | "skip";
+  override_action: DecisionId | null;
+  rationale: string;
+  reviewer_role: string;
+  exec_threshold_pct: number;
+  ga_threshold_pct: number;
+  updated_at: string;
+}
+
+export interface DecisionUpsertRequest {
+  status: "approve" | "change" | "skip";
+  override_action?: DecisionId | null;
+  rationale?: string;
+  reviewer_role?: string;
+  exec_threshold_pct?: number;
+  ga_threshold_pct?: number;
+}
+
+export interface CapacitySummary {
+  capacity_days_budget: number;
+  allocated_priority_ta_days?: number;
+  is_constrained: boolean;
+  priority_ta_person_days_total: number;
+  team_person_days_total: number;
+  wave_1_lgus: number;
+  wave_2_lgus: number;
+  wave_1_person_days: number;
+  wave_1_unspent_php: number;
+  wave_1_share_of_priority_unspent_pct: number;
+  wave_1_share_of_region_unspent_pct: number;
+}
+
+export interface BucketSummary {
+  id: TaBucketId;
+  label: string;
+  title: string;
+  subtitle: string;
+  lgus: number;
+  unspent_php: number;
+  share_of_region_unspent_pct: number;
+  person_days: number;
+}
+
+export interface DecisionReadiness {
+  must_review_decided: number;
+  must_review_total: number;
+  quick_review_decided: number;
+  quick_review_total: number;
+  total_decided: number;
+  total_actionable: number;
+}
+
 /** One LGU in a region plan (most needed first). */
 export interface RegionPlanRow {
   rank: number;
@@ -1019,12 +1077,14 @@ export interface RegionPlanRow {
   lgu_type: string;
   province: string;
   decision: DecisionId;
+  ta_bucket?: TaBucketId;
   action: string;
   plain: string;
   review: "must_review" | "quick_review" | "skip";
   review_label: string;
   review_check: string;
   clinic_order: number | null;
+  wave?: "wave_1" | "wave_2" | null;
   urgent: boolean;
   chronic: boolean;
   years_below: number | null;
@@ -1047,6 +1107,7 @@ export interface RegionPlanRow {
   success_target: string;
   mentor: string | null;
   first_check: string | null;
+  saved_decision?: SavedDecision | null;
 }
 
 export interface RegionPlanResponse {
@@ -1071,8 +1132,12 @@ export interface RegionPlanResponse {
     top3_unspent_share_pct: number;
   };
   clinic_basis: string;
+  bucket_counts?: Record<TaBucketId, BucketSummary>;
+  capacity_summary?: CapacitySummary;
+  decision_readiness?: DecisionReadiness;
   by_decision: {
     id: DecisionId;
+    ta_bucket?: TaBucketId;
     label: string;
     lgus: number;
     urgent: number;
@@ -1087,5 +1152,6 @@ export interface RegionPlanResponse {
   findings: string[];
   review_levels: Record<string, string>;
   rows: RegionPlanRow[];
+  lgus?: RegionPlanRow[];
   caveats: string[];
 }

@@ -22,8 +22,7 @@ from backend.schemas.models import (
 )
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
 from backend.services.dss_engine import build_lgu_dss, build_region_dss
-from backend.dss.rulebook import load_rulebook
-from backend.dss.triage import triage_all
+from backend.dss.rulebook import load_rulebook, triage_all
 from backend.services.pdf_report import render_lgu_report, render_region_report
 
 
@@ -189,29 +188,11 @@ def download_lgu_dss_pdf(
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     if dss is None:
         raise HTTPException(status_code=404, detail=f"LGU identifier not found: {lgu_id}")
-    cases = request.app.state.cases.list(lgu_id=dss.get("triage", {}).get("lgu_id", lgu_id))
-    active = [c for c in cases if c["status"] not in ("resolved", "validated")]
     record = _store(request).get_lgu_record(dss["target_id"]) or {}
-    pdf_bytes = render_lgu_report(dss, record, (active or cases or [None])[0], load_rulebook()["safeguards"])
+    pdf_bytes = render_lgu_report(dss, record, None, load_rulebook()["safeguards"])
     fname = f"SEF-Guard_LGU_Action_Plan_{_safe_filename(dss['target_name'])}.pdf"
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
         headers={"Content-Disposition": f'attachment; filename="{fname}"'},
     )
-
-
-@router.get("/dss/lgu/{lgu_id:path}")
-def get_lgu_dss(
-    request: Request,
-    lgu_id: str,
-    exec_threshold_pct: float = Query(default=50.0, ge=0.0, le=200.0),
-    ga_threshold_pct: float = Query(default=95.0, ge=0.0, le=100.0),
-) -> dict:
-    try:
-        dss = build_lgu_dss(_store(request), lgu_id, exec_threshold_pct, ga_threshold_pct)
-    except ArtifactsNotReadyError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-    if dss is None:
-        raise HTTPException(status_code=404, detail=f"LGU identifier not found: {lgu_id}")
-    return dss

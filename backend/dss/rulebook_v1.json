@@ -32,7 +32,7 @@
     "hold_clinic": {
       "order": 2,
       "label": "Hold clinic",
-      "verb": "Check timing first, then a non-punitive SEF Help Clinic or peer mentoring",
+      "verb": "Check timing first, then non-punitive LGCDD Technical Assistance & SEFIP Coaching (1 Quarter) or peer mentoring",
       "severity": "high",
       "description": "Reported cash execution is below the active cutoff. Urgent when the unspent proxy is large or execution has been below the cutoff in every recent year."
     },
@@ -62,58 +62,58 @@
   },
   "options": {
     "verify_filing": {
-      "title": "Reconcile the FY2023 LIFT SEF filing",
-      "lead_office": "BLGF Regional Office with the City/Municipal Treasurer and DILG Field Officer",
-      "legal_basis": "RA 7160 Sec. 272; JC No. 01, s. 2025 Sec. 8 (Full Disclosure Policy posting)",
+      "title": "Verify BLGF LIFT SEF filing with Treasurer and DILG C/MLGOO",
+      "lead_office": "BLGF Regional Office, LGU Treasurer and DILG C/MLGOO",
+      "legal_basis": "RA 7160 Sec. 272; DepEd-DBM-DILG-DOF JC No. 01, s. 2025 Sec. 8 (FDP Form 11)",
       "duration_days": 15,
       "effort_person_days": 2,
-      "verification_doc": "Signed FY2023 SRE and SEF utilization report (JC 2025 Annex D)",
-      "description": "Confirm whether expenditures were actually PHP 0 or simply not filed, then correct the record."
+      "verification_doc": "Signed FY2023 SRE/LIFT filing and DILG FDP Form 11 utilization report",
+      "description": "Confirm whether expenditures were actually PHP 0 or delayed in filing before deploying regional coaching."
     },
     "joint_clinic": {
-      "title": "SEF Help Clinic: joint DepEd-DILG-DBM session with the Local School Board (90 days)",
-      "lead_office": "DepEd Schools Division Office, DILG and the Local School Board",
-      "legal_basis": "RA 7160 Secs. 98-100; DepEd-DBM-DILG-DOF JC No. 01, s. 2025; RA 12009",
+      "title": "LGCDD Technical Assistance & SEFIP Coaching (1 Quarter) — SEF-TAP",
+      "lead_office": "DILG Regional Office (LGCDD Focal Person), C/MLGOO, Local School Board & DepEd Division counterpart",
+      "legal_basis": "RA 7160 Secs. 98-100, 235 & 272; DepEd-DBM-DILG-DOF JC No. 01, s. 2025 (Omnibus Guidelines on the Use of the SEF, Sec. 8 & Annex E); RA 11292 Secs. 5(a), 7(a), 7(e); RA 12009 (2024); DILG FDP Form 11",
       "duration_days": 90,
       "effort_person_days": 10,
-      "verification_doc": "Approved LSB SEF budget, Annual Procurement Plan and clinic minutes",
-      "description": "Diagnose LSB budget approval timing, BAC procurement hurdles and planned multi-year accumulation, without presuming fault."
+      "verification_doc": "Approved LSB SEF Budget, 6-year SEFIP alignment (JC No. 01, s. 2025), RA 12009 APP, DILG FDP Form 11 & Terminal Coaching Report",
+      "description": "Proactive DILG Technical Assistance & SEFIP Coaching Protocol (SEF-TAP) shift from reactive LGU letter-requests to targeted, cluster-fair coaching for the Local School Board on allowable SEF uses, 6-year SEFIP planning, continuing appropriations (JC No. 01, s. 2025), and RA 12009 procurement without presuming fault."
     },
     "peer_mentoring": {
-      "title": "Pair the LSB with a high-executing peer LGU",
-      "lead_office": "DILG Regional Office and DepEd Schools Division Superintendent",
-      "legal_basis": "RA 11292 (SGLG Act); DepEd-DBM-DILG-DOF JC No. 01, s. 2025",
+      "title": "DILG-facilitated Peer Mentoring with same-cluster peer LGU (60-day cycle)",
+      "lead_office": "DILG Regional Office (LGCDD), C/MLGOO and DepEd Schools Division Office",
+      "legal_basis": "RA 11292 (SGLG Act); DepEd-DBM-DILG-DOF JC No. 01, s. 2025; RA 7160 Sec. 272",
       "duration_days": 60,
       "effort_person_days": 4,
-      "verification_doc": "Peer learning session notes and next-FY LSB budget calendar",
-      "description": "A lighter alternative to a full clinic: copy the budgeting and procurement calendar of a peer in the same poverty cluster."
+      "verification_doc": "Peer coaching session minutes and next-FY LSB budget/procurement calendar",
+      "description": "Lighter coaching match pairing the Local School Board with a high-executing LGU in the same RA 11292 / PSA 2023 poverty cluster."
     },
     "confirm_timing": {
-      "title": "Confirm late payment from the SEF books, then close",
-      "lead_office": "LGU Treasurer and Budget Officer with the DepEd Schools Division Office",
-      "legal_basis": "RA 7160 Sec. 322; JC No. 01, s. 2025 Sec. 8 and Annex E",
+      "title": "Confirm late payment or continuing appropriation from LGU books, then close",
+      "lead_office": "LGU Treasurer and Budget Officer with DILG C/MLGOO & DepEd Division counterpart",
+      "legal_basis": "RA 7160 Sec. 322; DepEd-DBM-DILG-DOF JC No. 01, s. 2025 Sec. 8 and Annex E",
       "duration_days": 15,
       "effort_person_days": 1,
-      "verification_doc": "Year-end SEF utilization report and the SEF budget form's continuing-appropriation and unexpended-balance lines",
-      "description": "The next year's spending covers most of the gap, so this looks like late payment. Check the SEF books; close the case if they agree, open a clinic if they do not."
+      "verification_doc": "Year-end DILG FDP Form 11 utilization report and LSB Continuing Appropriation lines",
+      "description": "Next-year spending covers most of the gap, suggesting timing or legal carryover. Verify against the LGU's own SEF books before closing or opening a coaching sprint."
     },
     "reporting_reconciliation": {
-      "title": "Disaggregate General Administration into school-level categories",
-      "lead_office": "Local Budget Officer and Accountant with the DILG Field Officer",
-      "legal_basis": "DepEd-DBM-DILG-DOF JC No. 01, s. 2025; BLGF SRE reporting guidelines",
+      "title": "Reconcile General Administration lump-sum into school-level eSRE/LIFT lines",
+      "lead_office": "LGU Budget Officer and Accountant with DILG C/MLGOO and BLGF Regional desk",
+      "legal_basis": "DepEd-DBM-DILG-DOF JC No. 01, s. 2025; DILG FDP Form 11; BLGF SRE guidelines",
       "duration_days": 30,
       "effort_person_days": 3,
-      "verification_doc": "Itemized SEF utilization report and Statement of Appropriations, Allotments and Obligations",
-      "description": "Separate repairs, materials and allowances that were booked as lump-sum General Administration."
+      "verification_doc": "Itemized DILG FDP Form 11 SEF utilization report and SAAOB object breakdown",
+      "description": "Reporting-granularity fix: separate repairs, learning materials and teacher support allowances currently lumped under General Administration."
     },
     "routine_monitoring": {
-      "title": "Routine quarterly monitoring",
-      "lead_office": "Local School Board and DepEd Schools Division Office",
-      "legal_basis": "JC No. 01, s. 2025 Sec. 8 (Full Disclosure Policy posting)",
+      "title": "Routine quarterly monitoring (respect local autonomy)",
+      "lead_office": "Local School Board with DILG C/MLGOO quarterly FDP Form 11 review",
+      "legal_basis": "RA 7160 Sec. 272; DepEd-DBM-DILG-DOF JC No. 01, s. 2025 Sec. 8",
       "duration_days": 90,
       "effort_person_days": 0.5,
-      "verification_doc": "Quarterly SEF utilization reports",
-      "description": "No intervention now; review the next quarterly report."
+      "verification_doc": "Quarterly DILG FDP Form 11 SEF utilization posting",
+      "description": "No external coaching needed; preserve Local School Board autonomy and review next quarterly posting."
     }
   },
   "track_options": {

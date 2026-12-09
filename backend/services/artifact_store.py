@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -83,6 +84,60 @@ class ArtifactStore:
             "artifact_count": len(REQUIRED_ARTIFACTS),
             "analytical_artifact_hashes": prov["analytical_artifact_hashes_sha256"],
             "world_bank_disclosure_status": prov["world_bank_disclosure_status"],
+        }
+
+    def get_provenance_integrity(self) -> dict[str, Any]:
+        """Compute live canonical SHA-256 checksums for processed artifacts against source_provenance.json."""
+        self._require_loaded()
+        prov = self._cache["source_provenance.json"]
+        recorded_hashes: dict[str, str] = prov.get("analytical_artifact_hashes_sha256", {})
+
+        candidate_files = list(REQUIRED_ARTIFACTS)
+        for opt_name in ("sef_geo_lgus.json", "sef_geo_provinces.json"):
+            if (self.processed_dir / opt_name).exists() and opt_name not in candidate_files:
+                candidate_files.append(opt_name)
+
+        processed_files: list[dict[str, Any]] = []
+        for fname in candidate_files:
+            fp = self.processed_dir / fname
+            exists = fp.exists()
+            raw = fp.read_bytes() if exists else b""
+            sha256_canonical = hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest() if exists else None
+            recorded = recorded_hashes.get(fname)
+            matches_manifest = (sha256_canonical == recorded) if (recorded and sha256_canonical) else None
+            processed_files.append(
+                {
+                    "filename": fname,
+                    "exists": exists,
+                    "size_bytes": len(raw),
+                    "sha256": sha256_canonical,
+                    "recorded_sha256": recorded,
+                    "matches_manifest": matches_manifest,
+                }
+            )
+
+        geo_source: dict[str, Any] | None = None
+        geo_path = self.processed_dir / "sef_geo_lgus.json"
+        if geo_path.exists():
+            try:
+                geo_raw = json.loads(geo_path.read_text(encoding="utf-8"))
+                src = geo_raw.get("source") or {}
+                geo_source = {
+                    "repository": src.get("repository"),
+                    "commit": src.get("commit"),
+                    "license": src.get("license"),
+                }
+            except (OSError, ValueError):
+                geo_source = None
+
+        return {
+            "pipeline_version": prov.get("pipeline_version"),
+            "all_manifest_hashes_verified": all(
+                item["matches_manifest"] is True for item in processed_files if item["recorded_sha256"]
+            ),
+            "processed_files": processed_files,
+            "source_checksums_sha256": prov.get("source_checksums_sha256", {}),
+            "geo_source": geo_source,
         }
 
     def get_overview(self) -> dict[str, Any]:

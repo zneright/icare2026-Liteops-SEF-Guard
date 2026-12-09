@@ -358,7 +358,7 @@ def hold_clinic_timing_summary(
     records: list[dict[str, Any]], exec_threshold_pct: float, ga_threshold_pct: float
 ) -> dict[str, Any]:
     """How much of the Hold-clinic track each timing verdict explains."""
-    from backend.dss.triage import triage_record  # local import: triage does not depend on this module
+    from backend.dss.rulebook import triage_record  # local import: rulebook may import timing helpers
 
     out = {v: {"lgus": 0, "net_unspent_php": 0.0} for v in VERDICT_TEXT}
     for r in records:

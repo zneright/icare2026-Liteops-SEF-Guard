@@ -20,6 +20,7 @@ import type {
   DecisionId,
   PlanQueryParams,
   RegionalContextResponse,
+  TaBucketId,
   TrackId,
   TriageListResponse,
 } from "../../types/api";
@@ -28,8 +29,8 @@ import { ErrorState, LoadingSkeleton } from "../../components/ui/Primitives";
 import { GIS_METRICS, type GisMetricId } from "./gisMetrics";
 import { useRegionLayer, type MapColorScheme, type MapHeightMode } from "./regionLayer";
 import { RegionalIntelligencePanel } from "./RegionalIntelligencePanel";
-import { TerrainLguMap, type Basemap, type HeightBy } from "./TerrainLguMap";
-import { DECISION_META, DECISION_ORDER } from "../../lib/decisions";
+import { TerrainLguMap, type Basemap, type GuideCameraPreset, type HeightBy } from "./TerrainLguMap";
+import { DECISION_META, DECISION_ORDER, decisionOf } from "../../lib/decisions";
 import type { TourCameraTarget } from "./mapCamera";
 import { markBoot } from "../../lib/boot";
 import { useIsMobile } from "../../lib/useIsMobile";
@@ -134,8 +135,8 @@ function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             aria-pressed={value === o.value}
             className={`flex-1 rounded-full px-2 py-1 text-[11px] font-semibold transition-all duration-300 ${value === o.value
-                ? "bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-[0_0_14px_rgba(45,212,191,0.4)]"
-                : "text-slate-300 hover:text-white"
+              ? "bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-[0_0_14px_rgba(45,212,191,0.4)]"
+              : "text-slate-300 hover:text-white"
               }`}
           >
             {o.label}
@@ -168,6 +169,7 @@ export function GisDssWorkbenchView({
   onChangeExecThreshold: setExecThreshold,
   onChangeGaThreshold: setGaThreshold,
   guideCamera = null,
+  guideCameraPreset = null,
   role = "all",
   region,
   onChangeRegion: setRegion,
@@ -185,6 +187,7 @@ export function GisDssWorkbenchView({
   role?: RoleId;
   /** Camera target from the guided tour; the map flies there while the stop is shown. */
   guideCamera?: TourCameraTarget | null;
+  guideCameraPreset?: GuideCameraPreset | null;
   /** Shared rule settings: the same cutoffs drive every step. */
   execThreshold: number;
   gaThreshold: number;
@@ -290,11 +293,21 @@ export function GisDssWorkbenchView({
       setPlanIds(null);
       return;
     }
+    if (!region) {
+      setPlanIds(
+        geo
+          ? new Set(geo.points.filter((p) => decisionOf(p) === "joint_clinic").map((p) => p.lgu_id))
+          : null
+      );
+      return;
+    }
     let cancelled = false;
     api
-      .getClinicPlan({ ...overlayPlan, exec_threshold_pct: execThreshold, ga_threshold_pct: gaThreshold })
+      .getRegionPlan(region, execThreshold, gaThreshold)
       .then((plan) => {
-        if (!cancelled) setPlanIds(new Set(plan.selected.map((s) => s.lgu_id)));
+        if (!cancelled) {
+          setPlanIds(new Set(plan.rows.filter((r) => r.decision === "joint_clinic").map((r) => r.lgu_id)));
+        }
       })
       .catch(() => {
         if (!cancelled) setPlanIds(null);
@@ -302,8 +315,7 @@ export function GisDssWorkbenchView({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [planOverlay, execThreshold, gaThreshold, JSON.stringify(overlayPlan)]);
+  }, [planOverlay, region, execThreshold, gaThreshold, geo]);
 
   const [decisionFlow, setDecisionFlow] = useState<DecisionFlow | null>(null);
   useEffect(() => {
@@ -340,6 +352,20 @@ export function GisDssWorkbenchView({
     return c;
   })();
 
+  const regionBuckets: Record<TaBucketId, number> | null = (() => {
+    if (!region) return null;
+    const fromFlow = decisionFlow?.regions?.find((r) => r.region === region)?.buckets;
+    if (fromFlow) return fromFlow;
+    if (!regionDecisionCounts) return null;
+    return {
+      deploy_ta: (regionDecisionCounts.joint_clinic ?? 0) + (regionDecisionCounts.peer_mentoring ?? 0),
+      verify_reporting:
+        (regionDecisionCounts.verify_filing ?? 0) +
+        (regionDecisionCounts.confirm_timing ?? 0) +
+        (regionDecisionCounts.reporting_reconciliation ?? 0),
+      routine_monitoring: regionDecisionCounts.routine_monitoring ?? 0,
+    };
+  })();
   const useTerrain = mapLevel === "lgu" && !!geo && geo.match_report.level === "lgu";
   const [bandFilter, setBandFilter] = useState<number | null>(null);
   useEffect(() => setBandFilter(null), [metricId, colorScheme]);
@@ -467,6 +493,7 @@ export function GisDssWorkbenchView({
       <div className="sef-level-3d absolute inset-0">
         <TerrainLguMap
           tourCamera={guideCamera}
+          guideCameraPreset={guideCameraPreset}
           points={geo?.points ?? []}
           provinces={provinces}
           heightBy={heightBy}
@@ -494,8 +521,8 @@ export function GisDssWorkbenchView({
           aria-label="Analysis Criteria and Filter HUD"
           aria-hidden={!effectiveLeftOpen}
           className={`max-h-[62dvh] w-full origin-bottom md:max-h-[calc(100vh-195px)] md:w-[340px] md:origin-top-left overflow-y-auto rounded-2xl border bg-[#0B1320]/94 p-4 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${SLIM_SCROLLBAR} ${idleBorder} ${effectiveLeftOpen
-              ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
-              : "pointer-events-none invisible -translate-x-8 scale-95 opacity-0 blur-sm"
+            ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
+            : "pointer-events-none invisible -translate-x-8 scale-95 opacity-0 blur-sm"
             }`}
         >
           <div key={String(effectiveLeftOpen)} className="space-y-4">
@@ -579,19 +606,18 @@ export function GisDssWorkbenchView({
                     />
                   </div>
                   {ROLE_CAN.planClinics(role) && (
-                  <button
-                    type="button"
-                    aria-pressed={planOverlay}
-                    onClick={() => setPlanOverlay((v) => !v)}
-                    className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition-all ${
-                      planOverlay
+                    <button
+                      type="button"
+                      aria-pressed={planOverlay}
+                      onClick={() => setPlanOverlay((v) => !v)}
+                      className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition-all ${planOverlay
                         ? "border-coral/60 bg-coral/15 font-semibold text-white"
                         : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-white/30"
-                    }`}
-                  >
-                    <span>Show only the clinic plan{overlayPlan.clinics ? ` (${overlayPlan.clinics})` : ""}</span>
-                    <span className="text-[10px] text-slate-400">{planIds ? `${planIds.size} LGUs` : "off"}</span>
-                  </button>
+                        }`}
+                    >
+                      <span>Show only the clinic plan{overlayPlan.clinics ? ` (${overlayPlan.clinics})` : ""}</span>
+                      <span className="text-[10px] text-slate-400">{planIds ? `${planIds.size} LGUs` : "off"}</span>
+                    </button>
                   )}
                   <div aria-label="Interactive Map Color-Coding Legend" className="rounded-xl border border-white/10 bg-black/20 p-2.5">
                     <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -604,9 +630,8 @@ export function GisDssWorkbenchView({
                           type="button"
                           onClick={() => setTrackFilter(trackFilter === t ? "" : t)}
                           aria-pressed={trackFilter === t}
-                          className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-left hover:bg-white/5 ${
-                            trackFilter === t ? "bg-white/10 text-white" : "text-slate-300"
-                          }`}
+                          className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-left hover:bg-white/5 ${trackFilter === t ? "bg-white/10 text-white" : "text-slate-300"
+                            }`}
                         >
                           <span className="h-2.5 w-2.5 rounded-sm" style={{ background: DECISION_META[t].hex, boxShadow: `0 0 8px ${DECISION_META[t].hex}` }} />
                           {DECISION_META[t].short}
@@ -620,228 +645,227 @@ export function GisDssWorkbenchView({
                 </div>
               )}
               {mapLevel === "region" && (
-              <>
-              <div className="grid grid-cols-1 gap-1.5">
-                {(Object.keys(GIS_METRICS) as GisMetricId[]).map((id) => {
-                  const active = metricId === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setMetricId(id)}
-                      className={`group relative flex items-center justify-between overflow-hidden rounded-xl border px-3 py-2 text-left text-xs transition-all duration-300 ${active
-                          ? "border-teal-300/70 bg-gradient-to-r from-teal-500/30 to-emerald-500/10 font-semibold text-white shadow-[0_0_20px_rgba(20,184,166,0.25)]"
-                          : "border-white/10 bg-white/[0.03] text-slate-200 hover:-translate-y-px hover:border-white/30 hover:bg-white/[0.07]"
-                        }`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`absolute inset-y-0 left-0 w-1 transition-all duration-300 ${active ? "bg-teal-300" : "bg-transparent group-hover:bg-white/30"
-                          }`}
-                      />
-                      <span className="pl-1">{GIS_METRICS[id].shortLabel}</span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] ${active ? "bg-teal-300/25 text-teal-50" : "bg-white/5 text-slate-400"
-                          }`}
-                      >
-                        {GIS_METRICS[id].period}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="grid grid-cols-2 gap-2.5 pt-1">
-                <Segmented<MapColorScheme>
-                  label="Colors"
-                  value={colorScheme}
-                  onChange={setColorScheme}
-                  options={[
-                    { value: "policy_tiers", label: "Tiers" },
-                    { value: "analytical_5step", label: "5-step" },
-                  ]}
-                />
-                <Segmented<MapHeightMode>
-                  label="3D height"
-                  value={heightMode}
-                  onChange={setHeightMode}
-                  options={[
-                    { value: "fiscal_scale", label: "SEF ₱" },
-                    { value: "lag_count", label: "Clinics" },
-                  ]}
-                />
-              </div>
-
-              {regionLayer && (
-                <div aria-label="Region colour legend" className="rounded-xl border border-white/10 bg-black/20 p-2.5">
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-                    <span>{regionLayer.title}</span>
-                    {bandFilter !== null && (
-                      <button type="button" onClick={() => setBandFilter(null)} className="normal-case text-teal-300 hover:underline">
-                        Show all
-                      </button>
-                    )}
-                  </div>
-                  <div className="mt-2 flex h-1.5 overflow-hidden rounded-full">
-                    {regionLayer.bands.map((b) => (
-                      <span
-                        key={b.label}
-                        className="h-full flex-1"
-                        style={{ background: b.color, opacity: bandFilter === null || bandFilter === b.index ? 1 : 0.25 }}
-                      />
-                    ))}
-                  </div>
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {regionLayer.bands.map((b) => {
-                      const on = bandFilter === b.index;
+                <>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    {(Object.keys(GIS_METRICS) as GisMetricId[]).map((id) => {
+                      const active = metricId === id;
                       return (
                         <button
-                          key={b.label}
+                          key={id}
                           type="button"
-                          aria-pressed={on}
-                          onClick={() => setBandFilter(on ? null : b.index)}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors ${
-                            on ? "border-white bg-white/15 text-white" : "border-white/10 bg-white/5 text-slate-200 hover:border-white/30"
-                          }`}
+                          aria-pressed={active}
+                          onClick={() => setMetricId(id)}
+                          className={`group relative flex items-center justify-between overflow-hidden rounded-xl border px-3 py-2 text-left text-xs transition-all duration-300 ${active
+                            ? "border-teal-300/70 bg-gradient-to-r from-teal-500/30 to-emerald-500/10 font-semibold text-white shadow-[0_0_20px_rgba(20,184,166,0.25)]"
+                            : "border-white/10 bg-white/[0.03] text-slate-200 hover:-translate-y-px hover:border-white/30 hover:bg-white/[0.07]"
+                            }`}
                         >
-                          <span className="h-2 w-2 rounded-full" style={{ background: b.color, boxShadow: `0 0 6px ${b.color}` }} />
-                          {b.label}
-                          <span className="rounded-full bg-black/40 px-1 font-mono text-[9px] text-slate-300">{b.count}</span>
+                          <span
+                            aria-hidden="true"
+                            className={`absolute inset-y-0 left-0 w-1 transition-all duration-300 ${active ? "bg-teal-300" : "bg-transparent group-hover:bg-white/30"
+                              }`}
+                          />
+                          <span className="pl-1">{GIS_METRICS[id].shortLabel}</span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] ${active ? "bg-teal-300/25 text-teal-50" : "bg-white/5 text-slate-400"
+                              }`}
+                          >
+                            {GIS_METRICS[id].period}
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                  <div className="mt-1.5 text-[10px] text-slate-500">Height = {regionLayer.heightLabel} · tap a band to isolate it</div>
-                </div>
-              )}
 
-              {activeMetric.isFlemms2024 && (
-                <div className="rounded-xl border border-sky-400/30 bg-sky-950/50 p-2.5 text-[11px] leading-relaxed text-sky-200">
-                  <strong>2024 FLEMMS:</strong> new PSA method — don&apos;t read it as a 2019→2024 trend or assign it
-                  to LGUs.
-                </div>
-              )}
-              {activeMetric.isRegionalEducation && !activeMetric.isFlemms2024 && (
-                <div className="rounded-xl border border-amber-400/30 bg-amber-950/40 p-2.5 text-[11px] leading-relaxed text-amber-200">
-                  <strong>Regional data:</strong> education metrics describe regions, never single LGUs.
-                </div>
-              )}
-              </>
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <Segmented<MapColorScheme>
+                      label="Colors"
+                      value={colorScheme}
+                      onChange={setColorScheme}
+                      options={[
+                        { value: "policy_tiers", label: "Tiers" },
+                        { value: "analytical_5step", label: "5-step" },
+                      ]}
+                    />
+                    <Segmented<MapHeightMode>
+                      label="3D height"
+                      value={heightMode}
+                      onChange={setHeightMode}
+                      options={[
+                        { value: "fiscal_scale", label: "SEF ₱" },
+                        { value: "lag_count", label: "Clinics" },
+                      ]}
+                    />
+                  </div>
+
+                  {regionLayer && (
+                    <div aria-label="Region colour legend" className="rounded-xl border border-white/10 bg-black/20 p-2.5">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                        <span>{regionLayer.title}</span>
+                        {bandFilter !== null && (
+                          <button type="button" onClick={() => setBandFilter(null)} className="normal-case text-teal-300 hover:underline">
+                            Show all
+                          </button>
+                        )}
+                      </div>
+                      <div className="mt-2 flex h-1.5 overflow-hidden rounded-full">
+                        {regionLayer.bands.map((b) => (
+                          <span
+                            key={b.label}
+                            className="h-full flex-1"
+                            style={{ background: b.color, opacity: bandFilter === null || bandFilter === b.index ? 1 : 0.25 }}
+                          />
+                        ))}
+                      </div>
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {regionLayer.bands.map((b) => {
+                          const on = bandFilter === b.index;
+                          return (
+                            <button
+                              key={b.label}
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() => setBandFilter(on ? null : b.index)}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors ${on ? "border-white bg-white/15 text-white" : "border-white/10 bg-white/5 text-slate-200 hover:border-white/30"
+                                }`}
+                            >
+                              <span className="h-2 w-2 rounded-full" style={{ background: b.color, boxShadow: `0 0 6px ${b.color}` }} />
+                              {b.label}
+                              <span className="rounded-full bg-black/40 px-1 font-mono text-[9px] text-slate-300">{b.count}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="mt-1.5 text-[10px] text-slate-500">Height = {regionLayer.heightLabel} · tap a band to isolate it</div>
+                    </div>
+                  )}
+
+                  {activeMetric.isFlemms2024 && (
+                    <div className="rounded-xl border border-sky-400/30 bg-sky-950/50 p-2.5 text-[11px] leading-relaxed text-sky-200">
+                      <strong>2024 FLEMMS:</strong> new PSA method — don&apos;t read it as a 2019→2024 trend or assign it
+                      to LGUs.
+                    </div>
+                  )}
+                  {activeMetric.isRegionalEducation && !activeMetric.isFlemms2024 && (
+                    <div className="rounded-xl border border-amber-400/30 bg-amber-950/40 p-2.5 text-[11px] leading-relaxed text-amber-200">
+                      <strong>Regional data:</strong> education metrics describe regions, never single LGUs.
+                    </div>
+                  )}
+                </>
               )}
             </section>
 
             {/* 2. cutoff */}
             {ROLE_CAN.tuneRules(role) && (
-            <section className="sef-item-in space-y-3 border-t border-white/10 pt-4" style={stagger(2)}>
-              <SectionTitle
-                step="2"
-                icon={<SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />}
-                title="How strict should we be?"
-                hint="Counts below use all 1,715 real FY2023 LGUs from the backend — not simulated data."
-              />
+              <section className="sef-item-in space-y-3 border-t border-white/10 pt-4" style={stagger(2)}>
+                <SectionTitle
+                  step="2"
+                  icon={<SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />}
+                  title="How strict should we be?"
+                  hint="Counts below use all 1,715 real FY2023 LGUs from the backend — not simulated data."
+                />
 
-              <div className="grid grid-cols-3 gap-1.5 text-[11px]">
-                {[
-                  { label: "Strict", sub: "< 75%", val: 75 },
-                  { label: "Balanced", sub: "< 50%", val: 50 },
-                  { label: "Emergency", sub: "< 35%", val: 35 },
-                ].map((preset) => {
-                  const active = execThreshold === preset.val;
-                  return (
-                    <button
-                      key={preset.val}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setExecThreshold(preset.val);
-                        setGaThreshold(95);
-                      }}
-                      className={`rounded-xl border px-1.5 py-1.5 transition-all duration-300 ${active
+                <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+                  {[
+                    { label: "Strict", sub: "< 75%", val: 75 },
+                    { label: "Balanced", sub: "< 50%", val: 50 },
+                    { label: "Emergency", sub: "< 35%", val: 35 },
+                  ].map((preset) => {
+                    const active = execThreshold === preset.val;
+                    return (
+                      <button
+                        key={preset.val}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => {
+                          setExecThreshold(preset.val);
+                          setGaThreshold(95);
+                        }}
+                        className={`rounded-xl border px-1.5 py-1.5 transition-all duration-300 ${active
                           ? "border-teal-300 bg-gradient-to-b from-teal-400 to-emerald-500 text-slate-950 shadow-[0_0_18px_rgba(45,212,191,0.45)]"
                           : "border-white/10 bg-white/[0.04] text-slate-200 hover:-translate-y-px hover:border-white/30 hover:text-white"
-                        }`}
-                    >
-                      <div className="font-extrabold leading-tight">{preset.label}</div>
-                      <div className={`text-[10px] ${active ? "text-slate-900/80" : "text-slate-400"}`}>
-                        {preset.sub}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="space-y-3.5 text-xs">
-                <div>
-                  <div className="flex items-baseline justify-between">
-                    <label htmlFor="workbench-exec-slider" className="font-semibold text-slate-100">
-                      Spending cutoff
-                    </label>
-                    <span className="rounded-full bg-rose-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-rose-300">
-                      &lt; {execThreshold}%
-                    </span>
-                  </div>
-                  <div className="mt-0.5 text-[11px] text-slate-400">
-                    Flag LGUs that spent under {execThreshold}% of their FY2023 SEF.
-                  </div>
-                  <input
-                    id="workbench-exec-slider"
-                    type="range"
-                    min={30}
-                    max={90}
-                    step={5}
-                    value={execThreshold}
-                    onChange={(e) => setExecThreshold(Number(e.target.value))}
-                    className="sef-range mt-2 w-full cursor-pointer"
-                  />
+                          }`}
+                      >
+                        <div className="font-extrabold leading-tight">{preset.label}</div>
+                        <div className={`text-[10px] ${active ? "text-slate-900/80" : "text-slate-400"}`}>
+                          {preset.sub}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
 
-                <div>
-                  <div className="flex items-baseline justify-between">
-                    <label htmlFor="workbench-ga-slider" className="font-semibold text-slate-100">
-                      Reporting detail
-                    </label>
-                    <span className="rounded-full bg-amber-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-300">
-                      ≥ {gaThreshold}%
-                    </span>
+                <div className="space-y-3.5 text-xs">
+                  <div>
+                    <div className="flex items-baseline justify-between">
+                      <label htmlFor="workbench-exec-slider" className="font-semibold text-slate-100">
+                        Spending cutoff
+                      </label>
+                      <span className="rounded-full bg-rose-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-rose-300">
+                        &lt; {execThreshold}%
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">
+                      Flag LGUs that spent under {execThreshold}% of their FY2023 SEF.
+                    </div>
+                    <input
+                      id="workbench-exec-slider"
+                      type="range"
+                      min={30}
+                      max={90}
+                      step={5}
+                      value={execThreshold}
+                      onChange={(e) => setExecThreshold(Number(e.target.value))}
+                      className="sef-range mt-2 w-full cursor-pointer"
+                    />
                   </div>
-                  <div className="mt-0.5 text-[11px] text-slate-400">
-                    Flag LGUs putting {gaThreshold}%+ under General Admin — check SEF utilization report.
-                  </div>
-                  <input
-                    id="workbench-ga-slider"
-                    type="range"
-                    min={50}
-                    max={100}
-                    step={5}
-                    value={gaThreshold}
-                    onChange={(e) => setGaThreshold(Number(e.target.value))}
-                    className="sef-range mt-2 w-full cursor-pointer"
-                  />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-3 gap-1.5 text-center tabular-nums">
-                <div className="rounded-xl border border-rose-400/25 bg-rose-400/10 py-2">
-                  <div className="font-mono text-base font-extrabold text-rose-300">
-                    <AnimatedCount value={diagData?.summary_counts.below_exec_threshold} />
+                  <div>
+                    <div className="flex items-baseline justify-between">
+                      <label htmlFor="workbench-ga-slider" className="font-semibold text-slate-100">
+                        Reporting detail
+                      </label>
+                      <span className="rounded-full bg-amber-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-300">
+                        ≥ {gaThreshold}%
+                      </span>
+                    </div>
+                    <div className="mt-0.5 text-[11px] text-slate-400">
+                      Flag LGUs putting {gaThreshold}%+ under General Admin — check SEF utilization report.
+                    </div>
+                    <input
+                      id="workbench-ga-slider"
+                      type="range"
+                      min={50}
+                      max={100}
+                      step={5}
+                      value={gaThreshold}
+                      onChange={(e) => setGaThreshold(Number(e.target.value))}
+                      className="sef-range mt-2 w-full cursor-pointer"
+                    />
                   </div>
-                  <div className="text-[10px] text-rose-100/80">Under cutoff</div>
                 </div>
-                <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 py-2">
-                  <div className="font-mono text-base font-extrabold text-amber-300">
-                    <AnimatedCount value={diagData?.summary_counts.ga_concentration_flagged} />
+
+                <div className="grid grid-cols-3 gap-1.5 text-center tabular-nums">
+                  <div className="rounded-xl border border-rose-400/25 bg-rose-400/10 py-2">
+                    <div className="font-mono text-base font-extrabold text-rose-300">
+                      <AnimatedCount value={diagData?.summary_counts.below_exec_threshold} />
+                    </div>
+                    <div className="text-[10px] text-rose-100/80">Under cutoff</div>
                   </div>
-                  <div className="text-[10px] text-amber-100/80">Vague reporting</div>
-                </div>
-                <div className="rounded-xl border border-emerald-400/25 bg-emerald-400/10 py-2">
-                  <div className="font-mono text-base font-extrabold text-emerald-300">
-                    <AnimatedCount value={diagData?.summary_counts.within_selected_reference_range} />
+                  <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 py-2">
+                    <div className="font-mono text-base font-extrabold text-amber-300">
+                      <AnimatedCount value={diagData?.summary_counts.ga_concentration_flagged} />
+                    </div>
+                    <div className="text-[10px] text-amber-100/80">Vague reporting</div>
                   </div>
-                  <div className="text-[10px] text-emerald-100/80">On track</div>
+                  <div className="rounded-xl border border-emerald-400/25 bg-emerald-400/10 py-2">
+                    <div className="font-mono text-base font-extrabold text-emerald-300">
+                      <AnimatedCount value={diagData?.summary_counts.within_selected_reference_range} />
+                    </div>
+                    <div className="text-[10px] text-emerald-100/80">On track</div>
+                  </div>
                 </div>
-              </div>
-            </section>
+              </section>
             )}
 
             {/* 3. filters */}
@@ -946,8 +970,8 @@ export function GisDssWorkbenchView({
           data-tour="map-queue"
           aria-hidden={!effectiveRightOpen}
           className={`flex max-h-[62dvh] w-full origin-bottom md:max-h-[calc(100vh-110px)] md:w-[368px] md:origin-top-right flex-col overflow-hidden rounded-2xl border bg-[#0B1320]/94 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${idleBorder} ${effectiveRightOpen
-              ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
-              : "pointer-events-none invisible translate-x-8 scale-95 opacity-0 blur-sm"
+            ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
+            : "pointer-events-none invisible translate-x-8 scale-95 opacity-0 blur-sm"
             }`}
         >
           {/* header */}
@@ -999,7 +1023,9 @@ export function GisDssWorkbenchView({
                 Map: {useTerrain && geo ? `${formatCount(geo.match_report.placed)} LGUs on terrain` : "17 regions"}
               </span>
               <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-slate-300">
-                Queue: 1,715 cities &amp; towns
+                {region
+                  ? `Queue: ${lguData ? formatCount(lguData.total) : "…"} LGUs in ${region}`
+                  : "Queue: 1,715 cities & towns"}
               </span>
             </div>
           </div>
@@ -1008,6 +1034,7 @@ export function GisDssWorkbenchView({
             <RegionalIntelligencePanel
               region={selectedRegionItem}
               decisionCounts={regionDecisionCounts}
+              regionBuckets={regionBuckets}
               execThreshold={execThreshold}
               onClearRegion={() => setRegion("")}
               onAnalyzeInDss={onAnalyzeInDss}

@@ -34,6 +34,7 @@ import {
 } from "./mapBase";
 
 export type HeightBy = "unspent" | "gap";
+export type GuideCameraPreset = "regional_sweep" | "priority_spotlight" | "rules_angle";
 export type { Basemap } from "./mapBase";
 
 export const TRACK_HEX: Record<TrackId, string> = {
@@ -76,6 +77,7 @@ export function TerrainLguMap({
   highlightIds,
   onSelectLgu,
   tourCamera = null,
+  guideCameraPreset = null,
   orbitNonce = 0,
   hideControls = false,
   onChangeBasemap,
@@ -99,6 +101,7 @@ export function TerrainLguMap({
   highlightIds: Set<string> | null;
   onSelectLgu: (lguId: string) => void;
   tourCamera?: TourCameraTarget | null;
+  guideCameraPreset?: GuideCameraPreset | null;
   orbitNonce?: number;
   hideControls?: boolean;
   onChangeBasemap: (b: Basemap) => void;
@@ -278,7 +281,7 @@ export function TerrainLguMap({
                   ["*", ["get", "h"], 0.04],
                 ],
                 "fill-extrusion-base": 0,
-                "fill-extrusion-opacity": 0.92,
+                "fill-extrusion-opacity": ["case", ["==", ["get", "dim"], 1], 0.24, 0.94],
                 "fill-extrusion-vertical-gradient": true,
                 "fill-extrusion-height-transition": { duration: 700, delay: 0 },
               },
@@ -297,7 +300,7 @@ export function TerrainLguMap({
                   "#FDE68A",
                   ["get", "color"],
                 ],
-                "fill-opacity": 0.9,
+                "fill-opacity": ["case", ["==", ["get", "dim"], 1], 0.2, 0.92],
               },
             },
           ],
@@ -334,8 +337,14 @@ export function TerrainLguMap({
         if (tileErrors > 12) setTilesFailed(true);
       }
     });
-    map.on("dragstart", () => setOrbiting(false));
-    map.on("wheel", () => setOrbiting(false));
+    map.on("dragstart", () => {
+      setOrbiting(false);
+      call(map, "stop");
+    });
+    map.on("wheel", () => {
+      setOrbiting(false);
+      call(map, "stop");
+    });
 
     const onMove = (e: maplibregl.MapLayerMouseEvent) => {
       const f = e.features?.[0];
@@ -546,10 +555,32 @@ export function TerrainLguMap({
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || tourCamera) return;
+    if (!map || !loaded || tourCamera || guideCameraPreset) return;
     if (selectedRegion) {
       const pts = points.filter((p) => p.region === selectedRegion);
+      const vw = typeof window !== "undefined" ? window.innerWidth : 1440;
+      const padding = vw >= 1200 ? { top: 72, bottom: 72, left: 340, right: 380 } : { top: 64, bottom: 80, left: 32, right: 32 };
       if (!pts.length) {
+        const regFeat = regionRef.current?.geojson.features.find((f) => f.properties.sefRegion === selectedRegion);
+        if (regFeat) {
+          const coords: number[][] = [];
+          const visit = (c: unknown) => {
+            if (!Array.isArray(c)) return;
+            if (typeof c[0] === "number" && typeof c[1] === "number") coords.push(c as number[]);
+            else c.forEach(visit);
+          };
+          if ("coordinates" in regFeat.geometry) visit(regFeat.geometry.coordinates);
+          if (coords.length > 0) {
+            const lons = coords.map((p) => p[0]);
+            const lats = coords.map((p) => p[1]);
+            setOrbiting(false);
+            call(map, "fitBounds", [
+              [Math.min(...lons), Math.min(...lats)],
+              [Math.max(...lons), Math.max(...lats)],
+            ], { padding, pitch: is3D ? 58 : 0, bearing: is3D ? -14 : 0, duration: 1300, maxZoom: 9.8 });
+            return;
+          }
+        }
         const c = regionRef.current?.centers.get(selectedRegion);
         if (c) call(map, "flyTo", { center: c, zoom: selectedRegion === "NCR" ? 9.4 : 7.3, pitch: is3D ? 58 : 0, bearing: is3D ? -14 : 0, duration: 1300, easing: ease });
         return;
@@ -558,27 +589,92 @@ export function TerrainLguMap({
       const lats = pts.map((p) => p.lat);
       setOrbiting(false);
       call(map, "fitBounds", [
-        [Math.min(...lons) - 0.25, Math.min(...lats) - 0.25],
-        [Math.max(...lons) + 0.25, Math.max(...lats) + 0.25],
-      ], { padding: { top: 80, bottom: 80, left: 380, right: 420 }, pitch: is3D ? 58 : 0, bearing: is3D ? -14 : 0, duration: 1300, maxZoom: 10 });
+        [Math.min(...lons) - 0.2, Math.min(...lats) - 0.2],
+        [Math.max(...lons) + 0.2, Math.max(...lats) + 0.2],
+      ], { padding, pitch: is3D ? 58 : 0, bearing: is3D ? -14 : 0, duration: 1300, maxZoom: 10 });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedRegion, tourCamera]);
+  }, [selectedRegion, loaded, points.length, tourCamera]);
 
   useEffect(() => {
     if (!tourCamera) return;
     setOrbiting(false);
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     call(mapRef.current, "flyTo", {
       center: tourCamera.center,
       zoom: tourCamera.zoom,
       pitch: is3D ? tourCamera.pitch : 0,
       bearing: is3D ? tourCamera.bearing : 0,
-      duration: 1400,
+      duration: reduced ? 0 : 1400,
       curve: 1.42,
       easing: ease,
       essential: true,
     });
   }, [tourCamera, is3D]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) return;
+    if (!guideCameraPreset) {
+      call(map, "stop");
+      return;
+    }
+    setOrbiting(false);
+    const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const pool = selectedRegion ? points.filter((p) => p.region === selectedRegion) : points;
+
+    if (guideCameraPreset === "regional_sweep") {
+      const targetCenter: [number, number] =
+        pool.length > 0
+          ? [
+              pool.reduce((s, p) => s + p.lon, 0) / pool.length,
+              pool.reduce((s, p) => s + p.lat, 0) / pool.length,
+            ]
+          : (regionRef.current?.centers.get(selectedRegion) ?? [125.6, 7.1]);
+      call(map, "flyTo", {
+        center: targetCenter,
+        zoom: selectedRegion === "NCR" ? 9.4 : 7.0,
+        pitch: is3D ? 52 : 0,
+        bearing: is3D ? -18 : 0,
+        duration: reduced ? 0 : 1400,
+        curve: 1.35,
+        easing: ease,
+        essential: true,
+      });
+    } else if (guideCameraPreset === "priority_spotlight") {
+      const top = [...pool].sort((a, b) => (b.net_unspent_php ?? 0) - (a.net_unspent_php ?? 0))[0];
+      if (top) {
+        const idx = indexById.get(top.lgu_id);
+        if (idx !== undefined) {
+          if (selIdRef.current !== null) call(map, "setFeatureState", { source: "lgus", id: selIdRef.current }, { sel: false });
+          selIdRef.current = idx;
+          call(map, "setFeatureState", { source: "lgus", id: idx }, { sel: true });
+        }
+        call(map, "flyTo", {
+          center: [top.lon, top.lat],
+          zoom: top.lgu_type === "Province" ? 8.1 : 9.1,
+          pitch: is3D ? 60 : 0,
+          bearing: is3D ? 16 : 0,
+          duration: reduced ? 0 : 1500,
+          curve: 1.4,
+          easing: ease,
+          essential: true,
+        });
+      }
+    } else if (guideCameraPreset === "rules_angle") {
+      call(map, "easeTo", {
+        pitch: is3D ? 56 : 0,
+        bearing: is3D ? -12 : 0,
+        duration: reduced ? 0 : 1100,
+        easing: ease,
+        essential: true,
+      });
+    }
+
+    return () => {
+      call(map, "stop");
+    };
+  }, [guideCameraPreset, loaded, selectedRegion, points, indexById, is3D]);
 
   /* ---------- orbit ---------- */
   useEffect(() => {

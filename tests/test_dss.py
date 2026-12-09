@@ -26,34 +26,24 @@ def _assert_current_legal_basis(recommendations: list[dict]) -> None:
     assert any(CURRENT_SEF_CIRCULAR in rec["legal_basis"] for rec in recommendations)
 
 
-def test_lgu_dss_high_backlog_is_priority_1(api_client: TestClient) -> None:
-    lgu_id = _first_lgu_id(api_client, search="Manila City")
+def test_lgu_dss_high_backlog_is_joint_clinic(api_client: TestClient) -> None:
+    lgu_id = _first_lgu_id(api_client, search="Davao City")
     resp = api_client.get(f"/api/dss/lgu/{quote(lgu_id, safe='')}")
     assert resp.status_code == 200
     body = resp.json()
-    assert body["target_name"] == "Manila City"
-    assert body["verdict"]["tier"] == "priority_1"
-    assert body["verdict"]["root_cause"] == "High-Peso SEF Cash Execution Backlog"
-    # Readable peer label, not the raw internal id
-    assert body["peer_group_label"] != body["peer_group_id"]
-    assert "NCR" in body["peer_group_label"]
-    # National aggregate is read from the overview artifact, not hardcoded
-    overview = api_client.get("/api/overview").json()
-    assert body["kpis"]["national_aggregate_execution_pct"] == overview["fy2023_summary"]["aggregate_cash_execution_ratio_pct"]
-    _assert_current_legal_basis(body["recommendations"])
-    assert "human verification" in body["disclaimer"].lower()
+    assert body["triage"]["lgu_name"] == "Davao City"
+    assert body["triage"]["track"] == "hold_clinic"
+    assert body["recommendation"]["option_id"] == "joint_clinic"
+    assert body["triage"]["peer_group_label"] != body["triage"]["peer_group_id"]
+    assert any("human verification" in s.lower() for s in body["safeguards"])
+    assert any("JC No. 1, s. 2025" in entry.get("cite", "") or "JC No. 01, s. 2025" in entry.get("cite", "") for entry in body["legal_basis"])
 
 
 def test_lgu_dss_zero_spend_checks_filing_before_clinic(api_client: TestClient) -> None:
     lgu_id = _first_lgu_id(api_client, flag="zero_execution")
     body = api_client.get(f"/api/dss/lgu/{quote(lgu_id, safe='')}").json()
-    assert body["verdict"]["tier"] == "priority_1"
-    assert "Verify Filing" in body["verdict"]["root_cause"]
-    recs = body["recommendations"]
-    assert recs[0]["priority"].startswith("Step 1")
-    assert "Filing" in recs[0]["title"]
-    clinic = next(r for r in recs if "Clinic" in r["title"])
-    assert clinic["priority"].startswith("Step 2")
+    assert body["triage"]["track"] == "check_filing"
+    assert body["recommendation"]["option_id"] == "verify_filing"
 
 
 def test_lgu_dss_thresholds_change_the_verdict(api_client: TestClient) -> None:
@@ -61,8 +51,8 @@ def test_lgu_dss_thresholds_change_the_verdict(api_client: TestClient) -> None:
     strict = api_client.get(f"/api/dss/lgu/{quote(lgu_id, safe='')}", params={"exec_threshold_pct": 75}).json()
     lenient = api_client.get(f"/api/dss/lgu/{quote(lgu_id, safe='')}", params={"exec_threshold_pct": 35}).json()
     assert strict["thresholds"]["exec_threshold_pct"] == 75
-    assert strict["verdict"]["flags"]["low_execution"] is True
-    assert lenient["verdict"]["flags"]["low_execution"] is False
+    assert "low_execution" in strict["triage"]["triggers"]
+    assert "low_execution" not in lenient["triage"]["triggers"]
 
 
 def test_region_dss_barmm_root_cause_matches_trigger(api_client: TestClient) -> None:

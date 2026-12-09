@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.api.dss_routes import router as dss_router
 from backend.api.routes import router
 from backend.config import get_settings
-from backend.dss.cases import CaseStore
+from backend.dss.decisions_store import DecisionStore
 from backend.services.artifact_store import ArtifactsNotReadyError, ArtifactStore
 
 LOCAL_VITE_ORIGINS = [
@@ -62,11 +62,11 @@ def create_app(processed_dir: Path | None = None, cases_db: Path | None = None) 
         allow_origins=_cors_origins(),
         allow_origin_regex=_cors_origin_regex(),
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["*"],
     )
     application.state.store = store
-    application.state.cases = CaseStore(settings.cases_db_path)
+    application.state.decisions = DecisionStore(settings.cases_db_path)
     application.include_router(dss_router)
     application.include_router(router)
     return application

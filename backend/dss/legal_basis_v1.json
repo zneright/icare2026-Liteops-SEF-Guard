@@ -174,8 +174,8 @@
     }
   ],
   "clinic": {
-    "name": "SEF Help Clinic",
-    "one_line": "A 90-day help session for an LGU whose school money is stuck. It is not a punishment and not a new office: it brings together people the 2025 Joint Circular already assigns to help an LGU plan, approve and spend its SEF.",
+    "name": "LGCDD Technical Assistance & SEFIP Coaching (1 Quarter)",
+    "one_line": "Under the DILG Proactive SEF Technical Assistance & SEFIP Coaching Protocol (SEF-TAP), a 1-quarter non-punitive coaching cycle that aligns the Local School Board's 6-year SEFIP and annual budget with DepEd-DBM-DILG-DOF JC No. 01, s. 2025 without encroaching on LGU autonomy.",
     "who": [
       { "role": "Local School Board (mayor, DepEd official, treasurer, parent and teacher representatives)", "why": "Owns the SEF budget", "basis": "RA 7160 Secs. 98-100" },
       { "role": "LSB Secretariat or Local Education Office", "why": "Monitors SEF use and keeps the data", "basis": "JC 2025 Sec. 9" },

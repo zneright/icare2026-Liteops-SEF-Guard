@@ -9,8 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from backend.dss.rulebook import load_rulebook
-from backend.dss.triage import counterfactuals, options_for, triage_record
+from backend.dss.rulebook import counterfactuals, load_rulebook, options_for, triage_record
 from backend.services.artifact_store import ArtifactStore
 
 
