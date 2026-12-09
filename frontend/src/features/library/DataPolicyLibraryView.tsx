@@ -232,7 +232,7 @@ export function DataPolicyLibraryView({ execThreshold = 50, gaThreshold = 95 }: 
               </h2>
             </div>
             <p className="mt-1 text-xs text-ink-muted">
-              Every chart, map color, and DSS verdict is computed deterministically by our verified Python + FastAPI analytical pipeline (zero browser fabrication, zero PII, 21 automated backend tests).
+              Every chart, map color, and DSS verdict is computed deterministically by our verified Python + FastAPI analytical pipeline (zero browser fabrication, zero PII, automated backend tests).
             </p>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3 py-1 text-xs font-semibold text-emerald-200">

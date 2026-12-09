@@ -10,20 +10,11 @@ import type {
   PovertyPeersResponse,
   RegionDssResponse,
   RegionalContextResponse,
-  CaseCreateRequest,
-  CaseListResponse,
-  CaseRecord,
-  CaseAuditResponse,
-  CaseUpdateRequest,
   LguTriageResponse,
   DecisionFlow,
   RegionPlanResponse,
   TriageListResponse,
   TriageQueryParams,
-  ValidationResponse,
-  ClinicPlanResponse,
-  PlanQueryParams,
-  PlanCurveResponse,
   SensitivityResponse,
   GeoLgusResponse,
   GeoProvincesResponse,
@@ -112,14 +103,6 @@ export interface DiagnosticsQueryParams {
   exec_threshold_pct: number;
   ga_threshold_pct: number;
   limit_sample?: number;
-}
-
-function planQuery(params: PlanQueryParams): string {
-  const qs = new URLSearchParams();
-  Object.entries(params).forEach(([k, v]) => {
-    if (v !== undefined && v !== null && v !== "") qs.set(k, String(v));
-  });
-  return qs.toString();
 }
 
 export const api = {
@@ -234,27 +217,6 @@ export const api = {
     region
       ? `${API_BASE_URL}/api/dss/decisions/export.csv?region=${encodeURIComponent(region)}`
       : `${API_BASE_URL}/api/dss/decisions/export.csv`,
-  getValidation: (execThresholdPct = 50, gaThresholdPct = 95) =>
-    fetchJson<ValidationResponse>(
-      `/api/dss/validation?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`
-    ),
-  listCases: (params: { status?: string; region?: string; lgu_id?: string } = {}) => {
-    const qs = new URLSearchParams();
-    Object.entries(params).forEach(([k, v]) => {
-      if (v) qs.set(k, v);
-    });
-    return fetchJson<CaseListResponse>(`/api/cases?${qs.toString()}`);
-  },
-  createCase: (body: CaseCreateRequest) => fetchJson<CaseRecord>("/api/cases", 15000, { method: "POST", body }),
-  updateCase: (caseId: string, body: CaseUpdateRequest) =>
-    fetchJson<CaseRecord>(`/api/cases/${encodeURIComponent(caseId)}`, 15000, { method: "PATCH", body }),
-  getCaseAudit: (caseId: string) => fetchJson<CaseAuditResponse>(`/api/cases/${encodeURIComponent(caseId)}/audit`),
-  casesCsvUrl: () => `${API_BASE_URL}/api/dss/decisions/export.csv`,
-  getClinicPlan: (params: PlanQueryParams) =>
-    fetchJson<ClinicPlanResponse>(`/api/dss/plan?${planQuery(params)}`),
-  clinicPlanCsvUrl: (params: PlanQueryParams) => `${API_BASE_URL}/api/dss/plan.csv?${planQuery(params)}`,
-  getPlanCurve: (params: Omit<PlanQueryParams, "clinics"> & { max_clinics?: number; step?: number }) =>
-    fetchJson<PlanCurveResponse>(`/api/dss/plan/curve?${planQuery(params as PlanQueryParams)}`),
   getSensitivity: (params: { ga_threshold_pct?: number; start?: number; stop?: number; step?: number } = {}) => {
     const qs = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => v !== undefined && qs.set(k, String(v)));
@@ -266,7 +228,6 @@ export const api = {
     fetchJson<GeoProvincesResponse>(
       `/api/geo/provinces?exec_threshold_pct=${execThresholdPct}&ga_threshold_pct=${gaThresholdPct}`
     ),
-  clinicPlanPdfUrl: (params: PlanQueryParams) => `${API_BASE_URL}/api/dss/plan.pdf?${planQuery(params)}`,
   getRegionPdfUrl: (region: string, execThresholdPct = 50, gaThresholdPct = 95) => {
     const qs = new URLSearchParams({
       exec_threshold_pct: String(execThresholdPct),

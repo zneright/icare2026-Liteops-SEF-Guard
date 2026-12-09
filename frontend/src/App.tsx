@@ -6,12 +6,12 @@
  */
 
 import { Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, Download, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ApplicationShell, WORKSPACE_LABELS, type WorkspaceTab } from "./components/layout/ApplicationShell";
 import { api } from "./lib/api";
 import type { CaseRecord, PlanQueryParams, RegionDecisionRow, TrackId } from "./types/api";
 import type { LabSubTab } from "./features/lab/NationalPolicyLabView";
-import { STATUS_LABELS, TRACK_META, humanizeId, isActiveCase } from "./features/triage/trackMeta";
+import { isActiveCase } from "./features/triage/trackMeta";
 import { MissionGuide } from "./features/guide/MissionGuide";
 import type { TourCameraTarget } from "./features/gis-workbench/mapCamera";
 import type { GuideCameraPreset } from "./features/gis-workbench/TerrainLguMap";
@@ -24,11 +24,7 @@ import { PRINT_NOTE, ROLE_CAN, loadRole, roleMeta, saveRole, type RoleId } from 
 const GisDssWorkbenchView = lazy(() =>
   import("./features/gis-workbench/GisDssWorkbenchView").then((m) => ({ default: m.GisDssWorkbenchView }))
 );
-const TriageQueueView = lazy(() => import("./features/triage/TriageQueueView").then((m) => ({ default: m.TriageQueueView })));
 const CaseFileView = lazy(() => import("./features/case-file/CaseFileView").then((m) => ({ default: m.CaseFileView })));
-const ClinicPlannerView = lazy(() =>
-  import("./features/planner/ClinicPlannerView").then((m) => ({ default: m.ClinicPlannerView }))
-);
 const RoleViews = import("./features/roles/RoleViews");
 const PublicScorecard = lazy(() => RoleViews.then((m) => ({ default: m.PublicScorecard })));
 const NationalPolicyLabView = lazy(() =>
@@ -111,12 +107,17 @@ export function App() {
     loadRole() === "public" ? "home" : "map"
   );
   const [labSubTab, setLabSubTab] = useState<LabSubTab>("decision");
-  const [decision, setDecision] = useState<PolicyDecision | null>(null);
+  const [decision] = useState<PolicyDecision | null>(null);
   // Universal navigation history stack (capped at 20 snapshots, deduped on consecutive repeats).
   const [navHistory, setNavHistory] = useState<NavSnapshot[]>([]);
-  // Default Region XI for the pitch demo; switching Region updates Step 1 and Step 2 together.
-  const [focusRegion, setFocusRegion] = useState("Region XI");
+  // Step 1 starts on the whole Philippines ("" = all 17 regions); picking a region focuses Step 1 and Step 2 together.
+  const [focusRegion, setFocusRegion] = useState("");
   const [regionRows, setRegionRows] = useState<RegionDecisionRow[]>([]);
+  // Step 2 plans one region at a time: opened from the national view, it starts on the Region XI pilot.
+  // Back restores the national view because the history snapshot was taken before this switch.
+  useEffect(() => {
+    if (activeTab === "lab" && labSubTab === "decision" && !focusRegion) setFocusRegion("Region XI");
+  }, [activeTab, labSubTab, focusRegion]);
   const [apiConnected, setApiConnected] = useState<boolean | null>(null);
   const [caseLguId, setCaseLguId] = useState<string | null>(null);
   const [highlightedPeerGroup, setHighlightedPeerGroup] = useState<string | null>(null);
@@ -125,13 +126,18 @@ export function App() {
   const [gaThreshold, setGaThreshold] = useState(95);
 
   const [cases] = useState<CaseRecord[]>([]);
-  const [casesVersion, setCasesVersion] = useState(0);
-  const [casesTrayOpen, setCasesTrayOpen] = useState(false);
+  const [, setCasesVersion] = useState(0);
   const [visited, setVisited] = useState<WorkspaceTab[]>(["map"]);
   // The guide opens on entry at its welcome card (the single onboarding path).
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideCamera, setGuideCamera] = useState<TourCameraTarget | null>(null);
   const [guideCameraPreset, setGuideCameraPreset] = useState<GuideCameraPreset | null>(null);
+  // Guide camera stops also set the region, so the map dims everything outside Region XI.
+  const handleGuidePreset = useCallback((p: GuideCameraPreset | null) => {
+    setGuideCameraPreset(p);
+    if (p === "national_overview") setFocusRegion("");
+    else if (p === "region_xi_swoop" || p === "davao_city_orbit") setFocusRegion("Region XI");
+  }, []);
   // First visit: a loading screen with a percentage, then the welcome card.
   const [booted, setBooted] = useState(import.meta.env.MODE === "test");
   const handleBooted = useCallback(() => setBooted(true), []);
@@ -317,7 +323,6 @@ export function App() {
 
   const openCaseFile = (lguId: string) => {
     if (!lguId) return;
-    setCasesTrayOpen(false);
     recordHistory({ view: "case", selectedLguId: lguId });
     setCaseLguId(lguId);
     setActiveTab("case");
@@ -454,17 +459,6 @@ export function App() {
           />
         ))}
 
-        {pane("triage", (
-          <TriageQueueView
-            execThreshold={execThreshold}
-            gaThreshold={gaThreshold}
-            onChangeExecThreshold={setExecThreshold}
-            preset={null}
-            casesVersion={casesVersion}
-            onOpenCaseFile={openCaseFile}
-          />
-        ))}
-
         {pane("case", (
           <CaseFileView
             role={role}
@@ -478,22 +472,6 @@ export function App() {
             onInspectPovertyPeers={handleInspectPovertyPeers}
             onInspectRegionalContext={handleInspectRegionalContext}
             onCasesChanged={handleCasesChanged}
-          />
-        ))}
-
-        {pane("planner", (
-          <ClinicPlannerView
-            focusRegion={focusRegion}
-            regionShare={regionShare}
-            execThreshold={execThreshold}
-            gaThreshold={gaThreshold}
-            onOpenCaseFile={openCaseFile}
-            decision={decision}
-            onDecide={setDecision}
-            onGoToDecide={() => {
-              setLabSubTab("decision");
-              pushTab("lab", "decision");
-            }}
           />
         ))}
 
@@ -515,8 +493,6 @@ export function App() {
             gaThreshold={gaThreshold}
             onChangeExecThreshold={setExecThreshold}
             onChangeGaThreshold={setGaThreshold}
-            decision={decision}
-            onGoToOptions={() => pushTab("planner")}
             onOpenCaseFile={openCaseFile}
           />
         ))}
@@ -537,91 +513,11 @@ export function App() {
             setGuideCameraPreset(null);
           }}
           onCamera={setGuideCamera}
-          onCameraPreset={setGuideCameraPreset}
+          onCameraPreset={handleGuidePreset}
         />
       )}
 
 
-      {casesTrayOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/35"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Cases"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setCasesTrayOpen(false);
-          }}
-        >
-          <div className="flex h-full w-full max-w-lg flex-col bg-canvas shadow-xl">
-            <div className="flex items-start justify-between border-b border-border bg-surface px-5 py-4">
-              <div>
-                <h2 className="text-base font-semibold text-ink">
-                  Cases ({activeCases.length} active, {cases.length} total)
-                </h2>
-                <p className="mt-0.5 text-[11px] text-ink-muted">
-                  Decisions recorded in the Case File. Stored on this SEF-Guard server with an append-only audit trail.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setCasesTrayOpen(false)}
-                aria-label="Close cases"
-                className="rounded border border-border p-1.5 text-ink hover:bg-surface-muted focus:outline-none focus:ring-2 focus:ring-forest"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex-1 space-y-3 overflow-y-auto p-5">
-              <div className="flex justify-end">
-                <a
-                  href={api.casesCsvUrl()}
-                  className="inline-flex items-center gap-1.5 rounded bg-forest px-3 py-1.5 text-xs font-medium text-canvas hover:bg-forest-light"
-                >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                  Case register (CSV)
-                </a>
-              </div>
-              {cases.length === 0 ? (
-                <div className="rounded-lg border border-border bg-surface p-6 text-center text-xs text-ink-muted">
-                  No cases yet. Open an LGU's Case File from the Triage Queue and choose an option to open one.
-                </div>
-              ) : (
-                cases.map((c) => (
-                  <button
-                    key={c.case_id}
-                    type="button"
-                    onClick={() => openCaseFile(c.lgu_id)}
-                    className="block w-full rounded-lg border border-border bg-surface p-3.5 text-left text-xs hover:border-forest/40"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="font-semibold text-ink">{c.lgu_name}</div>
-                        <div className="text-[11px] text-ink-muted">
-                          {c.case_id} · {c.region}
-                        </div>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${isActiveCase(c.status) ? "bg-forest text-canvas" : "bg-surface-muted text-ink-muted"
-                          }`}
-                      >
-                        {STATUS_LABELS[c.status]}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] text-ink">
-                      <span className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${TRACK_META[c.track].badge}`}>
-                        {TRACK_META[c.track].label}
-                      </span>
-                      {humanizeId(c.chosen_option)} · {c.assigned_office}
-                      {c.due_date ? ` · due ${c.due_date}` : ""}
-                    </div>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </ApplicationShell>
   );
 }

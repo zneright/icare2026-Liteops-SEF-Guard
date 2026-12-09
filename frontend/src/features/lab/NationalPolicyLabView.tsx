@@ -12,9 +12,7 @@ import { OverviewView } from "../overview/OverviewView";
 import { PovertyPeersView } from "../poverty-peers/PovertyPeersView";
 import { RegionalContextView } from "../regional-context/RegionalContextView";
 import { DataPolicyLibraryView } from "../library/DataPolicyLibraryView";
-import { DecisionMemo } from "./DecisionMemo";
 import { RegionPlan } from "./RegionPlan";
-import type { PolicyDecision } from "../planner/PolicyOptions";
 
 export type LabSubTab = "decision" | "summary" | "peers" | "education" | "sources";
 
@@ -39,8 +37,6 @@ export function NationalPolicyLabView({
   gaThreshold = 95,
   onChangeExecThreshold,
   onChangeGaThreshold,
-  decision = null,
-  onGoToOptions,
   focusRegion = "",
   onOpenCaseFile,
   canGoBack = false,
@@ -53,8 +49,6 @@ export function NationalPolicyLabView({
   canGoBack?: boolean;
   backLabel?: string;
   onGoBack?: () => void;
-  decision?: PolicyDecision | null;
-  onGoToOptions?: () => void;
   execThreshold?: number;
   gaThreshold?: number;
   onChangeExecThreshold?: (v: number) => void;
@@ -149,13 +143,10 @@ export function NationalPolicyLabView({
             onOpenCaseFile={onOpenCaseFile}
           />
         ) : (
-          <>
-            <div className="glass mb-4 p-4 text-xs text-ink">
-              <b>Plan one region at a time.</b> Pick a region in the top bar: SEF-Guard lists every one of its LGUs from most to least in need,
-              with the reasons, and a person approves, changes or skips each action before the plan is printed.
-            </div>
-            <DecisionMemo decision={decision} region={focusRegion} onGoToOptions={() => onGoToOptions?.()} />
-          </>
+          <div className="glass mb-4 p-4 text-xs text-ink">
+            <b>Plan one region at a time.</b> Pick a region in the top bar: SEF-Guard lists every one of its LGUs from most to least in need,
+            with the reasons, and a person approves, changes or skips each action before the plan is printed.
+          </div>
         )
       )}
 

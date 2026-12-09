@@ -845,9 +845,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
   beforeAll(async () => {
     await Promise.all([
       import("../features/gis-workbench/GisDssWorkbenchView"),
-      import("../features/triage/TriageQueueView"),
       import("../features/case-file/CaseFileView"),
-      import("../features/planner/ClinicPlannerView"),
       import("../features/lab/NationalPolicyLabView"),
       import("../features/lgu-explorer/LguProfileDrawer"),
     ]);
@@ -931,7 +929,7 @@ describe("SEF-Guard Five-Step Workspace", () => {
     vi.spyOn(api, "getGeoProvinces").mockRejectedValue(new ApiError(503, "not built"));
   });
 
-  it("Situation Map: defaults to 2-step Regional Planner on Region XI, renders Policy Mandate, filters layers, hands off to Region Action Plan, and cleans up on unmount", async () => {
+  it("Situation Map: starts on the whole Philippines, focuses Region XI on demand, renders Policy Mandate, filters layers, hands off to Region Action Plan, and cleans up on unmount", async () => {
     mockMapRemove.mockClear();
     mockFlyTo.mockClear();
     const { unmount } = render(<App />);
@@ -947,9 +945,14 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.getByRole("button", { name: "DILG Regional Planner" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("region", { name: "Policy mandate" })).toHaveTextContent(/SEF-TAP/i);
 
+    // Starts on the whole Philippines; picking a region focuses it
     const regionSelect = screen.getByLabelText(/Region to work on/i) as HTMLSelectElement;
+    expect(regionSelect.value).toBe("");
+    fireEvent.change(regionSelect, { target: { value: "Region XI" } });
     expect(regionSelect.value).toBe("Region XI");
 
+    // Map controls start folded so the map owns the screen; one click opens them
+    fireEvent.click(screen.getByRole("button", { name: /Expand left command panel/i }));
     expect(screen.getByRole("heading", { name: "Map controls" })).toBeInTheDocument();
     expect(screen.getByText(/NAMRIA \/ PSA \/ UN OCHA/i)).toBeInTheDocument();
     expect(await screen.findByLabelText("Region colour legend")).toBeInTheDocument();
@@ -1097,8 +1100,8 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(screen.queryByLabelText("Options")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Open case$/i })).not.toBeInTheDocument();
 
-    // Context-aware return button goes straight back to Region Map
-    fireEvent.click(within(dossierHeader).getByRole("button", { name: /Back to Region XI Map/i }));
+    // Context-aware return button goes straight back to the map it came from (national start)
+    fireEvent.click(within(dossierHeader).getByRole("button", { name: /Back to Philippines Map/i }));
     await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
   });
 
@@ -1121,11 +1124,12 @@ describe("SEF-Guard Five-Step Workspace", () => {
     fireEvent.click(screen.getAllByRole("button", { name: /Back to Fair Poverty Peers/i })[0]);
     await waitFor(() => expect(screen.getByText(/NCR Separate Context/i)).toBeInTheDocument());
 
-    // Back from Fair Poverty Peers -> Region XI Action Plan -> Back -> Region XI Map
+    // Back from Fair Poverty Peers -> Region XI Action Plan -> Back -> the national map it started on
     fireEvent.click(screen.getAllByRole("button", { name: /Back to Region XI Action Plan/i })[0]);
     await waitFor(() => expect(screen.getByLabelText("Region plan")).toBeInTheDocument());
-    fireEvent.click(screen.getAllByRole("button", { name: /Back to Region XI Map/i })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /Back to Philippines Map/i })[0]);
     await waitFor(() => expect(screen.getByTestId("philippines-3d-map")).toBeInTheDocument());
+    expect((screen.getByLabelText(/Region to work on/i) as HTMLSelectElement).value).toBe("");
   }, 40000);
 
   it("Guide: opens from the Guide button, advances 3D choreography across stops cleanly, and writes nothing", async () => {
@@ -1140,11 +1144,21 @@ describe("SEF-Guard Five-Step Workspace", () => {
     expect(within(guide).getByText(/3D Camera/i)).toBeInTheDocument();
 
     fireEvent.keyDown(window, { key: "ArrowRight" });
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Two steps, left to right/i);
+    const g1 = screen.getByRole("dialog", { name: "Guided tour" });
+    expect(g1).toHaveTextContent(/1 · The national picture/i);
+    // Every stop explains itself in three plain parts
+    expect(g1).toHaveTextContent(/What you're looking at/i);
+    expect(g1).toHaveTextContent(/Why it matters/i);
+    expect(g1).toHaveTextContent(/Try this/i);
 
-    for (let i = 0; i < 4; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
+    // Stop 2 flies into Region XI and focuses it (the rest of the country dims)
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/2 · Zoom into one region/i);
+    await waitFor(() => expect((screen.getByLabelText(/Region to work on/i) as HTMLSelectElement).value).toBe("Region XI"));
+
+    for (let i = 0; i < 3; i++) fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(screen.getByLabelText("Region plan")).toBeInTheDocument());
-    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/Step 2: Region Action Plan & PDF Sign-Off/i);
+    expect(screen.getByRole("dialog", { name: "Guided tour" })).toHaveTextContent(/5 · Public accountability/i);
 
     fireEvent.keyDown(window, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Guided tour" })).not.toBeInTheDocument());
@@ -1157,6 +1171,8 @@ describe("SEF-Guard Five-Step Workspace", () => {
     render(<App />);
     await waitFor(() => expect(screen.getByLabelText("3D terrain map with one column per LGU")).toBeInTheDocument());
 
+    fireEvent.change(screen.getByLabelText(/Region to work on/i), { target: { value: "Region XI" } });
+    fireEvent.click(screen.getByRole("button", { name: /Expand left command panel/i }));
     const legend = screen.getByLabelText("Interactive Map Color-Coding Legend");
     expect(within(legend).getByText(/2 of 2 LGUs placed/i)).toBeInTheDocument();
     const holdBtn = within(legend).getByRole("button", { name: /LGCDD TA & SEFIP Coaching/i });

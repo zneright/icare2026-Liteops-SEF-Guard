@@ -67,6 +67,7 @@ export function RegionalIntelligencePanel({
   region,
   decisionCounts,
   regionBuckets,
+  priorityUnspent,
   execThreshold,
   onClearRegion,
   onOpenRegionalDss,
@@ -76,6 +77,8 @@ export function RegionalIntelligencePanel({
   /** Decision 1 action counts for the region's LGUs (from /api/dss/decision-flow). */
   decisionCounts?: Record<DecisionId, number> | null;
   regionBuckets?: Record<TaBucketId, number> | null;
+  /** From the region plan: priority-coaching LGUs' net unspent proxy, and the sum over all the region's LGUs. */
+  priorityUnspent?: { priority_php: number; region_php: number } | null;
   trackCounts?: Record<TrackId, number> | null;
   execThreshold: number;
   onClearRegion: () => void;
@@ -113,7 +116,10 @@ export function RegionalIntelligencePanel({
           </div>
           {regionBuckets && (() => {
             const totalLgus = region.sef_fy2023.reporting_lgus;
-            const deployPct = totalLgus > 0 ? ((regionBuckets.deploy_ta / totalLgus) * 100).toFixed(1) : "0.0";
+            const sharePct =
+              priorityUnspent && priorityUnspent.region_php > 0
+                ? Math.round((priorityUnspent.priority_php / priorityUnspent.region_php) * 100)
+                : null;
             return (
               <div
                 aria-label="4-step regional triage funnel"
@@ -134,7 +140,9 @@ export function RegionalIntelligencePanel({
                 <div className="rounded border border-rose-400/50 bg-rose-500/15 px-1.5 py-1">
                   <div className="text-[9px] uppercase tracking-wider text-rose-300">4. Priority Coaching</div>
                   <div className="font-bold tabular-nums text-rose-100">
-                    {regionBuckets.deploy_ta} LGUs ({deployPct}% · {formatPhpCompact(region.sef_fy2023.net_unspent_sef_proxy_php)} reg. unspent)
+                    {regionBuckets.deploy_ta} LGUs
+                    {priorityUnspent ? ` · ${formatPhpCompact(priorityUnspent.priority_php)}` : ""}
+                    {sharePct !== null ? ` = ${sharePct}% of unspent` : ""}
                   </div>
                 </div>
               </div>
@@ -192,7 +200,7 @@ export function RegionalIntelligencePanel({
           </div>
         </div>
         <div className="rounded-lg border border-slate-800 bg-[#0B1320]/80 p-2">
-          <div className="text-[9px] uppercase tracking-wider text-slate-400">Net Unspent Proxy</div>
+          <div className="text-[9px] uppercase tracking-wider text-slate-400">Collected − Spent (region)</div>
           <div className="mt-0.5 text-xs font-bold text-amber-300">
             {formatPhpCompact(region.sef_fy2023.net_unspent_sef_proxy_php)}
           </div>

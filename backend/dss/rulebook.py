@@ -793,14 +793,21 @@ def decision_path(
     }
 
 
+_DECIDE_CACHE: dict[tuple[int, float, float], list[dict[str, Any]]] = {}
+
+
 def decide_all(
     records: list[dict[str, Any]],
     exec_threshold_pct: float,
     ga_threshold_pct: float,
 ) -> list[dict[str, Any]]:
-    """Run all LGUs through the 4-question path once."""
+    """Run all LGUs through the 4-question path once (cached per record list and cutoffs; read-only result)."""
     from backend.dss.timing import timing_check
 
+    key = (id(records), float(exec_threshold_pct), float(ga_threshold_pct))
+    hit = _DECIDE_CACHE.get(key)
+    if hit is not None:
+        return hit
     out = []
     for r in records:
         t = triage_record(r, exec_threshold_pct, ga_threshold_pct)
@@ -820,4 +827,7 @@ def decide_all(
                 "rec": rec,
             }
         )
+    if len(_DECIDE_CACHE) > 16:
+        _DECIDE_CACHE.clear()
+    _DECIDE_CACHE[key] = out
     return out

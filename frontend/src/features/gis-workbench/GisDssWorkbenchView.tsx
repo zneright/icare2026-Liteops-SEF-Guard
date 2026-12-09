@@ -227,7 +227,8 @@ export function GisDssWorkbenchView({
 
   // Phones: one bottom sheet at a time (controls or queue), both closed at first so the map shows.
   const isMobile = useIsMobile();
-  const [leftOpenState, setLeftOpenState] = useState(!isMobile);
+  // The map owns the screen: map controls start folded and open from the floating button.
+  const [leftOpenState, setLeftOpenState] = useState(false);
   const [rightOpenState, setRightOpenState] = useState(!isMobile);
   const leftOpen = leftOpenState;
   const rightOpen = rightOpenState;
@@ -316,6 +317,27 @@ export function GisDssWorkbenchView({
       cancelled = true;
     };
   }, [planOverlay, region, execThreshold, gaThreshold, geo]);
+
+  // Priority-coaching share of the region's net unspent proxy (sum of LGU balances), for the funnel.
+  const [priorityUnspent, setPriorityUnspent] = useState<{ priority_php: number; region_php: number } | null>(null);
+  useEffect(() => {
+    if (!region) {
+      setPriorityUnspent(null);
+      return;
+    }
+    let cancelled = false;
+    api
+      .getRegionPlan(region, execThreshold, gaThreshold)
+      .then((p) => {
+        if (!cancelled) setPriorityUnspent({ priority_php: p.summary.clinic_unspent_php, region_php: p.summary.unspent_php });
+      })
+      .catch(() => {
+        if (!cancelled) setPriorityUnspent(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [region, execThreshold, gaThreshold]);
 
   const [decisionFlow, setDecisionFlow] = useState<DecisionFlow | null>(null);
   useEffect(() => {
@@ -1030,26 +1052,29 @@ export function GisDssWorkbenchView({
             </div>
           </div>
 
-          {selectedRegionItem && (
-            <RegionalIntelligencePanel
-              region={selectedRegionItem}
-              decisionCounts={regionDecisionCounts}
-              regionBuckets={regionBuckets}
-              execThreshold={execThreshold}
-              onClearRegion={() => setRegion("")}
-              onAnalyzeInDss={onAnalyzeInDss}
-              onOpenRegionalDss={onOpenRegionalDss}
-              onViewAllRegionLgus={() =>
-                onOpenFullExplorer({
-                  region: selectedRegionItem.region,
-                  originLabel: `Situation Map (${selectedRegionItem.region})`,
-                  originView: "map",
-                })
-              }
-            />
-          )}
-
-          <div className={`flex-1 overflow-y-auto px-3 py-2 ${SLIM_SCROLLBAR}`}>
+          {/* One scroll area: region funnel + every LGU, so nothing is clipped at 1280x720 */}
+          <div className={`min-h-0 flex-1 overflow-y-auto scroll-smooth px-3 py-2 ${SLIM_SCROLLBAR}`}>
+            <div className="-mx-3 -mt-2 mb-2">
+            {selectedRegionItem && (
+              <RegionalIntelligencePanel
+                region={selectedRegionItem}
+                decisionCounts={regionDecisionCounts}
+                regionBuckets={regionBuckets}
+                priorityUnspent={priorityUnspent}
+                execThreshold={execThreshold}
+                onClearRegion={() => setRegion("")}
+                onAnalyzeInDss={onAnalyzeInDss}
+                onOpenRegionalDss={onOpenRegionalDss}
+                onViewAllRegionLgus={() =>
+                  onOpenFullExplorer({
+                    region: selectedRegionItem.region,
+                    originLabel: `Situation Map (${selectedRegionItem.region})`,
+                    originView: "map",
+                  })
+                }
+              />
+            )}
+            </div>
             {loadingLgus && (
               <div className="py-4">
                 <LoadingSkeleton rows={4} />

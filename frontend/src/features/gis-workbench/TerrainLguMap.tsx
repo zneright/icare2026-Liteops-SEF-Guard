@@ -34,7 +34,13 @@ import {
 } from "./mapBase";
 
 export type HeightBy = "unspent" | "gap";
-export type GuideCameraPreset = "regional_sweep" | "priority_spotlight" | "rules_angle";
+export type GuideCameraPreset =
+  | "regional_sweep"
+  | "priority_spotlight"
+  | "rules_angle"
+  | "national_overview"
+  | "region_xi_swoop"
+  | "davao_city_orbit";
 export type { Basemap } from "./mapBase";
 
 export const TRACK_HEX: Record<TrackId, string> = {
@@ -660,6 +666,42 @@ export function TerrainLguMap({
           easing: ease,
           essential: true,
         });
+      }
+    } else if (guideCameraPreset === "national_overview") {
+      // Wide tilted Philippines, then a slow bearing sweep (any drag or zoom stops it).
+      call(map, "flyTo", { center: [122.4, 11.9], zoom: 4.9, pitch: is3D ? 45 : 0, bearing: is3D ? -8 : 0, duration: reduced ? 0 : 1600, curve: 1.3, easing: ease, essential: true });
+      if (!reduced && is3D) {
+        const t = window.setTimeout(() => call(map, "easeTo", { bearing: 10, duration: 9000, easing: (x: number) => x }), 1700);
+        return () => {
+          window.clearTimeout(t);
+          call(map, "stop");
+        };
+      }
+    } else if (guideCameraPreset === "region_xi_swoop" || guideCameraPreset === "davao_city_orbit") {
+      const xi = points.filter((p) => p.region === "Region XI");
+      const davao = xi.find((p) => p.lgu_name === "Davao City");
+      if (guideCameraPreset === "davao_city_orbit" && davao) {
+        const idx = indexById.get(davao.lgu_id);
+        if (idx !== undefined) {
+          if (selIdRef.current !== null) call(map, "setFeatureState", { source: "lgus", id: selIdRef.current }, { sel: false });
+          selIdRef.current = idx;
+          call(map, "setFeatureState", { source: "lgus", id: idx }, { sel: true });
+        }
+        call(map, "flyTo", { center: [davao.lon, davao.lat], zoom: 9.6, pitch: is3D ? 60 : 0, bearing: is3D ? 24 : 0, duration: reduced ? 0 : 1700, curve: 1.45, easing: ease, essential: true });
+        if (!reduced && is3D) {
+          const t = window.setTimeout(() => call(map, "easeTo", { bearing: 60, duration: 8000, easing: (x: number) => x }), 1800);
+          return () => {
+            window.clearTimeout(t);
+            call(map, "stop");
+          };
+        }
+      } else if (xi.length) {
+        const lons = xi.map((p) => p.lon);
+        const lats = xi.map((p) => p.lat);
+        call(map, "fitBounds", [
+          [Math.min(...lons) - 0.2, Math.min(...lats) - 0.2],
+          [Math.max(...lons) + 0.2, Math.max(...lats) + 0.2],
+        ], { padding: 80, pitch: is3D ? 54 : 0, bearing: is3D ? -14 : 0, duration: reduced ? 0 : 1800, maxZoom: 9.2 });
       }
     } else if (guideCameraPreset === "rules_angle") {
       call(map, "easeTo", {

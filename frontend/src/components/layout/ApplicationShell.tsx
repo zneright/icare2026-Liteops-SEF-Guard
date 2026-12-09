@@ -310,6 +310,7 @@ export function ApplicationShell({
               <div
                 role="group"
                 aria-label="Workspace mode"
+                data-tour="citizen-toggle"
                 className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-semibold"
               >
                 <button

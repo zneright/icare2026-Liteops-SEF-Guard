@@ -16,6 +16,11 @@ export interface GuideStop {
   tab: WorkspaceTab;
   anchor: string | null;
   title: string;
+  /** What you're looking at / Why it matters / Try this: plain words for non-technical readers. */
+  what: string;
+  why: string;
+  tryThis: string;
+  /** Extra text (kept for older stops); usually empty. */
   body: string;
   /** Where the 3D map camera flies while this stop is shown (map stops only). */
   camera?: TourCameraTarget;
@@ -29,46 +34,61 @@ export const GUIDE_STOPS: GuideStop[] = [
   {
     tab: "map",
     anchor: null,
-    cameraPreset: "regional_sweep",
+    cameraPreset: "national_overview",
     mock: "welcome",
-    title: "₱14.42B of school money went unspent in FY2023",
-    body: "LGUs collected ₱48.37B in Special Education Fund taxes for public schools, and ₱14.42B of it went unspent. SEF-Guard turns verified BLGF LIFT data into proactive, non-punitive DILG Regional Technical Assistance (SEF-TAP).",
+    title: "Welcome: ₱14.42B of school money went unspent in FY2023",
+    what: "The whole Philippines in 3D. Each column is one city, town or province; taller means more unspent school money (SEF).",
+    why: "LGUs collected ₱48.37B in Special Education Fund taxes and ₱14.42B was not spent. The money stays with each LGU by law (RA 7160 Sec. 272); DILG can only help them spend it well.",
+    tryThis: "Press Start, or use the → key. Esc closes the guide at any time.",
+    body: "",
   },
   {
     tab: "map",
-    anchor: "stepper",
-    cameraPreset: "regional_sweep",
-    mock: "steps",
-    title: "Two steps, left to right",
-    body: "Step 1 frames your chosen region on the 3D terrain map. Step 2 ranks every LGU in that region, simulates team capacity waves, records Approve / Change / Skip, and downloads the complete Regional TA Plan PDF.",
+    anchor: "map-canvas",
+    cameraPreset: "national_overview",
+    title: "1 · The national picture",
+    what: "All 1,715 LGUs on one map, coloured by what each one needs: teal is fine, blue is a report fix, red needs coaching.",
+    why: "A ranking alone cannot tell you what to do. Here every LGU already ends at one action, from the same four questions.",
+    tryThis: "Drag to turn the map, scroll to zoom. The camera stops when you take over.",
+    body: "",
   },
   {
     tab: "map",
     anchor: "region-picker",
-    cameraPreset: "priority_spotlight",
-    title: "Focus any of the 17 regions",
-    body: "Pick any region here (default Region XI pilot). Surrounding columns dim automatically while the 3D camera spotlights the region's highest-unspent LGUs and syncs live with Step 2.",
-  },
-  {
-    tab: "map",
-    anchor: "rules",
-    cameraPreset: "rules_angle",
-    mock: "rules",
-    title: "One rule setting for every step",
-    body: "The spending and General Administration cutoffs live here. The 3D map, triage funnel, Region Action Plan, Read-Only Evidence Dossier, and PDFs all recompute live from these same cutoffs.",
+    cameraPreset: "region_xi_swoop",
+    title: "2 · Zoom into one region",
+    what: "Region XI (Davao Region): 54 LGUs. The rest of the country dims so you can focus.",
+    why: "Of 54 LGUs, 23 are fine and 26 need only a paperwork check. Just 5 need coaching, and they hold ₱778.61M, 87% of the region's unspent money. A General Administration share of 95% or more is a reporting-detail flag, not proof of waste, so those 25 LGUs are not shamed.",
+    tryThis: "Pick any of the 17 regions here. Choose All Philippines to go back to the national view.",
+    body: "",
   },
   {
     tab: "map",
     anchor: "map-queue",
-    cameraPreset: "priority_spotlight",
-    title: "Spot priority LGUs without misclassifying",
-    body: "Notice the 4-Step Funnel separating Performing LGUs and Reporting Fixes from Priority Coaching. Click any LGU for its read-only dossier, or jump straight to the Region Action Plan.",
+    cameraPreset: "davao_city_orbit",
+    title: "3 · Look at one LGU, fairly",
+    what: "Davao City's tall highlighted column: it spent 22.3% of its FY2023 SEF and holds ₱740.59M of the region's net unspent proxy.",
+    why: "It is compared only with LGUs in the same PSA poverty cluster, and the result is a prompt to check the books, never a finding of wrongdoing.",
+    tryThis: "Click any column or any row in this list to open its read-only evidence dossier.",
+    body: "",
   },
   {
     tab: "lab",
     anchor: "region-plan",
-    title: "Step 2: Region Action Plan & PDF Sign-Off",
-    body: "Adjust policy cutoffs and team capacity waves, record Approve / Change / Skip (persisted to SQLite), and click Download Complete Regional TA Plan (PDF) for a signed A4 briefing.",
+    title: "4 · Decide, match team capacity, export the PDF",
+    what: "The Region Action Plan: every LGU in the region, most needed first, with the reason and the proof that closes it.",
+    why: "SEF-Guard only proposes. A person approves, changes or skips each action, and the team's person-days decide who starts in Wave 1 and who waits for Wave 2.",
+    tryThis: "Try a cutoff (Strict, Balanced, Emergency), set team capacity, record one decision, then download the Regional TA Plan PDF.",
+    body: "",
+  },
+  {
+    tab: "lab",
+    anchor: "citizen-toggle",
+    title: "5 · Public accountability",
+    what: "Citizen View: any parent can look up their own town in plain language, with links to the sources.",
+    why: "LGUs already post their SEF reports under the DILG Full Disclosure Policy (FDP Form 11). The Data & Downloads tab shows the SHA-256 fingerprint of every dataset, so anyone can check the numbers.",
+    tryThis: "Click Citizen View, then DILG Regional Planner to come back. Press Finish to close the guide.",
+    body: "",
   },
 ];
 
@@ -156,12 +176,12 @@ export function MissionGuide({
     if (!synth) return;
     synth.cancel();
     if (voice) {
-      const u = new SpeechSynthesisUtterance(`${stop.title}. ${stop.body}`);
+      const u = new SpeechSynthesisUtterance(`${stop.title}. ${stop.what} ${stop.why} ${stop.tryThis}`);
       u.rate = 1.02;
       synth.speak(u);
     }
     return () => synth.cancel();
-  }, [voice, idx, stop.title, stop.body]);
+  }, [voice, idx, stop.title, stop.what, stop.why, stop.tryThis]);
 
   useEffect(() => {
     cardRef.current?.focus();
@@ -180,7 +200,7 @@ export function MissionGuide({
 
   // Card placement: below the anchor if there is room, else above, else centred.
   // The position sits on a wrapper so the card's own 3D entrance animation cannot override it.
-  const cardH = stop.mock ? 360 : 220;
+  const cardH = stop.mock ? 520 : 380;
   let cardStyle: CSSProperties = { left: "50%", top: "50%", transform: "translate(-50%, -50%)" };
   if (rect) {
     const w = 360;
@@ -258,7 +278,21 @@ export function MissionGuide({
           </div>
         </div>
         <h2 className="mt-1 text-base font-bold text-white">{stop.title}</h2>
-        <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{stop.body}</p>
+        <dl className="mt-2 space-y-1.5 text-xs leading-relaxed">
+          {(
+            [
+              ["What you're looking at", stop.what, "text-sky-300"],
+              ["Why it matters", stop.why, "text-amber-300"],
+              ["Try this", stop.tryThis, "text-teal"],
+            ] as const
+          ).map(([label, text, cls]) => (
+            <div key={label} className="sef-guide-pill-3d rounded-lg border border-white/5 bg-white/[0.03] px-2 py-1.5">
+              <dt className={`text-[10px] font-semibold uppercase tracking-wide ${cls}`}>{label}</dt>
+              <dd className="text-slate-200">{text}</dd>
+            </div>
+          ))}
+        </dl>
+        {stop.body && <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{stop.body}</p>}
         {stop.mock && <GuideMock kind={stop.mock} />}
 
         <div className="mt-3 space-y-1.5" aria-hidden="true">
