@@ -3,8 +3,8 @@
 
 > **ICARE 2026 Policy Hackathon — Stage 1 Submission Prototype**  
 > **Live demo:** [sef-guard.vercel.app](https://sef-guard.vercel.app) (API: [sef-guard-api.vercel.app/api/health](https://sef-guard-api.vercel.app/api/health))  
-> **Policy Note:** [Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf) (ICARE template) | [Editable Markdown](docs/submission/SEF-Guard_Policy_Brief.md)  
-> **Pitch Deck:** [Liteops_SEF-Guard_Pitch_Deck.pdf](docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf)  
+> **Policy Note:** [Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf) (5 pages, ICARE template; proposes SEF-TAP with a Region XI pilot) | [Editable Markdown](docs/submission/SEF-Guard_Policy_Brief.md) | [DBM Q&A Kit](docs/submission/SEF-Guard_DBM_QA_Kit.md)  
+> **Pitch Deck:** [Liteops_SEF-Guard_Pitch_Deck.pdf](docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf) (11 slides: the problem → SEF-TAP → the two-step app → Region XI plan → the ask)  
 > **Video Pitch:** [youtu.be/vi1BjVCoKPA](https://youtu.be/vi1BjVCoKPA)  
 > **License:** [MIT License (Code & Original Materials Only; Third-Party Data Excluded)](LICENSE.md)
 
@@ -432,5 +432,27 @@ All five primary parquet datasets are accessed strictly read-only via `ICARE_REP
 ## 9. Video Pitch Presentation Link
 
 - **Video pitch (YouTube):** [https://youtu.be/vi1BjVCoKPA](https://youtu.be/vi1BjVCoKPA)
-- **Pitch deck (PDF):** [docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf](docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf)
-- **Policy note (PDF):** [docs/submission/Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf)
+
+### Policy Note
+[docs/submission/Liteops_SEF-Guard_Policy_Note.pdf](docs/submission/Liteops_SEF-Guard_Policy_Note.pdf): 5 pages on the ICARE 2026 template, with an editable [Markdown version](docs/submission/SEF-Guard_Policy_Brief.md) and a [one-page DBM Q&A kit](docs/submission/SEF-Guard_DBM_QA_Kit.md).
+- **Proposal:** the DILG Proactive SEF Technical Assistance & SEFIP Coaching Protocol (**SEF-TAP**), one quarter (90 days) of non-punitive LGCDD technical assistance and SEFIP coaching with the Local School Board and DepEd. It is a proposal, not an existing legal mandate.
+- **Evidence:** FY2023 BLGF LIFT data for 1,715 LGUs: ₱48.37B collected, ₱33.94B spent (70.18%), ₱14.42B net unspent proxy (not audited cash); 67.57% (₱22.94B) of spending booked under General Administration.
+- **Region XI pilot:** 54 LGUs, 52.96% spent, ₱893.27M unspent; 6 decisions (5 LGUs for coaching holding ₱778.61M = 87%, 1 late payment to confirm), 25 report fixes, 23 routine, 126 person-days.
+- **Legal basis:** RA 7160 Secs. 98–100, 235 and 272; DepEd–DBM–DILG–DOF JC No. 01, s. 2025; RA 11292 Secs. 5(a), 7(a), 7(e); RA 12009; DILG Full Disclosure Policy (FDP Form 11).
+
+### Pitch Deck
+[docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf](docs/pitch-deck/Liteops_SEF-Guard_Pitch_Deck.pdf), 11 slides:
+
+| # | Slide |
+|---|---|
+| 1 | SEF-Guard (cover) |
+| 2 | ₱14.42B of school money was collected in FY2023 and not spent |
+| 3 | The reports hide where money went, and it doesn't come back next year |
+| 4 | SEF-TAP: one quarter of DILG coaching, only where the money is stuck |
+| 5 | From the whole country to one region |
+| 6 | Why Davao City is on the list |
+| 7 | Six decisions for a person to make |
+| 8 | Approve, Change or Skip, then print a signed plan |
+| 9 | Flags on FY2023 data predicted who still lagged in FY2024 |
+| 10 | Diagnostic, not punitive |
+| 11 | Start SEF-TAP with a one-quarter pilot in Region XI |
