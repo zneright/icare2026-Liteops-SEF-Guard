@@ -24,7 +24,7 @@
   tbody tr:last-child td { border-bottom: 1.2px solid #000; }
   td.n, th.n { text-align: right; white-space: nowrap; }
   .note { font-size: 8.6pt; margin-top: 2pt; text-align: left; }
-  figure { margin: 8pt auto 8pt; width: 88%; break-inside: avoid; text-align: center; }
+  figure { margin: 4pt auto 4pt; width: 78%; break-inside: avoid; text-align: center; }
   figure svg { width: 100%; height: auto; display: block; }
   figcaption { font-size: 10pt; margin-top: 3pt; }
   .refs p { padding-left: 24pt; text-indent: -24pt; text-align: left; font-size: 9.6pt; margin-bottom: 5pt; }
@@ -32,6 +32,11 @@
   .small { font-size: 9pt; }
   .box { border: 1px solid #000; padding: 5pt 7pt; margin: 6pt 0 8pt; break-inside: avoid; }
   .box p { margin: 0 0 4pt; }
+  .tight td, .tight th { padding: 2.2pt 4pt; }
+  ol.recs li { margin-bottom: 2pt; }
+  .nw td:first-child, .nw th:first-child { white-space: nowrap; }
+  .t2 table { font-size: 8.2pt; }
+  .t2 td:nth-child(5) { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -40,364 +45,33 @@
 <p class="byline">Liteops | Professional Track</p>
 
 <h2>Executive Summary</h2>
-<p>In FY2023, the 1,715 local government units (LGUs) in the Bureau of Local Government Finance (BLGF) Special Education Fund (SEF) panel collected <b>₱48.37 billion</b> but reported spending only <b>₱33.94 billion</b> (aggregate cash execution 70.18%), leaving a net unspent proxy of <b>₱14.42 billion</b>. <b>413 LGUs (24.3%)</b> spent less than half of their collections, 112 of them reporting ₱0, and <b>67.57%</b> of all SEF spending was booked under one line, <i>General Administration</i>, hiding what it bought for schools. These figures do not prove waste: a late school board budget, a procurement delay, a reporting lag or saving for a school building can all produce them. The problem is that national oversight cannot tell these causes apart, and raw rankings compare poor municipalities with rich cities. Our decision support system, SEF-Guard, turns the filings into <b>three decisions</b>. <b>Decision 1, what each LGU needs:</b> every LGU answers four yes/no questions (is the report complete; did it spend at least 50%; was the money just spent the next year; is it a small, first-time gap?) and ends at one action. For FY2023: verify the report (127 LGUs), keep monitoring (677), fix the report categories (611), confirm late payment and close (35), peer mentoring (38) and an <b>SEF Help Clinic for the 227 LGUs whose money is really stuck (₱10.58 billion)</b>. <b>Decision 2, who gets a clinic first:</b> three fair rankings of the same capacity, compared openly. <b>Decision 3, the final decision</b> (Section 6.1): act on all 1,715 results, run 40 clinics in the first cycle, and judge success against the next BLGF year. On the data, LGUs flagged in FY2023 were <b>4.21 times</b> more likely than unflagged LGUs to remain below 50% in FY2024 (37.0% vs 8.8%): the flags find persistent problems, though this does not yet prove that clinics will fix them. Nor is the money simply paid late: of the ₱11.12 billion left unspent by LGUs below 50% in FY2023, only <b>2.0%</b> was caught up in FY2024, and 96% of the Hold-clinic balance fails the system's timing check. Under the law the SEF can be spent only on schools and stays in the SEF (RA 7160 Secs. 272, 309, 336), so idle SEF helps no one until the LGU's own school board spends it.</p>
+<p>In FY2023, the 1,715 local government units (LGUs) in the Bureau of Local Government Finance (BLGF) SEF panel collected <b>₱48.37 billion</b> for public schools but reported spending <b>₱33.94 billion</b> (aggregate execution 70.18%; median LGU 80.93%, n = 1,701), leaving a <b>net unspent SEF proxy of ₱14.42 billion</b>, a cash-flow proxy and not audited cash. 413 LGUs spent less than half, 112 reported ₱0 spent and 502 spent more than they collected (carryovers). Only 25.87% of spending (₱8.78 billion) is reported as going directly to schools, and 745 of 1,593 LGUs with positive spending booked 95% or more under <i>General Administration</i> (67.57% of spending, ₱22.94 billion): a reporting-granularity flag, not proof of waste. We tested the most common objection, that the money is simply spent the following year: of the ₱11.12 billion left by LGUs below 50% in FY2023, only <b>2.0%</b> was caught up in FY2024. Because unspent SEF stays with each LGU and its Local School Board (RA 7160 Secs. 235, 272), idle SEF helps no learner until that LGU spends it, and national rankings cannot say what a DILG regional office should do next. We therefore propose the <b>DILG Proactive SEF Technical Assistance &amp; SEFIP Coaching Protocol (SEF-TAP)</b>: a one-quarter (90-day) cycle of LGCDD technical assistance and SEFIP coaching, planned region by region with our decision support system, <b>SEF-Guard</b>. In the Region XI pilot, SEF-Guard sorts 54 LGUs (52.96% spent; ₱893.27 million net unspent proxy): 23 need only routine monitoring, 25 need a report fix and <b>6 need a human decision</b>, namely 5 priority LGUs holding <b>₱778.61 million (87%)</b> for LGCDD TA &amp; SEFIP coaching and 1 to confirm a late payment, within a 126 person-day DILG team budget. SEF-TAP is a proposal for DILG to adopt; no law mandates this cycle, and every routing is advisory, non-punitive and subject to mandatory human review.</p>
 
-<h2>1. Background</h2>
-<p>Under the Local Government Code (Republic Act No. 7160), provinces, cities and Metro Manila municipalities may levy an additional 1% real property tax for the SEF (Sec. 235). Its proceeds are released automatically to the Local School Board (LSB) for the operation and maintenance of public schools, construction and repair of school buildings, facilities and equipment, educational research, books and periodicals, and sports (Sec. 272). The LSB is co-chaired by the local chief executive and the DepEd schools official, includes the treasurer and parent and teacher representatives, prepares the annual SEF budget, authorises its disbursement and meets at least monthly (Secs. 98–100). National rules on SEF use are now set by the DepEd–DBM–DILG–DOF Joint Circular No. 01, s. 2025 (Omnibus Guidelines on the Use of the SEF). The Seal of Good Local Governance Act (RA 11292) covers financial administration and sustainable education (Sec. 7) and directs that indicators consider that LGUs are not similarly situated (Sec. 5(a)).</p>
-<p>The gap is not a lack of data. BLGF already collects SEF income and spending from every LGU each year. What is missing is a fair, transparent way to turn those filings into a specific next step for each LGU, with a responsible office, a deadline and evidence that the problem was resolved.</p>
+<h2>1. Problem and Legal Context</h2>
+<p>Provinces, cities and Metro Manila municipalities levy an extra 1% real property tax for the SEF (RA 7160 Sec. 235), which is allocated for the operation and maintenance of public schools, school buildings, equipment, books and sports (Sec. 272). The Local School Board (LSB), co-chaired by the local chief executive and the DepEd division superintendent, determines the annual SEF budget and authorizes its disbursement (Secs. 98–100). DepEd–DBM–DILG–DOF Joint Circular (JC) No. 01, s. 2025 sets the allowable uses and the six-year SEFIP planning, requires year-end SEF reports by February 28 (Sec. 8) and a three-year look-back against provincial, regional and national benchmarks (Sec. 6), and carries unspent SEF into the next budget as "Previous Year Unexpended Balances" and "Continuing Appropriation" (Annex E). Procurement delays fall under RA 12009, and the Seal of Good Local Governance already counts full disclosure and education results (RA 11292 Secs. 7(a), 7(e)), with indicators that must allow for LGUs that are not similarly situated (Sec. 5(a)); the DILG Full Disclosure Policy (FDP Form 11) is the public channel. The data exist: BLGF collects SEF income and spending from every LGU each year. What is missing is a fair, transparent way for a DILG regional office to turn those filings into a specific next step for each LGU, with a responsible office, a deadline and proof, without overriding local autonomy.</p>
 
-<h2>2. Data &amp; Methodology</h2>
-<p>We use only the ICARE 2026 Open Data Repository (UP-NCPAG GRIT Labs), read-only and checksum-verified: the <b>LGU SEF panel</b> (<i>lgu_sef_2009_2025</i>, BLGF LIFT; FY2018–FY2025 used, FY2023 as the benchmark year); the <b>LGU SRE panel</b> (<i>lgu_finance_1992_2025</i>) to cross-check identity and fiscal capacity (1,715 of 1,715 FY2023 LGUs matched within ₱1); the <b>PSA poverty typology</b> (<i>prov_poverty_typology_urban_rural_2018_2023</i>) for six poverty peer clusters; and the <b>regional basic education</b> and <b>learning and literacy</b> panels (<i>region_basic_ed_2004_2023</i>, <i>region_learning_literacy_2013_2024</i>) for regional context only.</p>
-<ol>
-<li><b>Execution rate</b> = reported SEF expenditure ÷ reported SEF collections; <b>net unspent</b> = collections − expenditure. Both are cash-flow proxies, not audited fund balances.</li>
-<li><b>Peer median</b>: the median execution of LGUs of the same type (province, city, municipality) in the same PSA 2023 poverty cluster (at least 10 peers).</li>
-<li><b>Four tracks</b> (rulebook <i>sef-guard-rulebook-1.0.0</i>): <i>Check filing</i> (₱0 or missing expenditure, so verify the report first); <i>Hold clinic</i> (execution below 50%); <i>Fix reporting</i> (≥95% of spending under General Administration); <i>Monitor</i>. A case is <i>urgent</i> if unspent is ≥ ₱50 million or the LGU is <i>chronic</i> (below 50% in each of FY2021–FY2023).</li>
-<li><b>Decision path</b>: the tracks feed four questions asked in the same order for every LGU (Figure 5). Q1 Is the report complete? (no: verify the report). Q2 Did it spend at least the cutoff? (yes: fix report categories if ≥95% is General Administration, otherwise monitor). Q3 Was the money just spent the next year? (yes, by the timing check below: confirm late payment from the SEF books, then close). Q4 Is it a small, first-time gap, with a well-spending peer in the same poverty group? (yes: peer mentoring; no: SEF Help Clinic). Only clinic LGUs compete for clinic capacity.</li>
-<li><b>Validation</b>: FY2023 flags are tested against FY2024 outcomes (1,692 LGUs with both years).</li>
-<li><b>Timing check</b> (was it just spent later?): for an LGU below the cutoff in year <i>t</i>, with collections <i>C</i>, expenditure <i>X</i> and unspent <i>U = C − X</i>: <i>caught up</i> = min(max(0, X<sub>t+1</sub> − C<sub>t+1</sub>), U<sub>t</sub>); <i>lag-adjusted execution</i> = (X<sub>t</sub> + max(0, X<sub>t+1</sub> − C<sub>t+1</sub>)) ÷ C<sub>t</sub>; <i>three-year execution</i> = ΣX ÷ ΣC over FY2021–FY2023. Every peso of next-year overspending is credited as catch-up, a generous test. Verdicts: <i>mostly timing</i> if the lag-adjusted and three-year rates both reach the cutoff; <i>partly timing</i> if some money was caught up and one of the two rates reaches the cutoff or at least 25% was caught up; otherwise <i>not timing</i>.</li>
-<li><b>Benchmarks</b>: each LGU is shown against provincial, regional and national execution for FY2023 and FY2021–FY2023, as JC No. 1, s. 2025 Sec. 6 asks of Local School Boards.</li>
-<li><b>Capacity planning</b>: for a fixed number of clinics, Hold-clinic LGUs are ranked three ways and the coverage of each is compared.</li>
-</ol>
-<p>The 50% and 95% cutoffs are SEF-Guard reference values, <b>not legal requirements</b>; the tool shows results for cutoffs from 30% to 75%. Learning data exist only by region and are never attributed to an individual LGU.</p>
+<h2>2. Data and Method</h2>
+<p>We use only the ICARE 2026 Open Data Repository (UP-NCPAG GRIT Labs): the LGU SEF panel (<i>lgu_sef_2009_2025</i>, BLGF LIFT; FY2018–FY2025, FY2023 as benchmark), the LGU SRE panel to cross-check identity (1,715 of 1,715 matched within ₱1), the PSA 2023 poverty typology for six poverty peer clusters, and regional education panels for regional context only. <b>Execution</b> = reported SEF spending ÷ collections; <b>unspent</b> = collections − spending; both are cash-flow proxies, not audited balances. Each LGU is compared with the median of LGUs of the same type in the same poverty cluster. A <b>timing check</b> credits every peso spent above next-year collections back to the earlier year (<i>caught up</i> = min(max(0, X<sub>t+1</sub> − C<sub>t+1</sub>), U<sub>t</sub>)) and also computes the three-year rate ΣX ÷ ΣC for FY2021–FY2023. FY2023 flags are tested against FY2024 outcomes (1,692 LGUs). The 50% and 95% cutoffs are SEF-Guard reference values, not legal requirements; the tool shows results for 30% to 75%. Regional learning data (NAT, 2024 FLEMMS, which is cross-sectional only, and SHS NER) are context and are never attributed to one LGU; FY2025* figures are preliminary.</p>
 
-<h2>3. Key Empirical Findings</h2>
-<p><b>Unspent funds are large and concentrated.</b> Collections have exceeded reported expenditure in every year since FY2018 (Figure 1). Of the FY2023 unspent total, ₱11.02 billion sits with the 300 LGUs on the Hold-clinic track (Table 1).</p>
-
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 332" width="100%" font-family="Inter, Segoe UI, Arial, sans-serif">
-<rect width="760" height="332" fill="#FFFFFF" rx="6" stroke="#E2E4DF" stroke-width="1"/>
-
-<text x="18" y="37" font-size="10" fill="#52605A">Nominal PHP Billions across reporting LGUs (1,702–1,716 LGUs/yr). *FY2025 is preliminary (subject to BLGF audit).</text>
-<line x1="62" y1="258.0" x2="736" y2="258.0" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="54" y="261.5" text-anchor="end" font-size="10" fill="#52605A">₱0B</text>
-<line x1="62" y1="210.5" x2="736" y2="210.5" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="54" y="214.0" text-anchor="end" font-size="10" fill="#52605A">₱15B</text>
-<line x1="62" y1="163.0" x2="736" y2="163.0" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="54" y="166.5" text-anchor="end" font-size="10" fill="#52605A">₱30B</text>
-<line x1="62" y1="115.5" x2="736" y2="115.5" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="54" y="119.0" text-anchor="end" font-size="10" fill="#52605A">₱45B</text>
-<line x1="62" y1="68.0" x2="736" y2="68.0" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="54" y="71.5" text-anchor="end" font-size="10" fill="#52605A">₱60B</text>
-<rect x="76.1" y="151.9" width="26.0" height="106.1" fill="#1B4D3E" rx="2"/>
-<rect x="106.1" y="193.3" width="26.0" height="64.7" fill="#6B4E3D" rx="2"/>
-<text x="89.1" y="147.9" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1B4D3E">33.5</text>
-<text x="119.1" y="189.3" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6B4E3D">20.4</text>
-<text x="104.1" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">2018</text>
-<text x="104.1" y="286.0" text-anchor="middle" font-size="8.5" fill="#52605A">61.0%</text>
-<rect x="160.4" y="145.4" width="26.0" height="112.6" fill="#1B4D3E" rx="2"/>
-<rect x="190.4" y="177.0" width="26.0" height="81.0" fill="#6B4E3D" rx="2"/>
-<text x="173.4" y="141.4" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1B4D3E">35.6</text>
-<text x="203.4" y="173.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6B4E3D">25.6</text>
-<text x="188.4" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">2019</text>
-<text x="188.4" y="286.0" text-anchor="middle" font-size="8.5" fill="#52605A">72.0%</text>
-<rect x="244.6" y="146.0" width="26.0" height="112.0" fill="#1B4D3E" rx="2"/>
-<rect x="274.6" y="177.4" width="26.0" height="80.6" fill="#6B4E3D" rx="2"/>
-<text x="257.6" y="142.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1B4D3E">35.4</text>
-<text x="287.6" y="173.4" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6B4E3D">25.5</text>
-<text x="272.6" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">2020</text>
-<text x="272.6" y="286.0" text-anchor="middle" font-size="8.5" fill="#52605A">72.0%</text>
-<rect x="328.9" y="132.0" width="26.0" height="126.0" fill="#1B4D3E" rx="2"/>
-<rect x="358.9" y="173.3" width="26.0" height="84.7" fill="#6B4E3D" rx="2"/>
-<text x="341.9" y="128.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1B4D3E">39.8</text>
-<text x="371.9" y="169.3" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6B4E3D">26.7</text>
-<text x="356.9" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">2021</text>
-<text x="356.9" y="286.0" text-anchor="middle" font-size="8.5" fill="#52605A">67.2%</text>
-<rect x="413.1" y="121.8" width="26.0" height="136.2" fill="#1B4D3E" rx="2"/>
-<rect x="443.1" y="166.0" width="26.0" height="92.0" fill="#6B4E3D" rx="2"/>
-<text x="426.1" y="117.8" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1B4D3E">43.0</text>
-<text x="456.1" y="162.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6B4E3D">29.0</text>
-<text x="441.1" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">2022</text>
-<text x="441.1" y="286.0" text-anchor="middle" font-size="8.5" fill="#52605A">67.5%</text>
-<rect x="497.4" y="104.8" width="26.0" height="153.2" fill="#1B4D3E" rx="2"/>
-<rect x="527.4" y="150.5" width="26.0" height="107.5" fill="#6B4E3D" rx="2"/>
-<text x="510.4" y="100.8" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1B4D3E">48.4</text>
-<text x="540.4" y="146.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6B4E3D">33.9</text>
-<text x="525.4" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">2023</text>
-<text x="525.4" y="286.0" text-anchor="middle" font-size="8.5" fill="#52605A">70.2%</text>
-<rect x="581.6" y="98.6" width="26.0" height="159.4" fill="#1B4D3E" rx="2"/>
-<rect x="611.6" y="130.3" width="26.0" height="127.7" fill="#6B4E3D" rx="2"/>
-<text x="594.6" y="94.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1B4D3E">50.4</text>
-<text x="624.6" y="126.3" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6B4E3D">40.3</text>
-<text x="609.6" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">2024</text>
-<text x="609.6" y="286.0" text-anchor="middle" font-size="8.5" fill="#52605A">80.1%</text>
-<rect x="665.9" y="96.6" width="26.0" height="161.4" fill="#1B4D3E" rx="2"/>
-<rect x="695.9" y="131.6" width="26.0" height="126.4" fill="#6B4E3D" rx="2"/>
-<text x="678.9" y="92.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1B4D3E">51.0</text>
-<text x="708.9" y="127.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#6B4E3D">39.9</text>
-<text x="693.9" y="273.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">2025*</text>
-<text x="693.9" y="286.0" text-anchor="middle" font-size="8.5" fill="#52605A">78.3%</text>
-<text x="54" y="286.0" text-anchor="end" font-size="8.5" fill="#52605A">Agg. %</text>
-<rect x="18" y="46" width="10" height="10" fill="#1B4D3E" rx="2"/>
-<text x="32" y="55" font-size="9.5" fill="#1C2421">Reported SEF Collections (₱B)</text>
-<rect x="188" y="46" width="10" height="10" fill="#6B4E3D" rx="2"/>
-<text x="202" y="55" font-size="9.5" fill="#1C2421">Reported SEF Expenditures (₱B)</text>
-<text x="18" y="308" font-size="8.5" fill="#52605A">Source: BLGF LIFT (lgu_sef_2009_2025.parquet) via ICARE 2026 | Grain: National sum of reporting LGUs | Units: Nominal PHP (not inflation-adjusted).</text>
-<text x="18" y="321" font-size="8.5" fill="#52605A">Note: FY2023 Collections = ₱48.37B, Expenditures = ₱33.94B (70.18% aggregate cash execution; 80.93% LGU median, n=1,701). Opening balances not reported.</text>
-</svg>
-<figcaption><b>Figure 1:</b> National reported SEF collections vs. expenditures, FY2018–FY2025 (FY2025 preliminary)</figcaption></figure>
-
-<div class="tbl">
-<div class="cap"><b>Table 1:</b> FY2023 triage of all 1,715 LGUs</div>
+<h2>3. Key Findings</h2>
+<p><b>The gap is concentrated and persistent.</b> The 300 LGUs with complete reports below 50% hold ₱11.02 billion of the unspent total; 127 filed ₱0 or no spending. LGUs flagged on FY2023 data were <b>4.21 times</b> more likely than others to still be below 50% in FY2024 (37.0% vs 8.8%): a predictive check of the rules, not proof that any intervention works.</p>
+<p><b>The money is not simply spent the next year.</b> In every year since FY2021, LGUs below 50% caught up 2% or less of their unspent pesos the following year (Table 1). The ten largest FY2023 balances (₱6.38 billion) all spent less than they collected in FY2024. Over FY2018–FY2025 combined, when late payments cancel out, 1,529 LGUs still left ₱93.40 billion unspent. Audits agree: COA found 85.31% of Pasig City's SEF continuing appropriations unused at end-2023 (Philstar.com, 2024).</p>
+<div class="tbl tight nw" style="width:92%">
+<div class="cap"><b>Table 1:</b> Do LGUs below 50% spend the balance the next year?</div>
 <table>
-<thead><tr><th>Track</th><th class="n">LGUs</th><th class="n">Urgent</th><th class="n">Net unspent</th><th>Next step</th></tr></thead>
+<thead><tr><th>Low year → next year</th><th class="n">LGUs below 50%</th><th class="n">Unspent</th><th class="n">Pesos caught up</th><th class="n">Fully caught up</th><th class="n">Below 50% over both years</th></tr></thead>
 <tbody>
-<tr><td>Check filing</td><td class="n">127</td><td class="n">113</td><td class="n">₱0.10 B</td><td>Verify the ₱0 or missing report</td></tr>
-<tr><td>Hold clinic</td><td class="n">300</td><td class="n">115</td><td class="n">₱11.02 B</td><td>Find the cause of low spending</td></tr>
-<tr><td>Fix reporting</td><td class="n">611</td><td class="n">0</td><td class="n">₱3.44 B</td><td>Report by school category</td></tr>
-<tr><td>Monitor</td><td class="n">677</td><td class="n">0</td><td class="n">₱2.55 B</td><td>Routine monitoring</td></tr>
+<tr><td>FY2021 → FY2022</td><td class="n">609</td><td class="n">₱9.62 B</td><td class="n">1.5%</td><td class="n">22</td><td class="n">68.1%</td></tr>
+<tr><td>FY2022 → FY2023</td><td class="n">554</td><td class="n">₱9.65 B</td><td class="n">2.0%</td><td class="n">30</td><td class="n">58.7%</td></tr>
+<tr><td>FY2023 → FY2024</td><td class="n">410</td><td class="n">₱11.12 B</td><td class="n">2.0%</td><td class="n">41</td><td class="n">49.5%</td></tr>
+<tr><td>FY2024 → FY2025*</td><td class="n">263</td><td class="n">₱7.00 B</td><td class="n">0.9%</td><td class="n">8</td><td class="n">65.8%</td></tr>
 </tbody></table>
-<div class="note">Note: Cutoffs of 50% execution and 95% General Administration. 96 LGUs are chronic. Track totals exceed the ₱14.42 B national net because 502 LGUs spent more than they collected (drawing down earlier balances), offsetting others. Source: authors' computation from <i>lgu_sef_2009_2025</i>.</div>
+<div class="note">Note: *FY2025 preliminary. Every peso of next-year overspending is credited as catch-up, a generous test. Source: authors' computation from <i>lgu_sef_2009_2025</i>.</div>
 </div>
+<p><b>Fair comparison needs poverty peers, and the decision is regional.</b> NCR's 17 LGUs collected 264.56 times BARMM's 124, so a national ranking mostly measures tax base. SEF-Guard compares each LGU only with LGUs of the same type in its PSA 2023 poverty cluster (six clusters; Clusters 1–2 are empty in 2023 and NCR is treated separately). Regions also differ: XI (52.96%), IX and VIII under-spend their SEF, while BARMM spends 81.95% yet has the highest learning need, so it needs resources rather than execution help. <b>In Region XI the gap is concentrated</b>: Davao City (22.3% spent, ₱740.59 million), Davao del Sur and Davao de Oro hold 92% of the region's net unspent proxy, so a small, well-chosen coaching list reaches most of the money.</p>
 
-<p><b>Most spending cannot be traced to schools.</b> ₱22.94 billion (67.57%) of FY2023 SEF spending was booked as General Administration against ₱8.78 billion (25.87%) in direct school categories; 745 of 1,593 LGUs with spending booked 95% or more there (Figure 2). This points to lump-sum reporting, not proven overhead.</p>
-
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="100%" font-family="Inter, Segoe UI, Arial, sans-serif">
-<rect width="760" height="250" fill="#FFFFFF" rx="6" stroke="#E2E4DF" stroke-width="1"/>
-
-<text x="18" y="40" font-size="10" fill="#52605A">745 of 1593 positive-expenditure LGUs (46.77%) booked ≥95% under General Administration (likely lump-sum LIFT reporting).</text>
-<text x="280" y="72" text-anchor="end" font-size="10" font-weight="600" fill="#1C2421">General Administration (Reporting-Concentration Flag)</text>
-<rect x="290" y="56" width="385" height="24" fill="#F1F3EE" rx="3"/>
-<rect x="290" y="56" width="260.1" height="24" fill="#B45309" rx="3"/>
-<text x="558.1" y="72" font-size="10" font-weight="700" fill="#1C2421">₱22.94B (67.57%)</text>
-<text x="280" y="116" text-anchor="end" font-size="10" font-weight="600" fill="#1C2421">Direct School Spending (Elem + Sec + Ed. Subsidiary)</text>
-<rect x="290" y="100" width="385" height="24" fill="#F1F3EE" rx="3"/>
-<rect x="290" y="100" width="99.6" height="24" fill="#1B4D3E" rx="3"/>
-<text x="397.6" y="116" font-size="10" font-weight="700" fill="#1C2421">₱8.78B (25.87%)</text>
-<text x="280" y="160" text-anchor="end" font-size="10" font-weight="600" fill="#1C2421">Others, Sports, Adult Ed, Voc/Tech, Debt Service</text>
-<rect x="290" y="144" width="385" height="24" fill="#F1F3EE" rx="3"/>
-<rect x="290" y="144" width="25.3" height="24" fill="#52605A" rx="3"/>
-<text x="323.3" y="160" font-size="10" font-weight="700" fill="#1C2421">₱2.23B (6.56%)</text>
-<text x="18" y="226" font-size="8.5" fill="#52605A">Source: BLGF LIFT (lgu_sef_2009_2025.parquet) via ICARE 2026 | Period: FY2023 | Grain: National sum of 1,715 LGUs (1,593 with positive expenditures).</text>
-<text x="18" y="239" font-size="8.5" fill="#52605A">Caveat: General Administration concentration is a reporting-granularity flag, NOT proven administrative overhead, waste, or corruption. Direct School exact share = 25.87%.</text>
-</svg>
-<figcaption><b>Figure 2:</b> FY2023 reported SEF expenditure composition (total ₱33.94 billion)</figcaption></figure>
-
-<p><b>Raw rankings are unfair.</b> Mean SEF collections per LGU rise 19.2 times from PSA poverty Cluster 3 (₱1.60 million) to Cluster 6 (₱30.72 million), and NCR's 17 LGUs collected 264.56 times as much as BARMM's 124 (₱17.40 billion vs ₱65.77 million). Execution also differs by cluster (Figure 3), so LGUs must be compared with peers.</p>
-
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 310" width="100%" font-family="Inter, Segoe UI, Arial, sans-serif">
-<rect width="760" height="310" fill="#FFFFFF" rx="6" stroke="#E2E4DF" stroke-width="1"/>
-
-<text x="18" y="40" font-size="10" fill="#52605A">Clusters 1–2 have zero observed provinces in 2023 (preserved empty). NCR is shown separately as NCR District Context (Cluster 6).</text>
-<line x1="58" y1="232.0" x2="738" y2="232.0" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="50" y="235.5" text-anchor="end" font-size="9.5" fill="#52605A">0%</text>
-<line x1="58" y1="196.4" x2="738" y2="196.4" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="50" y="199.9" text-anchor="end" font-size="9.5" fill="#52605A">25%</text>
-<line x1="58" y1="160.8" x2="738" y2="160.8" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="50" y="164.3" text-anchor="end" font-size="9.5" fill="#52605A">50%</text>
-<line x1="58" y1="125.2" x2="738" y2="125.2" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="50" y="128.7" text-anchor="end" font-size="9.5" fill="#52605A">75%</text>
-<line x1="58" y1="89.6" x2="738" y2="89.6" stroke="#C8A98A" stroke-dasharray="3,3"/>
-<text x="50" y="93.1" text-anchor="end" font-size="9.5" fill="#52605A">100%</text>
-<line x1="58" y1="54.0" x2="738" y2="54.0" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="50" y="57.5" text-anchor="end" font-size="9.5" fill="#52605A">125%</text>
-<text x="106.6" y="247.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">Cluster 1</text>
-<text x="106.6" y="260.0" text-anchor="middle" font-size="8.5" fill="#52605A">n=0 LGUs</text>
-<text x="106.6" y="143.0" text-anchor="middle" font-size="9" font-style="italic" fill="#52605A">Empty (0 in 2023)</text>
-<text x="203.7" y="247.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">Cluster 2</text>
-<text x="203.7" y="260.0" text-anchor="middle" font-size="8.5" fill="#52605A">n=0 LGUs</text>
-<text x="203.7" y="143.0" text-anchor="middle" font-size="9" font-style="italic" fill="#52605A">Empty (0 in 2023)</text>
-<text x="300.9" y="247.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">Cluster 3</text>
-<text x="300.9" y="260.0" text-anchor="middle" font-size="8.5" fill="#52605A">n=76 LGUs</text>
-<rect x="283.9" y="82.9" width="34.0" height="119.8" fill="#EBF3F0" stroke="#1B4D3E" stroke-width="1.5" rx="3"/>
-<line x1="283.9" y1="117.4" x2="317.9" y2="117.4" stroke="#1B4D3E" stroke-width="2.5"/>
-<text x="300.9" y="112.4" text-anchor="middle" font-size="9" font-weight="700" fill="#1B4D3E">80.5%</text>
-<text x="300.9" y="78.9" text-anchor="middle" font-size="8" fill="#52605A">P75: 105%</text>
-<text x="300.9" y="212.7" text-anchor="middle" font-size="8" fill="#52605A">P25: 21%</text>
-<text x="398.0" y="247.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">Cluster 4</text>
-<text x="398.0" y="260.0" text-anchor="middle" font-size="8.5" fill="#52605A">n=439 LGUs</text>
-<rect x="381.0" y="73.0" width="34.0" height="94.4" fill="#EBF3F0" stroke="#1B4D3E" stroke-width="1.5" rx="3"/>
-<line x1="381.0" y1="114.7" x2="415.0" y2="114.7" stroke="#1B4D3E" stroke-width="2.5"/>
-<text x="398.0" y="109.7" text-anchor="middle" font-size="9" font-weight="700" fill="#1B4D3E">82.4%</text>
-<text x="398.0" y="69.0" text-anchor="middle" font-size="8" fill="#52605A">P75: 112%</text>
-<text x="398.0" y="177.3" text-anchor="middle" font-size="8" fill="#52605A">P25: 45%</text>
-<text x="495.1" y="247.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">Cluster 5</text>
-<text x="495.1" y="260.0" text-anchor="middle" font-size="8.5" fill="#52605A">n=512 LGUs</text>
-<rect x="478.1" y="75.2" width="34.0" height="88.1" fill="#EBF3F0" stroke="#1B4D3E" stroke-width="1.5" rx="3"/>
-<line x1="478.1" y1="115.3" x2="512.1" y2="115.3" stroke="#1B4D3E" stroke-width="2.5"/>
-<text x="495.1" y="110.3" text-anchor="middle" font-size="9" font-weight="700" fill="#1B4D3E">82.0%</text>
-<text x="495.1" y="71.2" text-anchor="middle" font-size="8" fill="#52605A">P75: 110%</text>
-<text x="495.1" y="173.3" text-anchor="middle" font-size="8" fill="#52605A">P25: 48%</text>
-<text x="592.3" y="247.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">Cluster 6</text>
-<text x="592.3" y="260.0" text-anchor="middle" font-size="8.5" fill="#52605A">n=657 LGUs</text>
-<rect x="575.3" y="87.2" width="34.0" height="65.0" fill="#EBF3F0" stroke="#1B4D3E" stroke-width="1.5" rx="3"/>
-<line x1="575.3" y1="119.5" x2="609.3" y2="119.5" stroke="#1B4D3E" stroke-width="2.5"/>
-<text x="592.3" y="114.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1B4D3E">79.0%</text>
-<text x="592.3" y="83.2" text-anchor="middle" font-size="8" fill="#52605A">P75: 102%</text>
-<text x="592.3" y="162.2" text-anchor="middle" font-size="8" fill="#52605A">P25: 56%</text>
-<text x="689.4" y="247.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">NCR (C6)</text>
-<text x="689.4" y="260.0" text-anchor="middle" font-size="8.5" fill="#52605A">n=17 LGUs</text>
-<rect x="672.4" y="81.6" width="34.0" height="76.9" fill="#F5EFEA" stroke="#6B4E3D" stroke-width="1.5" rx="3"/>
-<line x1="672.4" y1="115.2" x2="706.4" y2="115.2" stroke="#6B4E3D" stroke-width="2.5"/>
-<text x="689.4" y="110.2" text-anchor="middle" font-size="9" font-weight="700" fill="#6B4E3D">82.0%</text>
-<text x="689.4" y="77.6" text-anchor="middle" font-size="8" fill="#52605A">P75: 106%</text>
-<text x="689.4" y="168.5" text-anchor="middle" font-size="8" fill="#52605A">P25: 52%</text>
-<text x="18" y="286" font-size="8.5" fill="#52605A">Source: BLGF LIFT (FY2023 SEF) &amp; PSA Official Poverty Statistics Tables 9 &amp; 15 (2023) via ICARE 2026 | Bars show P25–P75 IQR; bold line = Median.</text>
-<text x="18" y="299" font-size="8.5" fill="#52605A">Caveat: Provincial poverty context — not municipality-specific poverty. 96 Cluster 6 LGUs fall in PSA CV &gt;20% caution bracket. 2 verified aliases (Mt. Province, Cotabato).</text>
-</svg>
-<figcaption><b>Figure 3:</b> FY2023 LGU cash execution, median and interquartile range, by PSA poverty cluster</figcaption></figure>
-
-<p><b>The flags predict persistence.</b> Every rule identifies LGUs far more likely to still be below 50% a year later (Table 2).</p>
-
-<div class="tbl">
-<div class="cap"><b>Table 2:</b> FY2023 flags checked against FY2024 outcomes</div>
-<table>
-<thead><tr><th>Rule applied to FY2023</th><th class="n">Flagged</th><th class="n">Still below 50% (flagged)</th><th class="n">Below 50% (not flagged)</th><th class="n">Lift</th></tr></thead>
-<tbody>
-<tr><td>Execution below 50%</td><td class="n">408</td><td class="n">37.0%</td><td class="n">8.8%</td><td class="n">4.21×</td></tr>
-<tr><td>Hold-clinic track</td><td class="n">299</td><td class="n">29.4%</td><td class="n">12.6%</td><td class="n">2.33×</td></tr>
-<tr><td>Urgent Hold clinic</td><td class="n">115</td><td class="n">40.9%</td><td class="n">13.8%</td><td class="n">2.97×</td></tr>
-<tr><td>Chronic (FY2021–FY2023)</td><td class="n">96</td><td class="n">40.6%</td><td class="n">14.1%</td><td class="n">2.88×</td></tr>
-</tbody></table>
-<div class="note">Note: 1,692 LGUs with both years (23 excluded); base rate 15.6%. A predictive check of the rules, not a causal evaluation of any intervention.</div>
-</div>
-
-<p><b>The unspent money is not just paid late.</b> If low spending were only late payment or a project spread over two years, LGUs below 50% would spend more than they collect the following year and close the gap. They do not (Table 3). In every year since FY2021, about 2% of the low spenders' unspent pesos or less came back the next year. The ten largest FY2023 balances (₱6.38 billion, 57.4% of the total) all spent less than they collected in FY2024, at 15–68%. Over eight years combined (FY2018–FY2025), when late payments would cancel out, the 1,529 LGUs that filed every year still left ₱93.40 billion unspent (71.4% spent), and 207 LGUs stayed below 50% overall. Applied to each Hold-clinic LGU, the timing check finds 228 of 300 <i>not timing</i>, holding ₱10.58 billion (96.0%) of the track's unspent balance; 35 are <i>mostly timing</i> (₱0.32 billion) and 36 <i>partly timing</i> (₱0.11 billion). Audits point the same way: COA's 2023 report on Pasig City found ₱1.016 billion (85.31%) of SEF continuing appropriations from previous years still unused at year-end (Philstar.com, 2024).</p>
-
-<div class="tbl">
-<div class="cap"><b>Table 3:</b> Do LGUs below 50% spend the balance the next year?</div>
-<table>
-<thead><tr><th>Low year → next year</th><th class="n">LGUs below 50%</th><th class="n">Unspent</th><th class="n">Pesos caught up</th><th class="n">LGUs fully caught up</th><th class="n">Below 50% over both years</th></tr></thead>
-<tbody>
-<tr><td>FY2021 → FY2022</td><td class="n">609</td><td class="n">₱9.62 B</td><td class="n">1.5%</td><td class="n">22 (3.6%)</td><td class="n">68.1%</td></tr>
-<tr><td>FY2022 → FY2023</td><td class="n">554</td><td class="n">₱9.65 B</td><td class="n">2.0%</td><td class="n">30 (5.4%)</td><td class="n">58.7%</td></tr>
-<tr><td>FY2023 → FY2024</td><td class="n">410</td><td class="n">₱11.12 B</td><td class="n">2.0%</td><td class="n">41 (10.0%)</td><td class="n">49.5%</td></tr>
-<tr><td>FY2024 → FY2025*</td><td class="n">263</td><td class="n">₱7.00 B</td><td class="n">0.9%</td><td class="n">8 (3.0%)</td><td class="n">65.8%</td></tr>
-</tbody></table>
-<div class="note">Note: LGUs in the FY2023 panel with collections in both years. Caught up = spending above next-year collections, up to the earlier unspent amount. *FY2025 is preliminary. Source: authors' computation from <i>lgu_sef_2009_2025</i>; live in SEF-Guard (Options step and each Case File).</div>
-</div>
-
-<p><b>How clinics are allocated decides who is reached.</b> Only the 227 LGUs that end at a clinic in Decision 1 compete for clinics (the 35 late-payment and 38 mentoring cases do not). With capacity for 40 clinics, ranking by peso gap covers 92.5% of their ₱7.60 billion peer gap but reaches only 6 municipalities; ranking by distance below poverty peers reaches 26 municipalities (Table 4). Under all three rankings, none of BARMM's 4 clinic LGUs is reached unless a per-region cap is set or BARMM is planned on its own.</p>
-
-<div class="tbl">
-<div class="cap"><b>Table 4:</b> Three ways to allocate the same 40 clinics</div>
-<table>
-<thead><tr><th>Ranking (Decision 2)</th><th class="n">Peer gap covered</th><th class="n">Municipalities</th><th class="n">Chronic LGUs</th><th class="n">Regions</th><th class="n">BARMM</th></tr></thead>
-<tbody>
-<tr><td>A. Largest peso gap first</td><td class="n">₱7.04 B (92.5%)</td><td class="n">6</td><td class="n">22</td><td class="n">12</td><td class="n">0</td></tr>
-<tr><td>B. Furthest below poverty peers</td><td class="n">₱3.31 B (43.5%)</td><td class="n">26</td><td class="n">36</td><td class="n">14</td><td class="n">0</td></tr>
-<tr><td>C. Chronic LGUs first</td><td class="n">₱2.96 B (38.9%)</td><td class="n">12</td><td class="n">40</td><td class="n">15</td><td class="n">0</td></tr>
-</tbody></table>
-<div class="note">Note: 227 clinic LGUs; 187 wait for the next cycle under any ranking. Under ranking A, 7 clinics cover 50% of the gap, 21 cover 80% and 34 cover 90%. A cap of 2 per region reaches 2 of BARMM's 4 clinic LGUs but uses only 34 clinics.</div>
-</div>
-
-<p><b>Regions need different kinds of help.</b> Splitting the 17 regions at the median FY2023 SEF execution (70.42%) and median 2024 functional literacy (67.6%) separates execution problems from resource problems (Table 5, Figure 4).</p>
-
-<div class="tbl">
-<div class="cap"><b>Table 5:</b> Regions by SEF execution and learning need</div>
-<table>
-<thead><tr><th>Group</th><th>Regions</th><th>Implication</th></tr></thead>
-<tbody>
-<tr><td>Spends less, higher need</td><td>XI (52.96%), IX (60.74%), VIII (66.36%)</td><td>Help them spend the SEF they have</td></tr>
-<tr><td>Spends its SEF, higher need</td><td>BARMM (81.95%), XII, V, I, XIII</td><td>Review national support</td></tr>
-<tr><td>Spends less, lower need</td><td>IV-B, VII, IV-A, VI, CAR</td><td>Execution help, lower urgency</td></tr>
-<tr><td>Spends its SEF, lower need</td><td>III, NCR, II, X</td><td>Routine monitoring</td></tr>
-</tbody></table>
-<div class="note">Note: Functional literacy is from PSA FLEMMS 2024, whose method differs from earlier rounds, so it is compared across regions only. Source: <i>region_learning_literacy_2013_2024</i>, <i>lgu_sef_2009_2025</i>.</div>
-</div>
-
-<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="100%" font-family="Inter, Segoe UI, Arial, sans-serif">
-<rect width="760" height="340" fill="#FFFFFF" rx="6" stroke="#E2E4DF" stroke-width="1"/>
-
-<text x="18" y="40" font-size="10" fill="#52605A">Strictly 17 standard administrative regions (PHL &amp; NIR excluded). Circle area reflects FY2023 regional SEF collections. Association ≠ causation.</text>
-<line x1="60.0" y1="54" x2="60.0" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="60.0" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">50%</text>
-<line x1="188.8" y1="54" x2="188.8" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="188.8" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">60%</text>
-<line x1="317.7" y1="54" x2="317.7" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="317.7" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">70%</text>
-<line x1="446.5" y1="54" x2="446.5" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="446.5" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">80%</text>
-<line x1="575.4" y1="54" x2="575.4" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="575.4" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">90%</text>
-<line x1="704.2" y1="54" x2="704.2" y2="262" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="704.2" y="277.0" text-anchor="middle" font-size="9.5" fill="#52605A">100%</text>
-<line x1="60" y1="252.5" x2="730" y2="252.5" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="52" y="256.0" text-anchor="end" font-size="9.5" fill="#52605A">35</text>
-<line x1="60" y1="205.3" x2="730" y2="205.3" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="52" y="208.8" text-anchor="end" font-size="9.5" fill="#52605A">40</text>
-<line x1="60" y1="158.0" x2="730" y2="158.0" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="52" y="161.5" text-anchor="end" font-size="9.5" fill="#52605A">45</text>
-<line x1="60" y1="110.7" x2="730" y2="110.7" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="52" y="114.2" text-anchor="end" font-size="9.5" fill="#52605A">50</text>
-<line x1="60" y1="63.5" x2="730" y2="63.5" stroke="#E2E4DF" stroke-dasharray="3,3"/>
-<text x="52" y="67.0" text-anchor="end" font-size="9.5" fill="#52605A">55</text>
-<text x="395.0" y="292.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421">FY2023 Regional Aggregate SEF Cash Execution Ratio (%)</text>
-<text x="16" y="158.0" text-anchor="middle" font-size="10" font-weight="600" fill="#1C2421" transform="rotate(-90 16 158.0)">Grade 6 NAT MPS (SY 2021-22)</text>
-<circle cx="471.7" cy="230.6" r="5.8" fill="#6B4E3D" fill-opacity="0.72" stroke="#6B4E3D" stroke-width="1.2"/>
-<text x="471.7" y="221.8" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">BARMM</text>
-<circle cx="314.2" cy="174.8" r="6.5" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="314.2" y="191.4" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">CAR</text>
-<circle cx="340.5" cy="142.8" r="18.0" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="340.5" y="121.8" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">NCR</text>
-<circle cx="383.5" cy="152.9" r="8.4" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="383.5" y="141.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-I</text>
-<circle cx="448.9" cy="144.7" r="7.5" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="448.9" y="134.2" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-II</text>
-<circle cx="323.1" cy="142.3" r="12.7" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="307.1" y="126.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-III</text>
-<circle cx="274.7" cy="136.1" r="15.4" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="274.7" y="117.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-IV-A</text>
-<circle cx="222.6" cy="133.4" r="7.3" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="222.6" y="123.1" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-IV-B</text>
-<circle cx="198.4" cy="176.6" r="7.0" fill="#6B4E3D" fill-opacity="0.72" stroke="#6B4E3D" stroke-width="1.2"/>
-<text x="198.4" y="166.6" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-IX</text>
-<circle cx="686.5" cy="203.9" r="7.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="686.5" y="193.0" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-V</text>
-<circle cx="308.9" cy="218.9" r="9.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="308.9" y="206.1" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-VI</text>
-<circle cx="229.9" cy="164.2" r="9.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="229.9" y="151.5" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-VII</text>
-<circle cx="270.8" cy="76.3" r="7.1" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="270.8" y="66.2" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-VIII</text>
-<circle cx="467.2" cy="123.6" r="8.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="467.2" y="142.4" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-X</text>
-<circle cx="98.1" cy="157.3" r="9.2" fill="#6B4E3D" fill-opacity="0.72" stroke="#6B4E3D" stroke-width="1.2"/>
-<text x="98.1" y="145.2" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-XI</text>
-<circle cx="538.5" cy="170.7" r="7.8" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="538.5" y="159.9" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-XII</text>
-<circle cx="367.3" cy="166.6" r="7.2" fill="#1B4D3E" fill-opacity="0.72" stroke="#1B4D3E" stroke-width="1.2"/>
-<text x="367.3" y="183.8" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1C2421">R-XIII</text>
-<text x="18" y="316" font-size="8.5" fill="#52605A">Source: BLGF LIFT (FY2023 SEF) &amp; PSA PSY Table 10.8 (DepEd BEA Grade 6 NAT, SY 2021-22) via ICARE 2026 | Grain: 17 standard administrative regions.</text>
-<text x="18" y="329" font-size="8.5" fill="#52605A">Caveat: Regional indicators are NOT LGU learning outcomes. Reference periods differ (FY2023 SEF vs. SY 2021-22 NAT). No causal claim implied.</text>
-</svg>
-<figcaption><b>Figure 4:</b> Regional FY2023 SEF execution vs. Grade 6 NAT overall score (SY 2021–22); association, not causation</figcaption></figure>
-
-<h2>4. What the Law Allows: SEF Rules, Timing and the Clinic</h2>
-<p>Every rule SEF-Guard applies is read from the Local Government Code and from DepEd–DBM–DILG–DOF Joint Circular (JC) No. 1, s. 2025, which DBM co-signed (Table 6). Two points follow. First, SEF-Guard never proposes moving SEF to other purposes or other LGUs: the money stays in each LGU's SEF and is spent by its own school board. Second, carryover is legal, so no LGU is judged on one year: the system looks at three years, tests timing, and the clinic checks the SEF books before anything else.</p>
-
-<div class="tbl" style="width:100%">
-<div class="cap"><b>Table 6:</b> Legal basis for the questions oversight agencies ask</div>
-<table>
-<thead><tr><th style="width:24%">Question</th><th>What the law says</th><th style="width:21%">Source</th></tr></thead>
-<tbody>
-<tr><td>Can unspent SEF be used for something else, or by another LGU?</td><td>No. The SEF is appropriated only for the purposes in Sec. 272; funds are available "exclusively for the specific purpose for which they have been appropriated"; each fund keeps separate books and bank accounts.</td><td>RA 7160 Secs. 272, 309(a), 310, 336</td></tr>
-<tr><td>What happens to unspent SEF?</td><td>It stays in the SEF. The SEF budget form adds "Previous Year Unexpended Balances" and "Continuing Appropriation" to the next SEF budget.</td><td>JC 2025, Annex E</td></tr>
-<tr><td>May money carry over?</td><td>Yes, for capital outlays, which remain valid until fully spent, reverted or the project is completed.</td><td>RA 7160 Sec. 322</td></tr>
-<tr><td>Is December spending reported?</td><td>Quarterly SEF reports go to DOF-BLGF through LIFT by the 15th of the month after each quarter; the year-end report by February 28 of the next year. The utilization report is posted under the Full Disclosure Policy.</td><td>JC 2025, Sec. 8</td></tr>
-<tr><td>How should performance be judged?</td><td>With at least three years of history and provincial, regional and national benchmarks, considering the resource constraints of low-income LGUs.</td><td>JC 2025, Sec. 6; RA 11292 Sec. 5(a)</td></tr>
-<tr><td>Can LGUs pool or share SEF?</td><td>Only voluntarily: by ordinance and a Memorandum of Agreement approved by the sanggunian after a public hearing. LGUs with high SEF allocation are encouraged to help neighboring LGUs close educational gaps.</td><td>Const. Art. X Sec. 13; RA 7160 Sec. 33; JC 2025, Sec. 10</td></tr>
-<tr><td>What is DBM's role?</td><td>Synergy of national and local resourcing for education, aligning local education spending with national priorities, and capacity-building for LGUs in evidence-based budgeting.</td><td>JC 2025, Sec. 11.2</td></tr>
-<tr><td>Who reviews LGU budgets?</td><td>DBM reviews provinces, highly urbanized and independent component cities and Metro Manila municipalities; the sangguniang panlalawigan reviews component cities and municipalities.</td><td>RA 7160 Secs. 326–327</td></tr>
-</tbody></table>
-</div>
-
-<p><b>The clinic in simple terms.</b> An <i>SEF Help Clinic</i> is a 90-day help session for an LGU whose school money is stuck. It is not a punishment and not a new office: it brings together people the JC already assigns to help an LGU plan, approve and spend its SEF. These are the Local School Board, which owns the SEF budget (RA 7160 Secs. 98–100), and its secretariat (JC Sec. 9), with the treasurer and budget officer. The DepEd Schools Division Superintendent brings school needs (JC Secs. 6, 11.1). DILG gives technical help (Sec. 11.3), DBM capacity-building in evidence-based budgeting (Sec. 11.2.3), and BLGF reporting help (Sec. 11.4.2). It follows five steps (Table 7); the first can close the case.</p>
-
-<div class="tbl" style="width:100%">
-<div class="cap"><b>Table 7:</b> The five clinic steps</div>
-<table>
-<thead><tr><th style="width:20%">Step (timing)</th><th>What happens</th><th style="width:25%">Proof</th><th style="width:17%">Basis</th></tr></thead>
-<tbody>
-<tr><td>1. Check (days 1–15)</td><td>Was the money really unspent? Read the year-end SEF report, the budget form's unexpended-balance and continuing-appropriation lines, unpaid bills at December 31 and any board-approved multi-year project. If it was spent, committed or saved for a documented project, close the case as timing or planned saving.</td><td>SEF utilization report; SEF budget form; list of unpaid obligations; LSB resolution</td><td>JC Sec. 8, Annex E; RA 7160 Sec. 322</td></tr>
-<tr><td>2. Find the cause (days 15–30)</td><td>Which step stopped the money: late SEF budget, board not meeting, failed or slow bidding, late or wrong report, or no six-year SEF plan?</td><td>LSB minutes; budget calendar; procurement records</td><td>RA 7160 Secs. 99–100; RA 12009</td></tr>
-<tr><td>3. Agree the fix (days 30–60)</td><td>Pass the SEF budget, prepare a procurement plan, correct the LIFT report, or put the saving into the six-year SEF Investment Program.</td><td>SEF budget or SEFIP; Annual Procurement Plan</td><td>JC Secs. 6.1, 11.2–11.4</td></tr>
-<tr><td>4. Show proof (days 60–90)</td><td>Collect signed documents and post the SEF utilization report.</td><td>LSB resolution; minutes; posted report</td><td>RA 7160 Sec. 100(b); JC Sec. 8</td></tr>
-<tr><td>5. Check next year</td><td>Compare the LGU's spending with its poverty peers in the next BLGF year and record the result.</td><td>Next year's BLGF figures</td><td>JC Secs. 6, 11.4</td></tr>
-</tbody></table>
-</div>
-
-<h2>5. The Decision Support System: Three Decisions</h2>
-<p><b>SEF-Guard</b> (https://sef-guard.vercel.app; open source at https://github.com/zneright/icare2026-Liteops-SEF-Guard) starts from a 3D <b>Situation</b> map of unspent SEF by LGU and region, then supports three decisions, each in its own step.</p>
-<p><b>Decision 1: what does each LGU need?</b> (Priorities and the Case File.) Every LGU answers the same four questions and ends at one action (Figure 5). Each LGU's <b>Case File</b> opens with that decision in plain words, shows the four answers with the LGU's own numbers, and fills in the lead office, due date, proof and success target, so an office approves it in one click or records another action. Below it are the evidence: ten years of filings, poverty peers, the timing check, the JC Sec. 6 provincial, regional and national benchmarks, the five clinic steps when a clinic is decided, and the legal basis of each step.</p>
+<h2>4. SEF-Guard: From the National Map to a Signed Region Plan</h2>
+<p>SEF-Guard (https://sef-guard.vercel.app; open source) works in two steps. <b>Step 1, Region Map:</b> a 3D map opens on the whole Philippines; picking a region flies the camera there, dims the rest of the country and shows its funnel (for Region XI, 54 → 23 routine → 26 verify or fix reporting → 5 priority LGUs holding 87% of the unspent proxy). Every LGU answers four yes/no questions in order and ends at one action (Figure 1); its read-only evidence dossier shows the four answers with the LGU's own figures, the timing check, poverty-peer and JC Sec. 6 benchmarks and the legal basis. <b>Step 2, Region Action Plan:</b> the regional office sets the cutoffs and its team capacity in person-days, SEF-Guard schedules the priority LGUs into coaching waves, and a reviewer records <i>Approve</i>, <i>Change</i> or <i>Skip</i> for each LGU with a reason; the plan exports as CSV and as a seven-section A4 Regional TA Plan with a sign-off block. A Citizen View lets anyone look up their town; SHA-256 hashes of the five processed data files are shown live.</p>
 <figure><svg viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" font-size="9.5">
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker></defs>
 <g fill="#fff" stroke="#000" stroke-width="1">
@@ -421,15 +95,15 @@
 <text x="145" y="142" text-anchor="middle" font-weight="700">Q2. Did it spend at least 50% of its SEF?</text>
 <text x="145" y="210" text-anchor="middle" font-weight="700">Q3. Was the money just spent the next year?</text>
 <text x="145" y="270" text-anchor="middle" font-weight="700">Q4. Is it a small, first-time gap?</text>
-<text x="145" y="318" text-anchor="middle" font-weight="700">SEF Help Clinic, 90 days: 227 LGUs</text>
+<text x="145" y="318" text-anchor="middle" font-weight="700">LGCDD TA &amp; SEFIP Coaching, 1 quarter: 227</text>
 <text x="145" y="330" text-anchor="middle">₱10.58 B unspent · 114 urgent</text>
 <text x="350" y="80" font-weight="700">Verify the report first</text><text x="615" y="80" text-anchor="end">127 · ₱0.10 B</text>
 <text x="350" y="126" font-weight="700">Fix the report categories</text><text x="615" y="126" text-anchor="end">611 · ₱3.44 B</text>
 <text x="350" y="158" font-weight="700">Keep monitoring</text><text x="615" y="158" text-anchor="end">677 · ₱2.55 B</text>
 <text x="350" y="210" font-weight="700">Confirm late payment, then close</text><text x="615" y="210" text-anchor="end">35 · ₱0.32 B</text>
 <text x="350" y="270" font-weight="700">Peer mentoring, 60 days</text><text x="615" y="270" text-anchor="end">38 · ₱0.12 B</text>
-<text x="350" y="318" font-weight="700">Decision 2: who gets a clinic first?</text>
-<text x="350" y="330">40 clinics in cycle 1 (Table 4); 187 wait</text>
+<text x="350" y="318" font-weight="700">Step 2: Region Action Plan</text>
+<text x="350" y="330">Waves set by DILG team capacity; human sign-off</text>
 </g>
 <g stroke="#000" stroke-width="1" fill="none" marker-end="url(#ar)">
 <path d="M145 36 V60"/><path d="M270 76 H338"/>
@@ -450,76 +124,40 @@
 <text x="350" y="104" font-size="7.8">≥95% of spending under General Administration</text>
 </g>
 </svg>
-<figcaption><b>Figure 5:</b> Decision 1 for every LGU: four questions, one action each (FY2023, 50% cutoff; gross unspent = collections minus spending where positive)</figcaption></figure>
-<p><b>Is the clinic still needed?</b> Yes, but only where the data show the money is really stuck. Of the 300 LGUs below 50%, 35 are explained by next-year spending and 38 have small, first-time gaps; neither gets a clinic. The other 227 hold ₱10.58 billion that was not spent the next year either, and the law keeps that money in each LGU's own SEF (Table 6), so the only way to put it into schools is to help that LGU's school board budget, bid and report. Step 1 of every clinic re-checks the books and can still close the case.</p>
-<p><b>Decision 2: who gets a clinic first?</b> (Options.) The office states how many clinics it can run; SEF-Guard ranks the 227 clinic LGUs three ways (Table 4), shows in plain words who each option reaches and who waits, recommends one for the stated objective, and warns when a region such as BARMM is left out or capacity goes unused. The FY2023→FY2024 validation (Table 2) and the timing test (Table 3) sit beside it as evidence.</p>
-<p><b>Decision 3: the final decision.</b> (Decide &amp; Export.) One page brings the three together: the action and count for every LGU group, the clinics chosen and the options not taken, who leads, how long, the proof and how success is checked (Section 6.1). It prints as the decision memo, and each LGU case keeps an append-only audit trail.</p>
-<p>Separate <b>role views</b> serve citizens (a plain-language town scorecard), LGUs and LSBs (a peer benchmark), DepEd offices (learning context and the clinic list), DILG assessors (a diagnostic peer-benchmark sheet) and DBM or DepEd planners (the regional grouping in Table 5). Decisions are prompts to verify, never findings of wrongdoing; only offices, not personal names, are stored. Rules, thresholds and code are public, and 59 backend and 12 interface tests check the pipeline, rules, decisions and screens.</p>
+<figcaption><b>Figure 1:</b> The decision path for every LGU: four questions, one action each (FY2023, 50% cutoff; gross unspent = collections minus spending where positive)</figcaption></figure>
+<p><b>Is coaching still needed? Yes, but only where the money is really stuck.</b> The 35 LGUs explained by next-year spending confirm it from their books and close; the 38 small, first-time cases get peer mentoring. The other <b>227 LGUs hold ₱10.58 billion</b> that was not spent the next year either. SEF-TAP coaching is a one-quarter, non-punitive cycle led by the DILG regional office's LGCDD with the C/MLGOO, the LSB and its DepEd division counterpart, using people and duties the law and the JC already assign. It runs five steps: re-check the books (and close if the money was spent or legally reserved), find the cause (late LSB budget, failed bidding under RA 12009, late report, no six-year SEFIP), agree the fix, show proof (FDP Form 11 utilization report), and check the next BLGF year. Spending decisions stay with the LGU and its LSB (RA 7160 Sec. 272): SEF-TAP advises and coaches, it never moves SEF between LGUs or purposes.</p>
 
-<h2>6. Policy Recommendations</h2>
-<p>Each recommendation carries out one of the three decisions.</p>
-<h3>Decision 1: what each LGU needs</h3>
-<ol>
-<li><b>Adopt the four-question decision path as a peer-fair, published SEF review (DILG with BLGF and DepEd).</b> Each year, run every LGU through Figure 5, comparing it only with LGUs of the same type in the same PSA poverty cluster, consistent with RA 11292 Sec. 5(a), and judging it on three years with provincial, regional and national benchmarks (JC 2025 Sec. 6). Use it first as a non-punitive diagnostic in SGLG financial administration and sustainable education monitoring, not as a pass/fail indicator.</li>
-<li><b>Verify the 127 incomplete reports first (BLGF, LGU treasurers, DILG field officers; 15 days).</b> A ₱0 report is not proof that nothing was spent.</li>
-<li><b>Check timing before any clinic, and publish the SEF balance lines (DOF-BLGF with DBM and DepEd).</b> The 35 LGUs whose next-year spending covers the gap confirm it from the SEF books and close. The SEF budget form already carries "Previous Year Unexpended Balances" and "Continuing Appropriation" (JC 2025 Annex E), and BLGF consolidates SEF appropriations and disbursements (Sec. 11.4.1); publishing these lines with the LIFT data would settle the timing question for every LGU.</li>
-<li><b>Run SEF Help Clinics only where the money is really stuck (DepEd Schools Division Offices, DILG and the LSB, with DBM and BLGF; 90 days).</b> 227 LGUs, ₱10.58 billion. Each clinic follows the five steps in Table 7: re-check the books, find the cause (late LSB budget, procurement under RA 12009, reporting lag, no six-year plan), agree the fix, show proof, check next year. The 38 small, first-time cases get peer mentoring instead.</li>
-<li><b>Report SEF spending by school category (LGU budget officers and accountants, with DILG; 611 LGUs).</b> Reduce the 67.57% General Administration share so that the public can see what the SEF buys.</li>
+<h2>5. Policy Recommendations</h2>
+<ol class="recs">
+<li><b>Adopt SEF-TAP as a DILG proposal, piloted in Region XI (DILG LGCDD with DepEd, BLGF and DBM),</b> as a peer-fair, non-punitive diagnostic consistent with the SGLG's allowance for LGUs not similarly situated (RA 11292 Sec. 5(a)), not a pass/fail score.</li>
+<li><b>Verify before coaching.</b> Reconcile the 127 incomplete reports and confirm the 35 timing cases with BLGF and treasurers first; a ₱0 report is not proof that nothing was spent.</li>
+<li><b>Coach only where the money is stuck.</b> One-quarter LGCDD TA &amp; SEFIP coaching for the 227 stuck LGUs, scheduled region by region within each office's stated team capacity, and peer mentoring for the 38 small cases.</li>
+<li><b>Fix reporting, not reputations.</b> Ask the 611 LGUs that book 95% or more under General Administration to report by school category; treat the flag as a reporting prompt, never a finding.</li>
+<li><b>Publish results through the DILG Full Disclosure Policy (FDP Form 11)</b> and plain-language town pages, with the SEF balance lines that JC Annex E already requires.</li>
+<li><b>Keep humans in charge.</b> Every routing is a recommendation; a named DILG reviewer approves, changes or skips it, with a reason, before any action.</li>
 </ol>
-<h3>Decision 2: who gets a clinic first</h3>
-<ol start="6">
-<li><b>Allocate scarce clinic capacity by an explicit, recorded objective (DepEd regional offices, DBM).</b> Choose between peso coverage, equity and chronic LGUs (Table 4) in a recorded decision memo, and plan regions that no ranking reaches, such as BARMM, on their own or with a per-region cap.</li>
-</ol>
-<h3>Across all decisions</h3>
-<ol start="7">
-<li><b>Publish plain-language SEF results (LSBs and the DILG Full Disclosure Policy Portal).</b> A town scorecard showing collections, spending, the median for similar towns and the action decided lets parents and teachers, who already sit on the LSB (RA 7160 Sec. 98), ask informed questions.</li>
-<li><b>Treat execution and resource gaps differently (DBM, DepEd planning).</b> Regions that spend their SEF yet show higher learning need (Table 5) warrant a review of national support; regions that under-spend need execution help first. SEF itself is never moved between LGUs or purposes.</li>
-<li><b>Offer inter-local cooperation only as a voluntary option (DILG, LGUs and sanggunian).</b> For chronic clinic LGUs with large balances, the clinic can discuss a sanggunian-approved MOA with neighboring LGUs (RA 7160 Sec. 33; JC 2025 Sec. 10.2). Sharing is the LGU's own decision and only for education.</li>
-</ol>
-
-<h3>6.1 The final decision</h3>
 <div class="box">
-<p><b>We ask DILG, DepEd, DBM and DOF-BLGF to approve one decision on the FY2023 data:</b></p>
-<ol style="margin-bottom:0">
-<li><b>Adopt the four-question decision path</b> for all 1,715 LGUs, with three-year, peer-fair benchmarks, as a non-punitive diagnostic.</li>
-<li><b>Act on every result as in Table 8</b>: verify 127 reports, confirm late payment for 35 LGUs, mentor 38, fix report categories in 611, keep 677 in routine monitoring, and run SEF Help Clinics for the <b>227 LGUs whose money is really stuck (₱10.58 billion)</b>.</li>
-<li><b>Run 40 clinics in the first cycle</b> (400 person-days), picked by ranking B, furthest below poverty peers, which SEF-Guard recommends for a balanced objective: it reaches 26 municipalities, 36 chronic LGUs, 14 regions and ₱3.31 billion of the peer gap (Table 4). Plan BARMM's 4 clinic LGUs on their own, since no ranking reaches them, and the other 187 in the next cycles.</li>
-<li><b>Publish</b> the SEF unexpended-balance and continuing-appropriation lines and every LGU's result.</li>
-<li><b>Decide on scale-up</b> only after comparing clinic LGUs with their peers in the next BLGF year.</li>
-</ol>
-<p style="margin-top:4pt">SEF is never moved: each LGU's own school board spends its own SEF.</p>
+<p><b>The Region XI pilot we ask DILG Region XI to approve.</b> (1) Use the SEF-Guard path for all 54 LGUs. (2) Decide on the 6 LGUs that need a human decision: one-quarter LGCDD TA &amp; SEFIP coaching for 5 priority LGUs holding ₱778.61 million (87% of the region's ₱893.27 million net unspent proxy) and a timing confirmation for 1 (Table 2). (3) Send report-fix requests to 25 LGUs and keep 23 on routine monitoring. (4) Budget 126 team person-days. (5) Judge results against poverty peers in the next BLGF year before any roll-out to other regions.</p>
 </div>
-
-<div class="tbl" style="width:100%">
-<div class="cap"><b>Table 8:</b> The final decision, LGU by LGU group (FY2023, 50% cutoff)</div>
+<div class="tbl tight t2" style="width:100%">
+<div class="cap"><b>Table 2:</b> SEF-TAP actions, nationally and in the Region XI pilot (FY2023, 50% cutoff)</div>
 <table>
-<thead><tr><th style="width:17%">Action</th><th class="n">LGUs</th><th class="n">Unspent</th><th style="width:19%">Lead</th><th>Time</th><th style="width:20%">Proof</th><th style="width:21%">Success test</th></tr></thead>
+<thead><tr><th>Action</th><th class="n">National</th><th class="n">Region XI</th><th>Lead</th><th>Time</th><th>Success test</th></tr></thead>
 <tbody>
-<tr><td>Verify the report first</td><td class="n">127</td><td class="n">₱0.10 B</td><td>BLGF regional office, treasurer, DILG field officer</td><td>15 days</td><td>Signed SRE and SEF utilization report</td><td>Report matches the treasurer's books</td></tr>
-<tr><td>Confirm late payment, then close</td><td class="n">35</td><td class="n">₱0.32 B</td><td>Treasurer and budget officer, DepEd division office</td><td>15 days</td><td>Year-end SEF report; budget form balance lines</td><td>Paid or committed in FY2024; if not, clinic</td></tr>
-<tr><td>Peer mentoring</td><td class="n">38</td><td class="n">₱0.12 B</td><td>DILG regional office, DepEd division superintendent</td><td>60 days</td><td>Session notes; next LSB budget calendar</td><td>Next-year execution at or above the peer median or 50%</td></tr>
-<tr><td><b>SEF Help Clinic</b></td><td class="n"><b>227</b><br>40 in cycle 1</td><td class="n"><b>₱10.58 B</b></td><td>DepEd division office, DILG, LSB, with DBM and BLGF</td><td>90 days</td><td>Approved LSB SEF budget, procurement plan, minutes</td><td>Next-year execution at or above the peer median or 50%</td></tr>
-<tr><td>Fix the report categories</td><td class="n">611</td><td class="n">₱3.44 B</td><td>Budget officer and accountant, DILG</td><td>30 days</td><td>Itemized SEF utilization report</td><td>General Administration below 95%, spending by school category</td></tr>
-<tr><td>Keep monitoring</td><td class="n">677</td><td class="n">₱2.55 B</td><td>DILG and DepEd</td><td>Yearly</td><td>Quarterly SEF reports</td><td>Stays at or above 50%</td></tr>
+<tr><td><b>LGCDD TA &amp; SEFIP Coaching</b></td><td class="n"><b>227</b></td><td class="n"><b>5</b> (₱778.61 M)</td><td>DILG RO (LGCDD), C/MLGOO, LSB, DepEd SDO</td><td>90 days</td><td rowspan="2">Next-year execution at or above the poverty-peer median or the cutoff</td></tr>
+<tr><td>Peer mentoring</td><td class="n">38</td><td class="n">0</td><td>DILG RO, peer LGU</td><td>60 days</td></tr>
+<tr><td>Confirm late payment, then close</td><td class="n">35</td><td class="n">1</td><td>Treasurer, budget officer</td><td>15 days</td><td>Paid or committed in FY2024; if not, coaching</td></tr>
+<tr><td>Verify the report first</td><td class="n">127</td><td class="n">0</td><td>BLGF, treasurer, C/MLGOO</td><td>15 days</td><td>Report matches the treasurer's books</td></tr>
+<tr><td>Fix the report categories</td><td class="n">611</td><td class="n">25</td><td>Budget officer, accountant, C/MLGOO</td><td>30 days</td><td>General Administration below 95%</td></tr>
+<tr><td>Routine monitoring</td><td class="n">677</td><td class="n">23</td><td>DILG and DepEd</td><td>Yearly</td><td>Stays at or above the cutoff</td></tr>
 </tbody></table>
-<div class="note">Note: 1,715 LGUs in all. Unspent = collections minus spending where positive (₱17.11 B in all). Staff effort, rulebook estimates: 40 clinics 400 person-days (all 227: 2,270); report checks 254; late-payment checks 35; mentoring 152; category fixes 1,833. Every figure is live in SEF-Guard (<i>/api/dss/decision-flow</i>, Decide &amp; Export step).</div>
+<div class="note">Note: 1,715 LGUs nationally; 54 in Region XI. Region XI team effort: 126 person-days (50 coaching, 1 timing, 75 report fixes). Live in SEF-Guard (<i>/api/dss/decision-flow</i>, <i>/api/dss/region-plan</i>).</div>
 </div>
 
-<h2>7. Implementation Roadmap</h2>
-<div class="tbl" style="width:100%">
-<table>
-<thead><tr><th>Phase and timing</th><th>Actions</th><th>Lead</th><th>Output</th></tr></thead>
-<tbody>
-<tr><td><b>0. Set-up</b><br>Months 0–3</td><td>Approve the final decision; agree the rulebook, cutoffs and clinic capacity; load the latest BLGF SEF year</td><td>DILG, DepEd, DBM, BLGF</td><td>Signed decision memo; published rulebook</td></tr>
-<tr><td><b>1. Verify and confirm</b><br>Months 3–4</td><td>Verify the 127 incomplete reports; confirm late payment for the 35; open cases for every LGU with its action and due date</td><td>BLGF, DILG field offices, LGU treasurers, DepEd SDOs</td><td>Verified filings; closed or re-routed timing cases; case list</td></tr>
-<tr><td><b>2. Clinics, cycle 1</b><br>Months 4–8</td><td>40 SEF Help Clinics (90 days each); 38 peer mentoring pairs; category fixes in 611 LGUs</td><td>DepEd SDOs, DILG, LSBs, DBM</td><td>LSB SEF budgets, procurement plans, minutes, itemized reports</td></tr>
-<tr><td><b>3. Measure</b><br>Next BLGF year</td><td>Compare clinic and mentoring LGUs with their poverty peers; publish results and town scorecards</td><td>DILG, DepEd, BLGF</td><td>Public evaluation; scorecards on FDP Portal</td></tr>
-<tr><td><b>4. Next cycles and scale-up</b><br>After evaluation</td><td>Clinics for the remaining 187 LGUs, plus BARMM's 4; decide whether any indicator enters the SGLG</td><td>SGLG Council (RA 11292)</td><td>Roll-out decision</td></tr>
-</tbody></table>
-</div>
-<p><b>Risks and mitigations.</b> Data lag: use the latest filed year and state it. Late payment and carryover: Q3 of the decision path, the three-year view and clinic step 1, where documented planned saving closes the case. Misreading decisions as accusations: every output carries a "prompt to verify" caveat, and cases record causes, not blame. Limited clinic capacity: only the 227 stuck LGUs compete, the ranking is recorded (Decision 2), and BARMM is planned on its own. Weak evidence of impact: the Phase 3 comparison with peers before any scale-up.</p>
+<h2>6. Implementation and Risks</h2>
+<p><b>Month 0:</b> DILG Region XI approves the pilot; the rulebook and cutoffs are published. <b>Quarter 1 (90 days):</b> confirm the 1 timing case, send the 25 report-fix requests, and run LGCDD TA &amp; SEFIP coaching for the 5 priority LGUs (DILG RO, C/MLGOOs, LSBs, DepEd SDOs), each closing with an FDP Form 11 utilization report. <b>Next BLGF year:</b> compare the coached LGUs with their poverty peers and publish the results. <b>After evaluation:</b> DILG decides whether to extend SEF-TAP to other regions, each planning its own list within its own team capacity. <b>Safeguards:</b> unspent figures are net unspent proxies, never audited cash; the General Administration flag concerns reporting detail only; the timing check and coaching step 1 handle late payment and carryover; flags are prompts to verify, never findings of wrongdoing; and a named human reviewer signs off every decision.</p>
 
-<h2>8. References</h2>
+<h2 style="break-before:page">References</h2>
 <div class="refs">
 <p>Department of Education, Department of Budget and Management, Department of the Interior and Local Government, &amp; Department of Finance. (2025). <i>Joint Circular No. 01, s. 2025: Omnibus guidelines on the use of the Special Education Fund</i>. https://www.dbm.gov.ph/index.php/joint-circulars?view=article&amp;id=3897%3Ajoint-circular-no-1-s-2025-deped-dbm-dilg-dof&amp;catid=390</p>
 <p>Department of Education, Department of Budget and Management, Department of the Interior and Local Government, &amp; Department of Finance. (2025). <i>Joint Circular No. 01, s. 2025</i> [Certified true copy, 43 pp.]. https://www.dbm.gov.ph/wp-content/uploads/Issuances/2025/Joint-Circular/DEPED-DBM-DILG-DOF-JOINT-CIRCULAR-NO.-01,-s.-2025.pdf</p>
@@ -531,7 +169,6 @@
 <p>ICARE 2026 Policy Hackathon – UP-NCPAG GRIT Labs. (2026). <i>Regional learning outcomes and literacy panel dataset, 2013–2024</i> [Data set; region_learning_literacy_2013_2024.parquet]. Derived from the PSA Philippine Statistical Yearbook, Chapter 10. https://github.com/ncpag-gritlabs-upd/ICARE-2026-Policy-Hackathon</p>
 <p>Liteops. (2026). <i>SEF-Guard: Special Education Fund decision support system</i> [Computer software, MIT License]. https://github.com/zneright/icare2026-Liteops-SEF-Guard</p>
 <p>Philstar.com. (2024, December 27). <i>Metro Manila cities leave millions in education funds unused, COA finds</i>. https://philstar.com/metro/2024/12/27/2410162/metro-manila-cities-leave-millions-education-funds-unused-coa-finds</p>
-<p>Republic of the Philippines. (1987). <i>The 1987 Constitution of the Republic of the Philippines</i>. https://lawphil.net/consti/cons1987.html</p>
 <p>Republic of the Philippines. (1991). <i>Republic Act No. 7160: Local Government Code of 1991</i>. https://lawphil.net/statutes/repacts/ra1991/ra_7160_1991.html</p>
 <p>Republic of the Philippines. (2019). <i>Republic Act No. 11292: Seal of Good Local Governance Act of 2019</i>. https://lawphil.net/statutes/repacts/ra2019/ra_11292_2019.html</p>
 <p>Republic of the Philippines. (2024). <i>Republic Act No. 12009: New Government Procurement Act</i>. https://lawphil.net/statutes/repacts/ra2024/ra_12009_2024.html</p>
