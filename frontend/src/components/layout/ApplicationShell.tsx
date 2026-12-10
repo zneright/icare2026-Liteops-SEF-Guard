@@ -65,7 +65,7 @@ const GA_OPTIONS = Array.from({ length: 11 }, (_, i) => 50 + i * 5);
 function RulesChip({ rules }: { rules: ShellRules }) {
   const [open, setOpen] = useState(false);
   const isDefault = rules.execThreshold === 50 && rules.gaThreshold === 95;
-  const sel = "rounded-md border border-white/15 bg-canvas px-2 py-1 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal";
+  const sel = "rounded-md border border-ink/[.140] bg-canvas px-2 py-1 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-teal";
   return (
     <div className="relative">
       <button
@@ -74,8 +74,8 @@ function RulesChip({ rules }: { rules: ShellRules }) {
         aria-expanded={open}
         aria-label={`Rule settings: spending cutoff ${rules.execThreshold}%, General Administration cutoff ${rules.gaThreshold}%`}
         data-tour="rules"
-        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums ${isDefault ? "border-white/15 bg-white/[0.04] text-ink" : "border-earth/50 bg-earth-tint text-earth"
-          } hover:border-white/40`}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums ${isDefault ? "border-ink/[.140] bg-ink/[.035] text-ink" : "border-earth/50 bg-earth-tint text-earth"
+          } hover:border-ink/[.200]`}
       >
         <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
         <span className="hidden md:inline">Rules:</span> &lt;{rules.execThreshold}%<span className="hidden sm:inline"> · GA ≥{rules.gaThreshold}%</span>
@@ -106,7 +106,7 @@ function RulesChip({ rules }: { rules: ShellRules }) {
                 rules.onChangeExecThreshold(50);
                 rules.onChangeGaThreshold(95);
               }}
-              className="rounded-full border border-white/15 px-2.5 py-1 text-[11px] hover:bg-white/10 disabled:opacity-40"
+              className="rounded-full border border-ink/[.140] px-2.5 py-1 text-[11px] hover:bg-ink/[.060] disabled:opacity-40"
             >
               Reset to 50% / 95%
             </button>
@@ -184,14 +184,14 @@ export function ApplicationShell({
     <div className={`relative flex flex-col text-ink ${isFullBleedMap ? "h-screen overflow-hidden" : "min-h-screen"}`}>
       {!isFullBleedMap && <MapBackdrop />}
 
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#0B1320]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-ink/[.100] bg-surface/90 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[1680px] items-center justify-between gap-2 px-3 sm:gap-4 sm:px-4 lg:px-6">
           <div className="flex min-w-0 items-center gap-5">
             <button
               type="button"
               aria-label="Toggle navigation menu"
               onClick={() => setMobileOpen((v) => !v)}
-              className="hidden p-1 text-slate-300 hover:text-white"
+              className="hidden p-1 text-ink hover:text-ink"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -208,10 +208,10 @@ export function ApplicationShell({
               <img
                 src="/sef-guard-logo.png"
                 alt="SEF-Guard logo"
-                className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_0_10px_rgba(20,184,166,0.35)]"
+                className="h-9 w-9 shrink-0 object-contain drop-shadow-sm"
               />
                 <span className="hidden flex-col leading-tight sm:flex">
-                <span className="font-serif text-base font-bold tracking-tight text-white">SEF-Guard</span>
+                <span className="font-serif text-base font-bold tracking-tight text-ink">SEF-Guard</span>
                 <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-teal">SEF decision support</span>
               </span>
             </button>
@@ -222,7 +222,7 @@ export function ApplicationShell({
                 onClick={onGoBack}
                 aria-label={backLabel ?? "Back"}
                 title={backLabel ?? "Back"}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-slate-200 hover:border-teal/50 hover:text-teal"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-ink/[.140] bg-ink/[.035] px-2.5 py-1 text-[11px] font-medium text-ink hover:border-teal/50 hover:text-teal"
               >
                 <ArrowLeft className="h-3 w-3" aria-hidden="true" />
                 <span className="hidden xl:inline">Back</span>
@@ -239,7 +239,7 @@ export function ApplicationShell({
                     {i > 0 && (
                       <span
                         aria-hidden="true"
-                        className={`mx-1 h-px w-4 lg:w-6 ${i <= currIdx ? "bg-teal/70" : "bg-white/15"}`}
+                        className={`mx-1 h-px w-4 lg:w-6 ${i <= currIdx ? "bg-teal/70" : "bg-ink/[.080]"}`}
                       />
                     )}
                     <button
@@ -248,8 +248,8 @@ export function ApplicationShell({
                       aria-current={activeTab === tab.id ? "page" : undefined}
                       title={tab.hint}
                       className={`group inline-flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-xs font-medium transition-all ${active
-                        ? "bg-teal/15 text-white ring-1 ring-teal/60 shadow-glow"
-                        : "text-slate-400 hover:bg-white/5 hover:text-slate-100"
+                        ? "bg-teal/15 text-ink ring-1 ring-teal/60 shadow-glow"
+                        : "text-ink-muted hover:bg-ink/[.035] hover:text-ink"
                         }`}
                     >
                       <span
@@ -257,13 +257,13 @@ export function ApplicationShell({
                           ? "bg-teal text-canvas"
                           : done
                             ? "bg-teal/20 text-teal"
-                            : "bg-white/5 text-slate-400 ring-1 ring-white/10"
+                            : "bg-ink/[.035] text-ink-muted ring-1 ring-ink/[.100]"
                           }`}
                       >
                         {done ? <Check className="h-3 w-3" aria-hidden="true" /> : tab.step}
                       </span>
                       <span className="flex flex-col items-start leading-none">
-                        <span className="hidden text-[9px] font-semibold uppercase tracking-wider text-slate-500 xl:block">
+                        <span className="hidden text-[9px] font-semibold uppercase tracking-wider text-ink-muted xl:block">
                           {tab.verb}
                         </span>
                         <span>{tab.label}</span>
@@ -278,19 +278,19 @@ export function ApplicationShell({
           <div className="flex shrink-0 items-center gap-1.5 text-xs sm:gap-2">
             {context && (
               <div
-                className="hidden max-w-[260px] items-center gap-1 rounded-full border border-white/10 bg-white/5 py-0.5 pl-1 pr-1 lg:flex"
+                className="hidden max-w-[260px] items-center gap-1 rounded-full border border-ink/[.100] bg-ink/[.035] py-0.5 pl-1 pr-1 lg:flex"
                 aria-label="Current LGU"
               >
                 <button
                   type="button"
                   onClick={context.onOpen}
-                  className="flex min-w-0 items-center gap-2 rounded-full px-2 py-0.5 text-left hover:bg-white/5"
+                  className="flex min-w-0 items-center gap-2 rounded-full px-2 py-0.5 text-left hover:bg-ink/[.035]"
                   title="Open this LGU's Case File"
                 >
                   <span className={`h-2 w-2 shrink-0 rounded-full ${context.track ? TRACK_DOT[context.track] : "bg-slate-500"}`} />
                   <span className="min-w-0">
-                    <span className="block truncate text-[11px] font-semibold text-white">{context.lguName}</span>
-                    {context.sub && <span className="block truncate text-[9px] text-slate-400">{context.sub}</span>}
+                    <span className="block truncate text-[11px] font-semibold text-ink">{context.lguName}</span>
+                    {context.sub && <span className="block truncate text-[9px] text-ink-muted">{context.sub}</span>}
                   </span>
                 </button>
                 {context.onClear && (
@@ -298,7 +298,7 @@ export function ApplicationShell({
                     type="button"
                     onClick={context.onClear}
                     aria-label="Clear current LGU"
-                    className="rounded-full p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+                    className="rounded-full p-1 text-ink-muted hover:bg-ink/[.060] hover:text-ink"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -311,7 +311,7 @@ export function ApplicationShell({
                 role="group"
                 aria-label="Workspace mode"
                 data-tour="citizen-toggle"
-                className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] p-0.5 text-[11px] font-semibold"
+                className="inline-flex items-center rounded-full border border-ink/[.140] bg-ink/[.035] p-0.5 text-[11px] font-semibold"
               >
                 <button
                   type="button"
@@ -319,7 +319,7 @@ export function ApplicationShell({
                   onClick={() => modeToggle.onChange("regional")}
                   className={`rounded-full px-2.5 py-0.5 transition-colors ${modeToggle.mode === "regional"
                     ? "bg-teal text-canvas shadow-sm"
-                    : "text-slate-300 hover:text-white"
+                    : "text-ink hover:text-ink"
                     }`}
                 >
                   DILG Regional Planner
@@ -330,7 +330,7 @@ export function ApplicationShell({
                   onClick={() => modeToggle.onChange("citizen")}
                   className={`rounded-full px-2.5 py-0.5 transition-colors ${modeToggle.mode === "citizen"
                     ? "bg-sky text-canvas shadow-sm"
-                    : "text-slate-300 hover:text-white"
+                    : "text-ink hover:text-ink"
                     }`}
                 >
                   Citizen View
@@ -360,11 +360,11 @@ export function ApplicationShell({
                   aria-label="Region to work on"
                   value={focusRegion.value}
                   onChange={(e) => focusRegion.onChange(e.target.value)}
-                  className="max-w-[9.5rem] cursor-pointer bg-transparent font-semibold text-white focus:outline-none"
+                  className="max-w-[9.5rem] cursor-pointer bg-transparent font-semibold text-ink focus:outline-none"
                 >
-                  <option value="" className="bg-[#0B1320]">All Philippines</option>
+                  <option value="" className="bg-surface">All Philippines</option>
                   {focusRegion.options.map((r) => (
-                    <option key={r} value={r} className="bg-[#0B1320]">
+                    <option key={r} value={r} className="bg-surface">
                       {r}
                     </option>
                   ))}
@@ -394,7 +394,7 @@ export function ApplicationShell({
                 data-tour="cases"
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors ${activeCaseCount > 0
                   ? "border-coral/50 bg-coral/10 text-coral hover:bg-coral/20"
-                  : "border-white/10 bg-white/5 text-slate-300 hover:bg-white/10"
+                  : "border-ink/[.100] bg-ink/[.035] text-ink hover:bg-ink/[.060]"
                   }`}
               >
                 <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -405,11 +405,11 @@ export function ApplicationShell({
 
             <span
               title={apiConnected === true ? "Connected to the SEF-Guard API" : apiConnected === false ? "Backend offline" : "Checking service"}
-              className="inline-flex items-center gap-1.5 text-[11px] text-slate-400"
+              className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted"
             >
               <span
                 className={`h-2 w-2 rounded-full ${apiConnected === true
-                  ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
+                  ? "bg-emerald-400 shadow-sm"
                   : apiConnected === false
                     ? "bg-amber-400"
                     : "bg-slate-500"
@@ -422,7 +422,7 @@ export function ApplicationShell({
           </div>
         </div>
         {/* thin progress bar under the header */}
-        <div className="h-0.5 w-full bg-white/5" aria-hidden="true">
+        <div className="h-0.5 w-full bg-ink/[.035]" aria-hidden="true">
           <div
             className="h-full bg-gradient-to-r from-teal to-sky transition-all duration-700"
             style={{ width: `${((currIdx + 1) / TABS.length) * 100}%` }}
@@ -435,19 +435,19 @@ export function ApplicationShell({
           role="region"
           aria-label="Policy mandate"
           data-noprint
-          className="relative z-20 flex items-center justify-between gap-2 border-b border-white/10 bg-[#08101C]/95 px-3 py-1 text-[11px] text-slate-300 sm:px-4 lg:px-6"
+          className="relative z-20 flex items-center justify-between gap-2 border-b border-ink/[.100] bg-canvas/95 px-3 py-1 text-[11px] text-ink sm:px-4 lg:px-6"
         >
           <p className="min-w-0 truncate">
             {modeToggle?.mode === "citizen" ? (
               <>
                 <strong className="text-sky">Public SEF Scorecard</strong> (DILG FDP Form 11 &amp;{" "}
-                <strong className="text-slate-100">RA 7160 Secs. 98–100</strong>) · Same verified BLGF LIFT public records.
+                <strong className="text-ink">RA 7160 Secs. 98–100</strong>) · Same verified BLGF LIFT public records.
               </>
             ) : (
               <>
                 <strong className="text-teal">DILG Proactive SEF Technical Assistance &amp; SEFIP Coaching Protocol (SEF-TAP)</strong> · Unspent SEF stays with the LGU{" "}
-                <strong className="text-slate-100">(RA 7160 Sec. 272)</strong> · JC No. 01, s. 2025 / SEFIP ·{" "}
-                <strong className="text-slate-100">RA 11292</strong> · Advisory only — human review mandatory.
+                <strong className="text-ink">(RA 7160 Sec. 272)</strong> · JC No. 01, s. 2025 / SEFIP ·{" "}
+                <strong className="text-ink">RA 11292</strong> · Advisory only — human review mandatory.
               </>
             )}
           </p>
@@ -455,7 +455,7 @@ export function ApplicationShell({
             type="button"
             onClick={() => setMandateOpen(false)}
             aria-label="Dismiss policy mandate strip"
-            className="shrink-0 rounded p-0.5 text-slate-400 hover:bg-white/10 hover:text-white"
+            className="shrink-0 rounded p-0.5 text-ink-muted hover:bg-ink/[.060] hover:text-ink"
           >
             <X className="h-3 w-3" aria-hidden="true" />
           </button>
@@ -463,7 +463,7 @@ export function ApplicationShell({
       )}
 
       {mobileOpen && (
-        <div className="relative z-20 border-b border-white/10 bg-[#0F1A2B] px-4 py-3 text-slate-200 md:hidden">
+        <div className="relative z-20 border-b border-ink/[.100] bg-surface px-4 py-3 text-ink md:hidden">
           <div className="flex flex-col gap-1">
             {TABS.map((tab) => (
               <button
@@ -473,7 +473,7 @@ export function ApplicationShell({
                   onSelectTab(tab.id);
                   setMobileOpen(false);
                 }}
-                className={`rounded-md px-2 py-1.5 text-left text-xs ${activeTab === tab.id ? "bg-teal/15 font-semibold text-teal" : "text-slate-300"
+                className={`rounded-md px-2 py-1.5 text-left text-xs ${activeTab === tab.id ? "bg-teal/15 font-semibold text-teal" : "text-ink"
                   }`}
               >
                 {tab.step}. {tab.label}
@@ -487,7 +487,7 @@ export function ApplicationShell({
       <main
         className={
           isFullBleedMap
-            ? "relative min-h-0 flex-1 w-full overflow-hidden bg-[#050B16] pb-[60px] md:pb-0"
+            ? "relative min-h-0 flex-1 w-full overflow-hidden bg-canvas pb-[60px] md:pb-0"
             : "relative z-10 mx-auto w-full max-w-[1440px] flex-1 px-3 pb-24 pt-5 sm:px-4 md:py-6 lg:px-8"
         }
       >
@@ -499,7 +499,7 @@ export function ApplicationShell({
             <div className="flex items-center gap-2">
               {trailItems.map((segment, idx) => (
                 <React.Fragment key={`${segment}-${idx}`}>
-                  {idx > 0 && <span aria-hidden="true" className="text-slate-600">/</span>}
+                  {idx > 0 && <span aria-hidden="true" className="text-ink-muted">/</span>}
                   <span className={idx === trailItems.length - 1 ? "font-medium text-ink" : undefined}>{segment}</span>
                 </React.Fragment>
               ))}
@@ -508,7 +508,7 @@ export function ApplicationShell({
               <button
                 type="button"
                 onClick={onGoBack}
-                className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-1 text-xs font-medium text-ink hover:border-teal/50 hover:text-teal"
+                className="inline-flex items-center gap-1 rounded-full border border-ink/[.100] px-2.5 py-1 text-xs font-medium text-ink hover:border-teal/50 hover:text-teal"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 {backLabel ?? "Back"}
@@ -557,7 +557,7 @@ export function ApplicationShell({
                   <button
                     type="button"
                     onClick={() => onSelectTab("lab")}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-ink hover:bg-white/10"
+                    className="inline-flex items-center gap-1 rounded-full border border-ink/[.100] bg-ink/[.035] px-3 py-1.5 font-medium text-ink hover:bg-ink/[.060]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Back to Region Action Plan
@@ -567,7 +567,7 @@ export function ApplicationShell({
                   <button
                     type="button"
                     onClick={() => onSelectTab(prev.id)}
-                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 font-medium text-ink hover:bg-white/10"
+                    className="inline-flex items-center gap-1 rounded-full border border-ink/[.100] bg-ink/[.035] px-3 py-1.5 font-medium text-ink hover:bg-ink/[.060]"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     Step {prev.step}: {prev.label}
@@ -588,7 +588,7 @@ export function ApplicationShell({
           );
         })()}
 
-        {!isFullBleedMap && <footer className="mt-8 border-t border-white/10 pt-4 text-[11px] text-ink-muted">
+        {!isFullBleedMap && <footer className="mt-8 border-t border-ink/[.100] pt-4 text-[11px] text-ink-muted">
           SEF-Guard · Special Education Fund decision support (BLGF LIFT FY2023, PSA 2023 poverty tables, DepEd regional
           indicators). Tracks are non-punitive prompts for human verification; they never establish corruption, waste or
           official SGLG compliance.
@@ -597,7 +597,7 @@ export function ApplicationShell({
       {/* Phones: workflow steps as a bottom tab bar */}
       <nav
         aria-label="Steps"
-        className={`fixed inset-x-0 bottom-0 z-40 grid h-[60px] ${TABS.length === 2 ? "grid-cols-2" : "grid-cols-4"} border-t border-white/10 bg-[#0B1320]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden`}
+        className={`fixed inset-x-0 bottom-0 z-40 grid h-[60px] ${TABS.length === 2 ? "grid-cols-2" : "grid-cols-4"} border-t border-ink/[.100] bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden`}
       >
         {TABS.map((tab) => {
           const on = stepTab === tab.id;
@@ -607,10 +607,10 @@ export function ApplicationShell({
               type="button"
               onClick={() => onSelectTab(tab.id)}
               aria-current={activeTab === tab.id ? "page" : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${on ? "text-teal" : "text-slate-400"}`}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold ${on ? "text-teal" : "text-ink-muted"}`}
             >
               <span
-                className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${on ? "bg-teal text-canvas shadow-glow" : "bg-white/5 ring-1 ring-white/10"
+                className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold ${on ? "bg-teal text-canvas shadow-glow" : "bg-ink/[.035] ring-1 ring-ink/[.100]"
                   }`}
               >
                 {tab.step}

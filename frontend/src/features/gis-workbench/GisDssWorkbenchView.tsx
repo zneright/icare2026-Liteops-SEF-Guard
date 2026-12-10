@@ -43,14 +43,14 @@ const REGIONS = [
 
 /** Dark-theme chips for the rulebook tracks (the track itself comes from GET /api/dss/triage). */
 const TRACK_CHIP: Record<TrackId, string> = {
-  check_filing: "border-violet-300/40 bg-violet-400/15 text-violet-200",
-  hold_clinic: "border-red-400/40 bg-red-500/15 text-red-200",
-  fix_reporting: "border-sky-300/40 bg-sky-400/15 text-sky-200",
-  monitor: "border-emerald-400/40 bg-emerald-400/15 text-emerald-200",
+  check_filing: "border-violet-300/40 bg-violet-400/15 text-violet-700",
+  hold_clinic: "border-red-400/40 bg-red-500/15 text-red-700",
+  fix_reporting: "border-sky-300/40 bg-sky-400/15 text-sky-700",
+  monitor: "border-emerald-400/40 bg-emerald-400/15 text-emerald-700",
 };
 
 const SLIM_SCROLLBAR =
-  "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/10 hover:[&::-webkit-scrollbar-thumb]:bg-white/25";
+  "[&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-ink/[.060] hover:[&::-webkit-scrollbar-thumb]:bg-ink/[.130]";
 
 /* ---------- small UI helpers ---------- */
 
@@ -102,13 +102,13 @@ function SectionTitle({
   return (
     <div>
       <div className="flex items-center gap-2">
-        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-teal-400/20 text-[10px] font-extrabold text-teal-200 ring-1 ring-teal-300/40">
+        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-teal-400/20 text-[10px] font-extrabold text-teal-700 ring-1 ring-teal-300/40">
           {step}
         </span>
-        <span className="text-teal-300">{icon}</span>
-        <h3 className="text-xs font-bold uppercase tracking-wider text-white">{title}</h3>
+        <span className="text-teal-700">{icon}</span>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-ink">{title}</h3>
       </div>
-      {hint && <p className="mt-1 pl-7 text-[11px] leading-relaxed text-slate-400">{hint}</p>}
+      {hint && <p className="mt-1 pl-7 text-[11px] leading-relaxed text-ink-muted">{hint}</p>}
     </div>
   );
 }
@@ -126,8 +126,8 @@ function Segmented<T extends string>({
 }) {
   return (
     <div>
-      <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">{label}</div>
-      <div className="flex rounded-full border border-white/10 bg-black/30 p-0.5">
+      <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">{label}</div>
+      <div className="flex rounded-full border border-ink/[.100] bg-ink/[.180] p-0.5">
         {options.map((o) => (
           <button
             key={o.value}
@@ -135,8 +135,8 @@ function Segmented<T extends string>({
             onClick={() => onChange(o.value)}
             aria-pressed={value === o.value}
             className={`flex-1 rounded-full px-2 py-1 text-[11px] font-semibold transition-all duration-300 ${value === o.value
-              ? "bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-[0_0_14px_rgba(45,212,191,0.4)]"
-              : "text-slate-300 hover:text-white"
+              ? "bg-teal text-white shadow-sm"
+              : "text-ink hover:text-ink"
               }`}
           >
             {o.label}
@@ -470,14 +470,14 @@ export function GisDssWorkbenchView({
     );
   }
 
-  const idleBorder = "border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.7)]";
+  const idleBorder = "border-ink/[.100] shadow-glass";
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#050B16]">
+    <div className="relative h-full w-full overflow-hidden bg-canvas">
       {role !== "all" && (
         <div className="pointer-events-none absolute left-1/2 top-4 z-20 hidden -translate-x-1/2 md:block">
-          <div className="rounded-full border border-sky/40 bg-[#0B1320]/90 px-4 py-1.5 text-[11px] text-slate-200 shadow-xl backdrop-blur">
-            <strong className="text-sky-300">{roleMeta(role).short} map:</strong> {MAP_HINT[role]}
+          <div className="rounded-full border border-sky/40 bg-surface/90 px-4 py-1.5 text-[11px] text-ink shadow-xl backdrop-blur">
+            <strong className="text-sky-700">{roleMeta(role).short} map:</strong> {MAP_HINT[role]}
           </div>
         </div>
       )}
@@ -491,8 +491,8 @@ export function GisDssWorkbenchView({
           100% { opacity: 1; transform: translateX(0); }
         }
         @keyframes sefSpot {
-          0%,100% { box-shadow: 0 0 40px rgba(20,184,166,.35); }
-          50% { box-shadow: 0 0 72px rgba(20,184,166,.65); }
+          0%,100% { box-shadow: 0 0 0 2px rgba(11,127,119,.35); }
+          50% { box-shadow: 0 0 0 6px rgba(11,127,119,.18); }
         }
         @keyframes sefGuideIn {
           0% { opacity: 0; transform: translateY(-12px) scale(.97); }
@@ -502,10 +502,10 @@ export function GisDssWorkbenchView({
         .sef-row-in { animation: sefRowIn 420ms cubic-bezier(.16,1,.3,1) both; }
         .sef-spot-pulse { animation: sefSpot 2.2s ease-in-out infinite; }
         .sef-guide-in { animation: sefGuideIn 420ms cubic-bezier(.16,1,.3,1) both; }
-        .sef-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 9999px; background: rgba(255,255,255,.12); outline: none; }
-        .sef-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; height: 16px; width: 16px; border-radius: 9999px; background: #2DD4BF; border: 2px solid #042f2e; box-shadow: 0 0 12px rgba(45,212,191,.8); cursor: pointer; transition: transform .15s; }
+        .sef-range { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 9999px; background: #D3DCE8; outline: none; }
+        .sef-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; height: 16px; width: 16px; border-radius: 9999px; background: #0B7F77; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(15,30,54,.35); cursor: pointer; transition: transform .15s; }
         .sef-range::-webkit-slider-thumb:hover { transform: scale(1.2); }
-        .sef-range::-moz-range-thumb { height: 14px; width: 14px; border-radius: 9999px; background: #2DD4BF; border: 2px solid #042f2e; box-shadow: 0 0 12px rgba(45,212,191,.8); cursor: pointer; }
+        .sef-range::-moz-range-thumb { height: 14px; width: 14px; border-radius: 9999px; background: #0B7F77; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(15,30,54,.35); cursor: pointer; }
         @media (prefers-reduced-motion: reduce) {
           .sef-item-in, .sef-row-in, .sef-spot-pulse, .sef-guide-in { animation: none !important; }
         }
@@ -542,7 +542,7 @@ export function GisDssWorkbenchView({
         <aside
           aria-label="Analysis Criteria and Filter HUD"
           aria-hidden={!effectiveLeftOpen}
-          className={`max-h-[62dvh] w-full origin-bottom md:max-h-[calc(100vh-195px)] md:w-[340px] md:origin-top-left overflow-y-auto rounded-2xl border bg-[#0B1320]/94 p-4 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${SLIM_SCROLLBAR} ${idleBorder} ${effectiveLeftOpen
+          className={`max-h-[62dvh] w-full origin-bottom md:max-h-[calc(100vh-195px)] md:w-[340px] md:origin-top-left overflow-y-auto rounded-2xl border bg-surface/94 p-4 text-ink backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${SLIM_SCROLLBAR} ${idleBorder} ${effectiveLeftOpen
             ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
             : "pointer-events-none invisible -translate-x-8 scale-95 opacity-0 blur-sm"
             }`}
@@ -551,9 +551,9 @@ export function GisDssWorkbenchView({
             {/* header */}
             <div className="sef-item-in flex items-start justify-between gap-2" style={stagger(0)}>
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-teal-300">Explore</div>
-                <h1 className="mt-0.5 font-serif text-lg font-extrabold leading-tight text-white">Map controls</h1>
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-400">
+                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-teal-700">Explore</div>
+                <h1 className="mt-0.5 font-serif text-lg font-extrabold leading-tight text-ink">Map controls</h1>
+                <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
                   Pick what the map shows, then choose how strict the spending check should be.
                 </p>
               </div>
@@ -562,7 +562,7 @@ export function GisDssWorkbenchView({
                   type="button"
                   onClick={() => setLeftOpen(false)}
                   aria-label="Collapse left command panel"
-                  className="rounded-full p-1.5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                  className="rounded-full p-1.5 text-ink transition-colors hover:bg-ink/[.060] hover:text-ink"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
@@ -591,17 +591,17 @@ export function GisDssWorkbenchView({
                 ]}
               />
               <div className="grid grid-cols-2 gap-1.5 text-[10px] leading-snug" aria-label="What each map level is for">
-                <div className={`rounded-lg border p-2 transition-colors ${mapLevel === "lgu" ? "border-teal-300/50 bg-teal-500/10 text-teal-50" : "border-white/10 bg-white/[0.03] text-slate-400"}`}>
+                <div className={`rounded-lg border p-2 transition-colors ${mapLevel === "lgu" ? "border-teal-300/50 bg-teal-500/10 text-teal-700" : "border-ink/[.100] bg-ink/[.035] text-ink-muted"}`}>
                   <div className="font-bold uppercase tracking-wider">Act</div>
                   Who to help: each LGU's own SEF spending and its track.
                 </div>
-                <div className={`rounded-lg border p-2 transition-colors ${mapLevel === "region" ? "border-sky-300/50 bg-sky-500/10 text-sky-50" : "border-white/10 bg-white/[0.03] text-slate-400"}`}>
+                <div className={`rounded-lg border p-2 transition-colors ${mapLevel === "region" ? "border-sky-300/50 bg-sky-500/10 text-sky-700" : "border-ink/[.100] bg-ink/[.035] text-ink-muted"}`}>
                   <div className="font-bold uppercase tracking-wider">Context</div>
                   Why it matters: learning results that exist only by region.
                 </div>
               </div>
               {geoUnavailable && mapLevel === "lgu" && (
-                <div className="rounded-xl border border-amber-400/30 bg-amber-950/40 p-2.5 text-[11px] text-amber-200">
+                <div className="rounded-xl border border-amber-400/30 bg-amber-950/40 p-2.5 text-[11px] text-amber-700">
                   LGU positions are not built on this server. Run <code>python -m backend.pipeline.build_lgu_geo</code>.
                 </div>
               )}
@@ -633,16 +633,16 @@ export function GisDssWorkbenchView({
                       aria-pressed={planOverlay}
                       onClick={() => setPlanOverlay((v) => !v)}
                       className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition-all ${planOverlay
-                        ? "border-coral/60 bg-coral/15 font-semibold text-white"
-                        : "border-white/10 bg-white/[0.03] text-slate-200 hover:border-white/30"
+                        ? "border-coral/60 bg-coral/15 font-semibold text-ink"
+                        : "border-ink/[.100] bg-ink/[.035] text-ink hover:border-ink/[.200]"
                         }`}
                     >
                       <span>Show only the clinic plan{overlayPlan.clinics ? ` (${overlayPlan.clinics})` : ""}</span>
-                      <span className="text-[10px] text-slate-400">{planIds ? `${planIds.size} LGUs` : "off"}</span>
+                      <span className="text-[10px] text-ink-muted">{planIds ? `${planIds.size} LGUs` : "off"}</span>
                     </button>
                   )}
-                  <div aria-label="Interactive Map Color-Coding Legend" className="rounded-xl border border-white/10 bg-black/20 p-2.5">
-                    <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div aria-label="Interactive Map Color-Coding Legend" className="rounded-xl border border-ink/[.100] bg-ink/[.120] p-2.5">
+                    <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                       Column colour = Decision 1 action
                     </div>
                     <div className="grid grid-cols-2 gap-1 text-[11px]">
@@ -652,7 +652,7 @@ export function GisDssWorkbenchView({
                           type="button"
                           onClick={() => setTrackFilter(trackFilter === t ? "" : t)}
                           aria-pressed={trackFilter === t}
-                          className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-left hover:bg-white/5 ${trackFilter === t ? "bg-white/10 text-white" : "text-slate-300"
+                          className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-left hover:bg-ink/[.035] ${trackFilter === t ? "bg-ink/[.060] text-ink" : "text-ink"
                             }`}
                         >
                           <span className="h-2.5 w-2.5 rounded-sm" style={{ background: DECISION_META[t].hex, boxShadow: `0 0 8px ${DECISION_META[t].hex}` }} />
@@ -660,7 +660,7 @@ export function GisDssWorkbenchView({
                         </button>
                       ))}
                     </div>
-                    <div className="mt-1.5 text-[10px] text-slate-500">
+                    <div className="mt-1.5 text-[10px] text-ink-muted">
                       Hollow crowns are provincial governments. {geo ? `${formatCount(geo.match_report.placed)} of ${formatCount(geo.match_report.lgus)} LGUs placed (${geo.match_report.placed_pct}%).` : ""}
                     </div>
                   </div>
@@ -678,18 +678,18 @@ export function GisDssWorkbenchView({
                           aria-pressed={active}
                           onClick={() => setMetricId(id)}
                           className={`group relative flex items-center justify-between overflow-hidden rounded-xl border px-3 py-2 text-left text-xs transition-all duration-300 ${active
-                            ? "border-teal-300/70 bg-gradient-to-r from-teal-500/30 to-emerald-500/10 font-semibold text-white shadow-[0_0_20px_rgba(20,184,166,0.25)]"
-                            : "border-white/10 bg-white/[0.03] text-slate-200 hover:-translate-y-px hover:border-white/30 hover:bg-white/[0.07]"
+                            ? "border-teal-300/70 bg-gradient-to-r from-teal-500/30 to-emerald-500/10 font-semibold text-white shadow-sm"
+                            : "border-ink/[.100] bg-ink/[.035] text-ink hover:-translate-y-px hover:border-ink/[.200] hover:bg-ink/[.060]"
                             }`}
                         >
                           <span
                             aria-hidden="true"
-                            className={`absolute inset-y-0 left-0 w-1 transition-all duration-300 ${active ? "bg-teal-300" : "bg-transparent group-hover:bg-white/30"
+                            className={`absolute inset-y-0 left-0 w-1 transition-all duration-300 ${active ? "bg-teal-300" : "bg-transparent group-hover:bg-ink/[.130]"
                               }`}
                           />
                           <span className="pl-1">{GIS_METRICS[id].shortLabel}</span>
                           <span
-                            className={`rounded-full px-2 py-0.5 text-[10px] ${active ? "bg-teal-300/25 text-teal-50" : "bg-white/5 text-slate-400"
+                            className={`rounded-full px-2 py-0.5 text-[10px] ${active ? "bg-teal-300/25 text-teal-700" : "bg-ink/[.035] text-ink-muted"
                               }`}
                           >
                             {GIS_METRICS[id].period}
@@ -721,11 +721,11 @@ export function GisDssWorkbenchView({
                   </div>
 
                   {regionLayer && (
-                    <div aria-label="Region colour legend" className="rounded-xl border border-white/10 bg-black/20 p-2.5">
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <div aria-label="Region colour legend" className="rounded-xl border border-ink/[.100] bg-ink/[.120] p-2.5">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
                         <span>{regionLayer.title}</span>
                         {bandFilter !== null && (
-                          <button type="button" onClick={() => setBandFilter(null)} className="normal-case text-teal-300 hover:underline">
+                          <button type="button" onClick={() => setBandFilter(null)} className="normal-case text-teal-700 hover:underline">
                             Show all
                           </button>
                         )}
@@ -748,28 +748,28 @@ export function GisDssWorkbenchView({
                               type="button"
                               aria-pressed={on}
                               onClick={() => setBandFilter(on ? null : b.index)}
-                              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors ${on ? "border-white bg-white/15 text-white" : "border-white/10 bg-white/5 text-slate-200 hover:border-white/30"
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold transition-colors ${on ? "border-border bg-ink/[.080] text-ink" : "border-ink/[.100] bg-ink/[.035] text-ink hover:border-ink/[.200]"
                                 }`}
                             >
                               <span className="h-2 w-2 rounded-full" style={{ background: b.color, boxShadow: `0 0 6px ${b.color}` }} />
                               {b.label}
-                              <span className="rounded-full bg-black/40 px-1 font-mono text-[9px] text-slate-300">{b.count}</span>
+                              <span className="rounded-full bg-ink/[.240] px-1 font-mono text-[9px] text-ink">{b.count}</span>
                             </button>
                           );
                         })}
                       </div>
-                      <div className="mt-1.5 text-[10px] text-slate-500">Height = {regionLayer.heightLabel} · tap a band to isolate it</div>
+                      <div className="mt-1.5 text-[10px] text-ink-muted">Height = {regionLayer.heightLabel} · tap a band to isolate it</div>
                     </div>
                   )}
 
                   {activeMetric.isFlemms2024 && (
-                    <div className="rounded-xl border border-sky-400/30 bg-sky-950/50 p-2.5 text-[11px] leading-relaxed text-sky-200">
+                    <div className="rounded-xl border border-sky-400/30 bg-sky-950/50 p-2.5 text-[11px] leading-relaxed text-sky-700">
                       <strong>2024 FLEMMS:</strong> new PSA method — don&apos;t read it as a 2019→2024 trend or assign it
                       to LGUs.
                     </div>
                   )}
                   {activeMetric.isRegionalEducation && !activeMetric.isFlemms2024 && (
-                    <div className="rounded-xl border border-amber-400/30 bg-amber-950/40 p-2.5 text-[11px] leading-relaxed text-amber-200">
+                    <div className="rounded-xl border border-amber-400/30 bg-amber-950/40 p-2.5 text-[11px] leading-relaxed text-amber-700">
                       <strong>Regional data:</strong> education metrics describe regions, never single LGUs.
                     </div>
                   )}
@@ -779,7 +779,7 @@ export function GisDssWorkbenchView({
 
             {/* 2. cutoff */}
             {ROLE_CAN.tuneRules(role) && (
-              <section className="sef-item-in space-y-3 border-t border-white/10 pt-4" style={stagger(2)}>
+              <section className="sef-item-in space-y-3 border-t border-ink/[.100] pt-4" style={stagger(2)}>
                 <SectionTitle
                   step="2"
                   icon={<SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -804,12 +804,12 @@ export function GisDssWorkbenchView({
                           setGaThreshold(95);
                         }}
                         className={`rounded-xl border px-1.5 py-1.5 transition-all duration-300 ${active
-                          ? "border-teal-300 bg-gradient-to-b from-teal-400 to-emerald-500 text-slate-950 shadow-[0_0_18px_rgba(45,212,191,0.45)]"
-                          : "border-white/10 bg-white/[0.04] text-slate-200 hover:-translate-y-px hover:border-white/30 hover:text-white"
+                          ? "border-teal-300 bg-teal text-white shadow-sm"
+                          : "border-ink/[.100] bg-ink/[.035] text-ink hover:-translate-y-px hover:border-ink/[.200] hover:text-ink"
                           }`}
                       >
                         <div className="font-extrabold leading-tight">{preset.label}</div>
-                        <div className={`text-[10px] ${active ? "text-slate-900/80" : "text-slate-400"}`}>
+                        <div className={`text-[10px] ${active ? "text-ink/80" : "text-ink-muted"}`}>
                           {preset.sub}
                         </div>
                       </button>
@@ -820,14 +820,14 @@ export function GisDssWorkbenchView({
                 <div className="space-y-3.5 text-xs">
                   <div>
                     <div className="flex items-baseline justify-between">
-                      <label htmlFor="workbench-exec-slider" className="font-semibold text-slate-100">
+                      <label htmlFor="workbench-exec-slider" className="font-semibold text-ink">
                         Spending cutoff
                       </label>
-                      <span className="rounded-full bg-rose-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-rose-300">
+                      <span className="rounded-full bg-rose-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-rose-700">
                         &lt; {execThreshold}%
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-400">
+                    <div className="mt-0.5 text-[11px] text-ink-muted">
                       Flag LGUs that spent under {execThreshold}% of their FY2023 SEF.
                     </div>
                     <input
@@ -844,14 +844,14 @@ export function GisDssWorkbenchView({
 
                   <div>
                     <div className="flex items-baseline justify-between">
-                      <label htmlFor="workbench-ga-slider" className="font-semibold text-slate-100">
+                      <label htmlFor="workbench-ga-slider" className="font-semibold text-ink">
                         Reporting detail
                       </label>
-                      <span className="rounded-full bg-amber-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-300">
+                      <span className="rounded-full bg-amber-400/15 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-700">
                         ≥ {gaThreshold}%
                       </span>
                     </div>
-                    <div className="mt-0.5 text-[11px] text-slate-400">
+                    <div className="mt-0.5 text-[11px] text-ink-muted">
                       Flag LGUs putting {gaThreshold}%+ under General Admin — check SEF utilization report.
                     </div>
                     <input
@@ -869,42 +869,42 @@ export function GisDssWorkbenchView({
 
                 <div className="grid grid-cols-3 gap-1.5 text-center tabular-nums">
                   <div className="rounded-xl border border-rose-400/25 bg-rose-400/10 py-2">
-                    <div className="font-mono text-base font-extrabold text-rose-300">
+                    <div className="font-mono text-base font-extrabold text-rose-700">
                       <AnimatedCount value={diagData?.summary_counts.below_exec_threshold} />
                     </div>
-                    <div className="text-[10px] text-rose-100/80">Under cutoff</div>
+                    <div className="text-[10px] text-rose-700/80">Under cutoff</div>
                   </div>
                   <div className="rounded-xl border border-amber-400/25 bg-amber-400/10 py-2">
-                    <div className="font-mono text-base font-extrabold text-amber-300">
+                    <div className="font-mono text-base font-extrabold text-amber-700">
                       <AnimatedCount value={diagData?.summary_counts.ga_concentration_flagged} />
                     </div>
-                    <div className="text-[10px] text-amber-100/80">Vague reporting</div>
+                    <div className="text-[10px] text-amber-700/80">Vague reporting</div>
                   </div>
                   <div className="rounded-xl border border-emerald-400/25 bg-emerald-400/10 py-2">
-                    <div className="font-mono text-base font-extrabold text-emerald-300">
+                    <div className="font-mono text-base font-extrabold text-emerald-700">
                       <AnimatedCount value={diagData?.summary_counts.within_selected_reference_range} />
                     </div>
-                    <div className="text-[10px] text-emerald-100/80">On track</div>
+                    <div className="text-[10px] text-emerald-700/80">On track</div>
                   </div>
                 </div>
               </section>
             )}
 
             {/* 3. filters */}
-            <section className="sef-item-in space-y-2 border-t border-white/10 pt-4 text-xs" style={stagger(3)}>
+            <section className="sef-item-in space-y-2 border-t border-ink/[.100] pt-4 text-xs" style={stagger(3)}>
               <SectionTitle step="3" icon={<Search className="h-3.5 w-3.5" aria-hidden="true" />} title="Narrow the list" />
               <div className="relative">
                 <label htmlFor="gis-lgu-search" className="sr-only">
                   Search LGU or province
                 </label>
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-ink-muted" />
                 <input
                   id="gis-lgu-search"
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search a city, town or province…"
-                  className="w-full rounded-full border border-white/10 bg-black/30 py-2 pl-9 pr-3 text-xs text-white transition-all placeholder:text-slate-500 focus:border-teal-300 focus:bg-black/50 focus:outline-none focus:ring-2 focus:ring-teal-300/30"
+                  className="w-full rounded-full border border-ink/[.100] bg-ink/[.180] py-2 pl-9 pr-3 text-xs text-ink transition-all placeholder:text-ink-muted focus:border-teal-300 focus:bg-ink/[.300] focus:outline-none focus:ring-2 focus:ring-teal-300/30"
                 />
               </div>
 
@@ -940,7 +940,7 @@ export function GisDssWorkbenchView({
                   aria-label={f.label}
                   value={f.value}
                   onChange={(e) => f.onChange(e.target.value)}
-                  className="w-full cursor-pointer rounded-full border border-white/10 bg-[#0B1526] px-3 py-2 text-xs text-white transition-all hover:border-white/30 focus:border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-300/30"
+                  className="w-full cursor-pointer rounded-full border border-ink/[.100] bg-surface px-3 py-2 text-xs text-ink transition-all hover:border-ink/[.200] focus:border-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-300/30"
                 >
                   {f.options.map(([v, l]) => (
                     <option key={v} value={v}>
@@ -954,14 +954,14 @@ export function GisDssWorkbenchView({
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="text-slate-400 transition-colors hover:text-white hover:underline"
+                  className="text-ink-muted transition-colors hover:text-ink hover:underline"
                 >
                   Reset everything
                 </button>
                 <button
                   type="button"
                   onClick={onOpenNationalBrief}
-                  className="inline-flex items-center gap-1 font-semibold text-teal-300 transition-all hover:gap-1.5 hover:text-teal-200"
+                  className="inline-flex items-center gap-1 font-semibold text-teal-700 transition-all hover:gap-1.5 hover:text-teal-700"
                 >
                   National brief
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -976,9 +976,9 @@ export function GisDssWorkbenchView({
             type="button"
             onClick={() => setLeftOpen(true)}
             aria-label="Expand left command panel"
-            className="sef-guide-in pointer-events-auto absolute bottom-0 left-0 inline-flex md:bottom-auto md:top-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#070F1D]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-px hover:border-teal-300/60 hover:bg-slate-800/90"
+            className="sef-guide-in pointer-events-auto absolute bottom-0 left-0 inline-flex md:bottom-auto md:top-0 items-center gap-1.5 rounded-full border border-ink/[.140] bg-canvas/90 px-4 py-2 text-xs font-bold text-ink shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-px hover:border-teal-300/60 hover:bg-surface-muted/90"
           >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-teal-300" />
+            <SlidersHorizontal className="h-3.5 w-3.5 text-teal-700" />
             Controls
             <ChevronRight className="h-3.5 w-3.5" />
           </button>
@@ -991,21 +991,21 @@ export function GisDssWorkbenchView({
           aria-label="Triage Queue"
           data-tour="map-queue"
           aria-hidden={!effectiveRightOpen}
-          className={`flex max-h-[62dvh] w-full origin-bottom md:max-h-[calc(100vh-110px)] md:w-[368px] md:origin-top-right flex-col overflow-hidden rounded-2xl border bg-[#0B1320]/94 text-slate-100 backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${idleBorder} ${effectiveRightOpen
+          className={`flex max-h-[62dvh] w-full origin-bottom md:max-h-[calc(100vh-110px)] md:w-[368px] md:origin-top-right flex-col overflow-hidden rounded-2xl border bg-surface/94 text-ink backdrop-blur-xl transition-all duration-[650ms] ease-[cubic-bezier(0.16,1,0.3,1)] ${idleBorder} ${effectiveRightOpen
             ? "pointer-events-auto visible translate-x-0 scale-100 opacity-100 blur-0"
             : "pointer-events-none invisible translate-x-8 scale-95 opacity-0 blur-sm"
             }`}
         >
           {/* header */}
-          <div className="border-b border-white/10 px-4 pb-3 pt-3.5">
+          <div className="border-b border-ink/[.100] px-4 pb-3 pt-3.5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-teal-300">
+                <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-teal-700">
                   Where to look first
                 </div>
-                <h2 className="mt-0.5 flex items-center gap-2 font-serif text-lg font-extrabold leading-tight text-white">
+                <h2 className="mt-0.5 flex items-center gap-2 font-serif text-lg font-extrabold leading-tight text-ink">
                   Triage queue
-                  <span className="rounded-full bg-teal-400/20 px-2 py-0.5 font-sans text-[11px] font-bold tabular-nums text-teal-100 ring-1 ring-teal-300/30">
+                  <span className="rounded-full bg-teal-400/20 px-2 py-0.5 font-sans text-[11px] font-bold tabular-nums text-teal-700 ring-1 ring-teal-300/30">
                     {lguData ? formatCount(lguData.total) : "…"}
                   </span>
                 </h2>
@@ -1022,7 +1022,7 @@ export function GisDssWorkbenchView({
                       originView: "map",
                     })
                   }
-                  className="inline-flex items-center gap-0.5 rounded-full border border-teal-300/30 px-2.5 py-1 text-[11px] font-semibold text-teal-200 transition-all hover:gap-1 hover:bg-teal-400/15"
+                  className="inline-flex items-center gap-0.5 rounded-full border border-teal-300/30 px-2.5 py-1 text-[11px] font-semibold text-teal-700 transition-all hover:gap-1 hover:bg-teal-400/15"
                 >
                   See all
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -1031,20 +1031,20 @@ export function GisDssWorkbenchView({
                   type="button"
                   onClick={() => setRightOpen(false)}
                   aria-label="Collapse triage queue panel"
-                  className="rounded-full p-1.5 text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                  className="rounded-full p-1.5 text-ink transition-colors hover:bg-ink/[.060] hover:text-ink"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
             </div>
-            <p className="mt-1 text-xs leading-relaxed text-slate-400">
+            <p className="mt-1 text-xs leading-relaxed text-ink-muted">
               Sorted by the biggest peso gap against poverty peers. Hover a row to light up its column; click to fly there.
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-medium">
-              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-slate-300">
+              <span className="rounded-full border border-ink/[.100] bg-ink/[.035] px-2 py-0.5 text-ink">
                 Map: {useTerrain && geo ? `${formatCount(geo.match_report.placed)} LGUs on terrain` : "17 regions"}
               </span>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-slate-300">
+              <span className="rounded-full border border-ink/[.100] bg-ink/[.035] px-2 py-0.5 text-ink">
                 {region
                   ? `Queue: ${lguData ? formatCount(lguData.total) : "…"} LGUs in ${region}`
                   : "Queue: 1,715 cities & towns"}
@@ -1081,10 +1081,10 @@ export function GisDssWorkbenchView({
               </div>
             )}
             {!loadingLgus && queueItems.length === 0 && (
-              <div className="py-10 text-center text-xs text-slate-400">
+              <div className="py-10 text-center text-xs text-ink-muted">
                 <div className="mb-1 text-2xl" aria-hidden="true">🔍</div>
                 No LGUs match these filters.
-                <div className="mt-1 text-[11px] text-slate-500">Try loosening the cutoff or clearing a filter.</div>
+                <div className="mt-1 text-[11px] text-ink-muted">Try loosening the cutoff or clearing a filter.</div>
               </div>
             )}
             <div className="space-y-1.5">
@@ -1103,12 +1103,12 @@ export function GisDssWorkbenchView({
                         else if (!region) setRegion(item.region);
                       }}
                       style={{ borderLeftColor: sev.hex, animationDelay: `${Math.min(idx, 12) * 35}ms` }}
-                      className="sef-row-in group cursor-pointer rounded-xl border border-white/5 border-l-[3px] bg-white/[0.03] px-3 py-2.5 transition-all duration-200 hover:-translate-y-px hover:border-white/15 hover:bg-white/[0.08] hover:shadow-[0_8px_24px_rgba(0,0,0,0.4)]"
+                      className="sef-row-in group cursor-pointer rounded-xl border border-ink/[.100] border-l-[3px] bg-ink/[.035] px-3 py-2.5 transition-all duration-200 hover:-translate-y-px hover:border-ink/[.140] hover:bg-ink/[.060] hover:shadow-glass"
                     >
                       {/* top line */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
-                          <span className="w-5 shrink-0 text-right font-mono text-[10px] font-bold text-slate-500">
+                          <span className="w-5 shrink-0 text-right font-mono text-[10px] font-bold text-ink-muted">
                             {idx + 1}
                           </span>
                           <span
@@ -1116,7 +1116,7 @@ export function GisDssWorkbenchView({
                             style={{ backgroundColor: sev.hex, boxShadow: `0 0 8px ${sev.hex}` }}
                             className="h-2 w-2 shrink-0 rounded-full"
                           />
-                          <span className="truncate text-[13px] font-bold text-white">{item.lgu_name}</span>
+                          <span className="truncate text-[13px] font-bold text-ink">{item.lgu_name}</span>
                         </div>
                         <span
                           className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums ${sev.darkBadgeClass}`}
@@ -1126,11 +1126,11 @@ export function GisDssWorkbenchView({
                       </div>
 
                       {/* meta line */}
-                      <div className="mt-1 flex items-center justify-between gap-2 pl-7 text-[11px] text-slate-400">
+                      <div className="mt-1 flex items-center justify-between gap-2 pl-7 text-[11px] text-ink-muted">
                         <span className="truncate">
                           {item.province}{item.peer_group_id ? ` · ${formatPeerGroupShort(item.peer_group_id)}` : ""}
                         </span>
-                        <span className="shrink-0 font-semibold tabular-nums text-slate-200">
+                        <span className="shrink-0 font-semibold tabular-nums text-ink">
                           {item.peer_gap_php ? `${formatPhpCompact(item.peer_gap_php)} gap` : formatPhpCompact(item.net_unspent_php)}
                         </span>
                       </div>
@@ -1152,7 +1152,7 @@ export function GisDssWorkbenchView({
                               onAnalyzeInDss(item.lgu_id);
                             }}
                             aria-label={`Open case file for ${item.lgu_name}`}
-                            className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-teal-400 to-emerald-400 px-3 py-1 text-[11px] font-extrabold text-slate-950 shadow-[0_0_14px_rgba(45,212,191,0.35)] transition-all hover:brightness-110 active:scale-95"
+                            className="inline-flex items-center gap-1 rounded-full bg-teal px-3 py-1 text-[11px] font-extrabold text-white shadow-sm transition-all hover:brightness-110 active:scale-95"
                           >
                             Case file
                             <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -1171,7 +1171,7 @@ export function GisDssWorkbenchView({
             type="button"
             onClick={() => setRightOpen(true)}
             aria-label="Expand triage queue panel"
-            className="sef-guide-in pointer-events-auto absolute bottom-0 right-0 inline-flex md:bottom-auto md:top-0 items-center gap-1.5 rounded-full border border-white/15 bg-[#070F1D]/90 px-4 py-2 text-xs font-bold text-white shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-px hover:border-teal-300/60 hover:bg-slate-800/90"
+            className="sef-guide-in pointer-events-auto absolute bottom-0 right-0 inline-flex md:bottom-auto md:top-0 items-center gap-1.5 rounded-full border border-ink/[.140] bg-canvas/90 px-4 py-2 text-xs font-bold text-ink shadow-xl backdrop-blur-xl transition-all duration-200 hover:-translate-y-px hover:border-teal-300/60 hover:bg-surface-muted/90"
           >
             <ChevronLeft className="h-3.5 w-3.5" />
             Queue ({lguData ? formatCount(lguData.total) : "…"})

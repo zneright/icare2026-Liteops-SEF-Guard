@@ -1,4 +1,4 @@
-/** SEF-Guard "mission control" dark theme.
+/** SEF-Guard light, government-style theme (navy + teal from the logo, white surfaces).
  * Track colours are fixed everywhere (UI, map, charts, PDFs):
  * violet = Check filing, coral = Hold clinic, sky = Fix reporting, forest = Monitor. */
 /** @type {import('tailwindcss').Config} */
@@ -7,26 +7,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        canvas: "#070F1D",
-        surface: "#0E1A2B",
-        "surface-muted": "#14243A",
-        border: "#22344D",
-        ink: "#E6EDF5",
-        "ink-muted": "#9FB0C4",
-        forest: { DEFAULT: "#34D399", light: "#6EE7B7", tint: "#0E2A24" },
-        teal: { DEFAULT: "#2DD4BF", tint: "#0C2A2C" },
-        sky: { DEFAULT: "#38BDF8", tint: "#0C2238" },
-        violet: { DEFAULT: "#A78BFA", tint: "#1D1838" },
-        coral: { DEFAULT: "#F87171", tint: "#2E1518" },
-        earth: { DEFAULT: "#D6A77A", tint: "#2A2018" },
+        canvas: "#F3F6FA",
+        surface: "#FFFFFF",
+        "surface-muted": "#EDF2F8",
+        border: "#D3DCE8",
+        ink: "#0F1E36",
+        "ink-muted": "#4F6079",
+        navy: { DEFAULT: "#0B2A5B", light: "#1D4E89", tint: "#E6EDF7" },
+        forest: { DEFAULT: "#047857", light: "#10B981", tint: "#E3F4EC" },
+        teal: { DEFAULT: "#0B7F77", tint: "#E0F3F1" },
+        sky: { DEFAULT: "#0369A1", tint: "#E4F0F9" },
+        violet: { DEFAULT: "#6D28D9", tint: "#EFE9FB" },
+        coral: { DEFAULT: "#C0262D", tint: "#FCEBEC" },
+        earth: { DEFAULT: "#92400E", tint: "#FAF0E4" },
       },
       fontFamily: {
         serif: ["Georgia", "Cambria", '"Times New Roman"', "Times", "serif"],
         sans: ["Inter", "Segoe UI", "system-ui", "-apple-system", "BlinkMacSystemFont", "sans-serif"],
       },
       boxShadow: {
-        glass: "0 20px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.04)",
-        glow: "0 0 24px rgba(45,212,191,0.35)",
+        glass: "0 1px 2px rgba(15,30,54,0.06), 0 8px 24px -6px rgba(15,30,54,0.10)",
+        glow: "0 0 0 3px rgba(11,127,119,0.18)",
       },
       keyframes: {
         "fade-up": { "0%": { opacity: "0", transform: "translateY(8px)" }, "100%": { opacity: "1", transform: "translateY(0)" } },

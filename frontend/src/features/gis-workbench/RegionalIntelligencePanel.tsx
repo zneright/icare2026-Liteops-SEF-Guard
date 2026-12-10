@@ -32,7 +32,7 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
   if (coll < 500_000_000 && ((natG6 !== null && natG6 < 44) || (shsNer !== null && shsNer < 55))) {
     return {
       badge: "Equity support",
-      badgeClass: "border-orange-500/50 bg-orange-500/15 text-orange-300",
+      badgeClass: "border-orange-500/50 bg-orange-500/15 text-orange-700",
       headline: "Small SEF Fiscal Base Alongside Lower Regional Learning Access",
       rationale: `${region.region} collects ${formatPhpCompact(coll)} across ${formatCount(region.sef_fy2023.reporting_lgus)} LGUs with regional Grade 6 NAT at ${natG6 !== null ? `${natG6.toFixed(1)} MPS` : "N/A"} and SHS NER at ${formatPct(shsNer)}. Local SEF alone cannot close structural gaps.`,
       recommendedAction:
@@ -44,7 +44,7 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
   if ((exec !== null && exec < 70) || unspent >= 1_000_000_000 || lagCount >= 30) {
     return {
       badge: "Clinic focus",
-      badgeClass: "border-red-500/50 bg-red-500/15 text-red-300",
+      badgeClass: "border-red-500/50 bg-red-500/15 text-red-700",
       headline: "Significant Unspent SEF Backlog for Joint Diagnostic Clinics",
       rationale: `${region.region} shows ${formatPct(exec)} aggregate FY2023 execution, ${formatPhpCompact(unspent)} net unspent proxy, and ${formatCount(lagCount)} LGUs below 50% execution.`,
       recommendedAction:
@@ -55,7 +55,7 @@ export function buildRegionalRecommendation(region: RegionalItem): RegionalRecom
   // Case 3: Stronger execution -> Reporting Disaggregation & Peer Learning
   return {
     badge: "Reporting check",
-    badgeClass: "border-emerald-500/50 bg-emerald-500/15 text-emerald-300",
+    badgeClass: "border-emerald-500/50 bg-emerald-500/15 text-emerald-700",
     headline: "Stronger Regional Execution — Verify Reporting Detail & Share Practices",
     rationale: `${region.region} achieved ${formatPct(exec)} aggregate FY2023 execution (median LGU: ${formatPct(region.sef_fy2023.median_lgu_cash_execution_ratio_pct)}) with ${formatCount(lagCount)} LGUs still below 50%.`,
     recommendedAction:
@@ -95,15 +95,15 @@ export function RegionalIntelligencePanel({
   return (
     <section
       aria-label="Selected Region Intelligence"
-      className="border-b border-slate-700 bg-slate-900 px-4 py-3 text-xs text-slate-100"
+      className="border-b border-border bg-surface-muted px-4 py-3 text-xs text-ink"
     >
       {/* Region Header */}
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-serif text-sm font-bold text-white">{region.region}</span>
+            <span className="font-serif text-sm font-bold text-ink">{region.region}</span>
             {region.region === "Region XI" && (
-              <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-200">
+              <span className="rounded-full border border-amber-400/40 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700">
                 Pilot Demo Region (switch any of 17 regions)
               </span>
             )}
@@ -111,7 +111,7 @@ export function RegionalIntelligencePanel({
               {rec.badge}
             </span>
           </div>
-          <div className="mt-0.5 text-[11px] text-slate-300">
+          <div className="mt-0.5 text-[11px] text-ink">
             {formatCount(region.sef_fy2023.reporting_lgus)} reporting LGUs · FY2023 SEF &amp; Regional Context
           </div>
           {regionBuckets && (() => {
@@ -123,23 +123,23 @@ export function RegionalIntelligencePanel({
             return (
               <div
                 aria-label="4-step regional triage funnel"
-                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-[#0B1320]/90 p-1.5 text-[10px]"
+                className="mt-1.5 grid grid-cols-2 gap-1 rounded-lg border border-border bg-surface/90 p-1.5 text-[10px]"
               >
-                <div className="rounded border border-slate-700/80 bg-slate-900/70 px-1.5 py-1">
-                  <div className="text-[9px] uppercase tracking-wider text-slate-400">1. Total LGUs</div>
-                  <div className="font-bold tabular-nums text-white">{formatCount(totalLgus)} LGUs</div>
+                <div className="rounded border border-border/80 bg-surface-muted/70 px-1.5 py-1">
+                  <div className="text-[9px] uppercase tracking-wider text-ink-muted">1. Total LGUs</div>
+                  <div className="font-bold tabular-nums text-ink">{formatCount(totalLgus)} LGUs</div>
                 </div>
                 <div className="rounded border border-emerald-500/30 bg-emerald-500/10 px-1.5 py-1">
-                  <div className="text-[9px] uppercase tracking-wider text-emerald-300">2. Routine Monitoring</div>
-                  <div className="font-bold tabular-nums text-emerald-100">{regionBuckets.routine_monitoring} Performing</div>
+                  <div className="text-[9px] uppercase tracking-wider text-emerald-700">2. Routine Monitoring</div>
+                  <div className="font-bold tabular-nums text-emerald-700">{regionBuckets.routine_monitoring} Performing</div>
                 </div>
                 <div className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-1">
-                  <div className="text-[9px] uppercase tracking-wider text-sky-300">3. Verify / Fix Reporting</div>
-                  <div className="font-bold tabular-nums text-sky-100">{regionBuckets.verify_reporting} Don&apos;t Misclassify</div>
+                  <div className="text-[9px] uppercase tracking-wider text-sky-700">3. Verify / Fix Reporting</div>
+                  <div className="font-bold tabular-nums text-sky-700">{regionBuckets.verify_reporting} Don&apos;t Misclassify</div>
                 </div>
                 <div className="rounded border border-rose-400/50 bg-rose-500/15 px-1.5 py-1">
-                  <div className="text-[9px] uppercase tracking-wider text-rose-300">4. Priority Coaching</div>
-                  <div className="font-bold tabular-nums text-rose-100">
+                  <div className="text-[9px] uppercase tracking-wider text-rose-700">4. Priority Coaching</div>
+                  <div className="font-bold tabular-nums text-rose-700">
                     {regionBuckets.deploy_ta} LGUs
                     {priorityUnspent ? ` · ${formatPhpCompact(priorityUnspent.priority_php)}` : ""}
                     {sharePct !== null ? ` = ${sharePct}% of unspent` : ""}
@@ -150,13 +150,13 @@ export function RegionalIntelligencePanel({
           })()}
           {regionBuckets && (
             <div className="mt-1.5 flex flex-wrap gap-1" aria-label="DILG operational routing buckets">
-              <span className="rounded border border-rose-400/40 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-200">
+              <span className="rounded border border-rose-400/40 bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700">
                 {regionBuckets.deploy_ta} Deploy LGCDD Coaching
               </span>
-              <span className="rounded border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-200">
+              <span className="rounded border border-sky-400/40 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-sky-700">
                 {regionBuckets.verify_reporting} Verify &amp; Fix Reporting
               </span>
-              <span className="rounded border border-emerald-400/40 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-200">
+              <span className="rounded border border-emerald-400/40 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
                 {regionBuckets.routine_monitoring} Routine Monitoring
               </span>
             </div>
@@ -182,7 +182,7 @@ export function RegionalIntelligencePanel({
         <button
           type="button"
           onClick={onClearRegion}
-          className="rounded border border-slate-700 px-1.5 py-0.5 text-[10px] text-slate-400 hover:border-slate-500 hover:text-white"
+          className="rounded border border-border px-1.5 py-0.5 text-[10px] text-ink-muted hover:border-border hover:text-ink"
         >
           All PH
         </button>
@@ -190,83 +190,83 @@ export function RegionalIntelligencePanel({
 
       {/* Fiscal Scorecard (Red -> Green coded) */}
       <div className="mt-2.5 grid grid-cols-2 gap-1.5 tabular-nums">
-        <div className="rounded-lg border border-slate-800 bg-[#0B1320]/80 p-2">
-          <div className="text-[9px] uppercase tracking-wider text-slate-400">FY23 SEF Collected</div>
-          <div className="mt-0.5 text-xs font-bold text-white">
+        <div className="rounded-lg border border-border bg-surface/80 p-2">
+          <div className="text-[9px] uppercase tracking-wider text-ink-muted">FY23 SEF Collected</div>
+          <div className="mt-0.5 text-xs font-bold text-ink">
             {formatPhpCompact(region.sef_fy2023.reported_sef_collections_php)}
           </div>
-          <div className="text-[10px] text-slate-400">
+          <div className="text-[10px] text-ink-muted">
             Spent: {formatPhpCompact(region.sef_fy2023.reported_sef_expenditures_php)}
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#0B1320]/80 p-2">
-          <div className="text-[9px] uppercase tracking-wider text-slate-400">Collected − Spent (region)</div>
-          <div className="mt-0.5 text-xs font-bold text-amber-300">
+        <div className="rounded-lg border border-border bg-surface/80 p-2">
+          <div className="text-[9px] uppercase tracking-wider text-ink-muted">Collected − Spent (region)</div>
+          <div className="mt-0.5 text-xs font-bold text-amber-700">
             {formatPhpCompact(region.sef_fy2023.net_unspent_sef_proxy_php)}
           </div>
-          <div className="text-[10px] text-rose-300">
+          <div className="text-[10px] text-rose-700">
             {formatCount(region.sef_fy2023.lgus_below_50pct)} LGUs &lt; 50% exec
           </div>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#0B1320]/80 p-2">
-          <div className="text-[9px] uppercase tracking-wider text-slate-400">Agg. Execution</div>
+        <div className="rounded-lg border border-border bg-surface/80 p-2">
+          <div className="text-[9px] uppercase tracking-wider text-ink-muted">Agg. Execution</div>
           <span className={`mt-0.5 inline-block rounded border px-1.5 py-0.5 text-[11px] font-bold ${execSev.darkBadgeClass}`}>
             {formatPct(region.sef_fy2023.aggregate_cash_execution_ratio_pct)}
           </span>
         </div>
-        <div className="rounded-lg border border-slate-800 bg-[#0B1320]/80 p-2">
-          <div className="text-[9px] uppercase tracking-wider text-slate-400">Median LGU Exec</div>
-          <div className="mt-0.5 text-xs font-bold text-slate-100">
+        <div className="rounded-lg border border-border bg-surface/80 p-2">
+          <div className="text-[9px] uppercase tracking-wider text-ink-muted">Median LGU Exec</div>
+          <div className="mt-0.5 text-xs font-bold text-ink">
             {formatPct(region.sef_fy2023.median_lgu_cash_execution_ratio_pct)}
           </div>
-          <div className="text-[9px] text-slate-400">Typical LGU in region</div>
+          <div className="text-[9px] text-ink-muted">Typical LGU in region</div>
         </div>
       </div>
 
       {/* Regional Education Context (Strictly Regional Grain) */}
-      <div className="mt-2.5 rounded-lg border border-slate-800 bg-[#0B1320]/80 p-2.5">
-        <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="mt-2.5 rounded-lg border border-border bg-surface/80 p-2.5">
+        <div className="flex items-center justify-between text-[9px] font-semibold uppercase tracking-wider text-ink-muted">
           <span>Regional Education Context</span>
-          <span className="text-amber-300">Regional Grain Only</span>
+          <span className="text-amber-700">Regional Grain Only</span>
         </div>
         <div className="mt-1.5 grid grid-cols-3 gap-1.5 tabular-nums">
           <div>
-            <div className="text-[9px] text-slate-400">NAT G6 (SY21-22)</div>
+            <div className="text-[9px] text-ink-muted">NAT G6 (SY21-22)</div>
             <span className={`mt-0.5 inline-block rounded border px-1 py-0.5 text-[10px] font-semibold ${natG6Sev.darkBadgeClass}`}>
               {region.learning_and_literacy.nat_g6_overall_mps?.toFixed(1) ?? "N/A"} MPS
             </span>
           </div>
           <div>
-            <div className="text-[9px] text-slate-400">2024 FLEMMS*</div>
+            <div className="text-[9px] text-ink-muted">2024 FLEMMS*</div>
             <span className={`mt-0.5 inline-block rounded border px-1 py-0.5 text-[10px] font-semibold ${flemmsSev.darkBadgeClass}`}>
               {formatPct(region.learning_and_literacy.func_lit_2024_pct, 1)}
             </span>
           </div>
           <div>
-            <div className="text-[9px] text-slate-400">SHS NER (SY22-23)</div>
+            <div className="text-[9px] text-ink-muted">SHS NER (SY22-23)</div>
             <span className={`mt-0.5 inline-block rounded border px-1 py-0.5 text-[10px] font-semibold ${shsSev.darkBadgeClass}`}>
               {formatPct(region.basic_education.ner_shs_total_pct, 1)}
             </span>
           </div>
         </div>
-        <div className="mt-1.5 flex flex-wrap justify-between gap-1 border-t border-slate-800/80 pt-1.5 text-[10px] text-slate-400 tabular-nums">
-          <span>NAT G10: <strong className="text-slate-200">{region.learning_and_literacy.nat_g10_overall_mps?.toFixed(1) ?? "N/A"}</strong></span>
-          <span>Elem Schools: <strong className="text-slate-200">{formatCount(region.basic_education.schools_elem_public_sy2023_24)}</strong></span>
-          <span>Teachers: <strong className="text-slate-200">{formatCount(region.basic_education.teachers_public_elem_sy2022_23)}</strong></span>
+        <div className="mt-1.5 flex flex-wrap justify-between gap-1 border-t border-border/80 pt-1.5 text-[10px] text-ink-muted tabular-nums">
+          <span>NAT G10: <strong className="text-ink">{region.learning_and_literacy.nat_g10_overall_mps?.toFixed(1) ?? "N/A"}</strong></span>
+          <span>Elem Schools: <strong className="text-ink">{formatCount(region.basic_education.schools_elem_public_sy2023_24)}</strong></span>
+          <span>Teachers: <strong className="text-ink">{formatCount(region.basic_education.teachers_public_elem_sy2022_23)}</strong></span>
         </div>
-        <div className="mt-1 text-[10px] text-slate-300">
+        <div className="mt-1 text-[10px] text-ink">
           *2024 FLEMMS uses revised methodology (cross-sectional only; not comparable to 2019).
         </div>
       </div>
 
       {/* Non-Punitive Regional DSS Recommendation */}
       <div className="mt-2.5 rounded-lg border border-teal-500/30 bg-teal-950/30 p-2.5">
-        <div className="flex items-center gap-1.5 text-[10px] font-bold text-teal-300">
+        <div className="flex items-center gap-1.5 text-[10px] font-bold text-teal-700">
           <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{rec.headline}</span>
         </div>
-        <p className="mt-1 text-[10px] leading-relaxed text-slate-300">{rec.rationale}</p>
-        <p className="mt-1 text-[10px] leading-relaxed text-teal-200">
+        <p className="mt-1 text-[10px] leading-relaxed text-ink">{rec.rationale}</p>
+        <p className="mt-1 text-[10px] leading-relaxed text-teal-700">
           <strong>Suggested Action:</strong> {rec.recommendedAction}
         </p>
       </div>
@@ -287,7 +287,7 @@ export function RegionalIntelligencePanel({
         <a
           href={api.regionPlanPdfUrl(region.region, execThreshold)}
           download
-          className="inline-flex items-center justify-center gap-1 rounded border border-amber-400/60 bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-200 hover:bg-amber-500/25"
+          className="inline-flex items-center justify-center gap-1 rounded border border-amber-400/60 bg-amber-500/15 px-2.5 py-1.5 text-[10px] font-semibold text-amber-700 hover:bg-amber-500/25"
         >
           <Download className="h-3 w-3" aria-hidden="true" />
           PDF Report
@@ -295,7 +295,7 @@ export function RegionalIntelligencePanel({
         <button
           type="button"
           onClick={onViewAllRegionLgus}
-          className="inline-flex items-center justify-center gap-1 rounded border border-slate-700 bg-slate-800 px-2 py-1.5 text-[10px] font-medium text-slate-200 hover:bg-slate-700"
+          className="inline-flex items-center justify-center gap-1 rounded border border-border bg-surface-muted px-2 py-1.5 text-[10px] font-medium text-ink hover:bg-surface-muted"
         >
           All LGUs
           <ExternalLink className="h-3 w-3" aria-hidden="true" />

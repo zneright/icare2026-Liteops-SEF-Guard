@@ -15,7 +15,7 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-white/10 pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 border-b border-ink/[.100] pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="bg-gradient-to-r from-white to-slate-300 bg-clip-text font-serif text-3xl font-bold tracking-tight text-transparent">
@@ -48,7 +48,7 @@ export function MetricCard({
   return (
     <div
       className={`relative overflow-hidden rounded-2xl border p-4 shadow-glass backdrop-blur ${
-        accent ? "border-teal/30 bg-teal/10" : "border-white/10 bg-surface/80"
+        accent ? "border-teal/30 bg-teal/10" : "border-ink/[.100] bg-surface/80"
       }`}
     >
       {accent && <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-teal to-sky" />}
@@ -122,8 +122,8 @@ export function WarningBanner({
 }) {
   const styles =
     tone === "caution"
-      ? "border-amber-400/40 bg-amber-400/10 text-amber-100"
-      : "border-white/20 bg-white/5 text-slate-100";
+      ? "border-amber-400/40 bg-amber-400/10 text-amber-700"
+      : "border-ink/[.140] bg-ink/[.035] text-ink";
   const Icon = tone === "caution" ? AlertTriangle : Info;
   return (
     <div role="note" className={`flex items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs ${styles}`}>
@@ -177,8 +177,8 @@ export function StatusBadge({
   tone?: "ok" | "caution" | "info" | "neutral";
 }) {
   const classes: Record<string, string> = {
-    ok: "bg-emerald-400/10 text-emerald-200 border-emerald-400/30",
-    caution: "bg-amber-400/10 text-amber-200 border-amber-400/30",
+    ok: "bg-emerald-400/10 text-emerald-700 border-emerald-400/30",
+    caution: "bg-amber-400/10 text-amber-700 border-amber-400/30",
     info: "bg-sky-50 text-sky-900 border-sky-200",
     neutral: "bg-surface-muted text-ink border-border",
   };
@@ -237,21 +237,21 @@ export function ErrorState({
   return (
     <div
       role="alert"
-      className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-5 text-sm text-amber-100"
+      className="rounded-lg border border-amber-400/40 bg-amber-400/10 p-5 text-sm text-amber-700"
     >
       <div className="flex items-start gap-3">
-        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-200" aria-hidden="true" />
+        <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
         <div className="flex-1">
           <h2 className="font-semibold">Backend Data Unavailable</h2>
           <p className="mt-1 text-xs leading-relaxed">{message}</p>
-          <p className="mt-2 font-mono text-[11px] text-amber-200">
+          <p className="mt-2 font-mono text-[11px] text-amber-700">
             Start backend: .\.venv\Scripts\uvicorn.exe backend.main:app --host 127.0.0.1 --port 8000
           </p>
           {onRetry && (
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 inline-flex items-center gap-1.5 rounded border border-amber-400 bg-white/10 px-3 py-1.5 text-xs font-medium text-amber-100 hover:bg-amber-400/20"
+              className="mt-3 inline-flex items-center gap-1.5 rounded border border-amber-400 bg-ink/[.060] px-3 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-400/20"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Retry Connection

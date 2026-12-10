@@ -45,7 +45,7 @@ const VERIFIED_STATUTORY_KEYS = [
 
 function SectionTitle({ num, title, hint }: { num: string; title: string; hint?: string }) {
   return (
-    <div className="mb-3 flex flex-wrap items-baseline gap-2 border-b border-white/10 pb-2">
+    <div className="mb-3 flex flex-wrap items-baseline gap-2 border-b border-ink/[.100] pb-2">
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal/15 text-[11px] font-bold text-teal ring-1 ring-teal/40">
         {num}
       </span>
@@ -57,7 +57,7 @@ function SectionTitle({ num, title, hint }: { num: string; title: string; hint?:
 
 function Fact({ label, value, note, tone }: { label: string; value: string; note?: string; tone?: "bad" | "ok" }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+    <div className="rounded-xl border border-ink/[.100] bg-ink/[.035] p-3">
       <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">{label}</div>
       <div className={`mt-0.5 text-xl font-bold tabular-nums ${tone === "bad" ? "text-coral" : "text-ink"}`}>{value}</div>
       {note && <div className="text-[11px] text-ink-muted">{note}</div>}
@@ -139,7 +139,7 @@ export function CaseFileView(props: CaseFileViewProps) {
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             {resolvedBackLabel}
           </button>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-ink/[.140] bg-ink/[.035] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-ink">
             <Lock className="h-3 w-3 text-teal" aria-hidden="true" />
             READ-ONLY EVIDENCE DOSSIER · RECORD DECISIONS IN REGIONAL TA PLAN
           </span>
@@ -163,9 +163,9 @@ export function CaseFileView(props: CaseFileViewProps) {
       {/* Executive Read-Only Dossier Header Bar */}
       <header
         aria-label="Read-Only LGU Verification Dossier"
-        className="glass overflow-hidden border border-white/15"
+        className="glass overflow-hidden border border-ink/[.140]"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#08101C]/90 px-4 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/[.100] bg-canvas/90 px-4 py-2.5">
           <button
             type="button"
             onClick={onBackToQueue}
@@ -254,7 +254,7 @@ export function CaseFileView(props: CaseFileViewProps) {
                 role="note"
                 className="rounded-xl border border-amber-400/40 bg-amber-500/10 px-4 py-2.5 text-xs text-ink"
               >
-                <strong className="text-amber-300">
+                <strong className="text-amber-700">
                   Reporting-Granularity Prompt (General Administration {formatPct(t.ga_share_pct, 1)} ≥ {gaThreshold}%):
                 </strong>{" "}
                 High General Administration share is strictly a reporting-granularity flag indicating lump-sum line coding in BLGF LIFT — never proven administrative overhead or waste. Reconcile against itemized DILG FDP Form 11 utilization reports.
@@ -323,7 +323,7 @@ export function CaseFileView(props: CaseFileViewProps) {
               hint="FY2025* figures are preliminary BLGF filings; >100% indicates legal carryover drawdowns"
             />
             <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-muted">
-              <span className="rounded border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-200">
+              <span className="rounded border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 font-semibold text-amber-700">
                 FY2025* Preliminary
               </span>
               <span>Unspent SEF is a net unspent proxy (collections minus expenditures), never an audited closing cash balance.</span>
@@ -358,7 +358,7 @@ export function CaseFileView(props: CaseFileViewProps) {
               </div>
             )}
 
-            <details className="group rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3">
+            <details className="group rounded-xl border border-ink/[.100] bg-ink/[.035] px-4 py-3">
               <summary className="cursor-pointer text-xs font-semibold text-ink marker:text-teal">
                 Full profile: spending breakdown, FY2018–FY2025* record, peers and formulas
               </summary>
@@ -397,7 +397,7 @@ export function CaseFileView(props: CaseFileViewProps) {
           </section>
 
           {/* Safeguards */}
-          <section aria-label="Safeguards" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <section aria-label="Safeguards" className="rounded-2xl border border-ink/[.100] bg-ink/[.035] p-4">
             <div className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
               <ShieldCheck className="h-4 w-4 text-forest" aria-hidden="true" /> Safeguards
             </div>
@@ -418,7 +418,7 @@ export function CaseFileView(props: CaseFileViewProps) {
               {VERIFIED_STATUTORY_KEYS.map((key) => {
                 const src = LEGAL_SOURCES[key];
                 return (
-                  <li key={key} className="rounded-lg border border-white/10 bg-white/[0.02] p-2.5">
+                  <li key={key} className="rounded-lg border border-ink/[.100] bg-ink/[.035] p-2.5">
                     <a
                       href={src.url}
                       target="_blank"
@@ -533,7 +533,7 @@ function ReadOnlyVerdictCard({
         </dl>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ink/[.100] pt-3">
         <span className="inline-flex items-center gap-1.5 text-[11px] text-ink-muted">
           <Lock className="h-3 w-3 text-teal" aria-hidden="true" />
           Read-only evidence summary. Verify with LGU books and record Approve / Change / Skip in the Region Action Plan.

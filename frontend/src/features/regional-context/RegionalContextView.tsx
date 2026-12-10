@@ -179,7 +179,7 @@ export function RegionalContextView({
         <div className="h-80 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 16, right: 28, bottom: 20, left: 10 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E3E9F1" />
               <XAxis
                 type="number"
                 dataKey="execPct"
@@ -230,11 +230,11 @@ export function RegionalContextView({
                   <Cell
                     key={pt.region}
                     fill={getSeverity5Step(pt.execPct, METRIC_BREAKS.exec_pct).hex}
-                    stroke="#E6EDF5"
+                    stroke="#0F1E36"
                     strokeWidth={1}
                   />
                 ))}
-                <LabelList dataKey="region" position="top" style={{ fontSize: 10, fill: "#E6EDF5" }} />
+                <LabelList dataKey="region" position="top" style={{ fontSize: 10, fill: "#0F1E36" }} />
               </Scatter>
             </ScatterChart>
           </ResponsiveContainer>

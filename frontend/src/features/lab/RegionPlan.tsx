@@ -262,7 +262,7 @@ export function RegionPlan({
                 {plan.region}: what to do with each of its {s.lgus} LGUs
               </h2>
               {plan.region === "Region XI" && (
-                <span className="rounded-full border border-amber-400/50 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-200">
+                <span className="rounded-full border border-amber-400/50 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-700">
                   Pilot Demo Region (switch any of 17 regions)
                 </span>
               )}
@@ -303,22 +303,22 @@ export function RegionPlan({
           aria-label="4-step regional triage funnel"
           className="mt-2.5 grid gap-1.5 sm:grid-cols-2 lg:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1.35fr] lg:items-center"
         >
-          <div className="rounded-lg border border-white/15 bg-canvas/70 px-2.5 py-1.5">
+          <div className="rounded-lg border border-ink/[.140] bg-canvas/70 px-2.5 py-1.5">
             <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">1. Total LGUs</div>
             <div className="text-xs font-bold tabular-nums text-ink">{s.lgus} Total LGUs</div>
             <div className="text-[10px] text-ink-muted">FY2023 in {plan.region}</div>
           </div>
           <span className="hidden text-center text-xs font-bold text-ink-muted lg:inline" aria-hidden="true">→</span>
           <div className="rounded-lg border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1.5">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-300">2. Routine Monitoring</div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700">2. Routine Monitoring</div>
             <div className="text-xs font-bold tabular-nums text-ink">{bucketCounts.routine_monitoring} LGUs</div>
-            <div className="text-[10px] text-emerald-200/90">Performing</div>
+            <div className="text-[10px] text-emerald-700/90">Performing</div>
           </div>
           <span className="hidden text-center text-xs font-bold text-ink-muted lg:inline" aria-hidden="true">→</span>
           <div className="rounded-lg border border-sky-400/35 bg-sky-500/10 px-2.5 py-1.5">
-            <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-300">3. Verify / Fix Reporting</div>
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-700">3. Verify / Fix Reporting</div>
             <div className="text-xs font-bold tabular-nums text-ink">{bucketCounts.verify_reporting} LGUs</div>
-            <div className="text-[10px] text-sky-200/90">Don&apos;t Misclassify</div>
+            <div className="text-[10px] text-sky-700/90">Don&apos;t Misclassify</div>
           </div>
           <span className="hidden text-center text-xs font-bold text-ink-muted lg:inline" aria-hidden="true">→</span>
           <div className="rounded-lg border border-coral/50 bg-coral/15 px-2.5 py-1.5">
@@ -369,7 +369,7 @@ export function RegionPlan({
                     className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
                       active
                         ? "border-teal bg-teal text-canvas shadow-sm"
-                        : "border-white/15 bg-surface text-ink-muted hover:text-ink disabled:opacity-60"
+                        : "border-ink/[.140] bg-surface text-ink-muted hover:text-ink disabled:opacity-60"
                     }`}
                   >
                     {preset.label}
@@ -404,7 +404,7 @@ export function RegionPlan({
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
                           active
                             ? "border-teal bg-teal text-canvas"
-                            : "border-white/15 bg-surface text-ink-muted hover:text-ink"
+                            : "border-ink/[.140] bg-surface text-ink-muted hover:text-ink"
                         }`}
                       >
                         {opt.label}
@@ -437,7 +437,7 @@ export function RegionPlan({
             [String(s.clinics), "Priority TA sprints"],
             [s.team_person_days.toLocaleString(), "team person-days"],
           ].map(([v, l]) => (
-            <div key={l} className="rounded-xl border border-white/10 bg-canvas/60 px-3 py-2">
+            <div key={l} className="rounded-xl border border-ink/[.100] bg-canvas/60 px-3 py-2">
               <div className="text-lg font-bold tabular-nums text-ink">{v}</div>
               <div className="text-[10px] leading-tight text-ink-muted">{l}</div>
             </div>
@@ -470,7 +470,7 @@ export function RegionPlan({
                 <span className="truncate" style={{ color: DECISION_META[b.id].hex }}>
                   {DECISION_META[b.id].short}
                 </span>
-                <span className="h-3 rounded bg-white/5">
+                <span className="h-3 rounded bg-ink/[.035]">
                   <span className="block h-3 rounded" style={{ width: `${(b.lgus / maxDec) * 100}%`, background: DECISION_META[b.id].hex }} />
                 </span>
                 <span className="tabular-nums text-ink">{b.lgus} LGU{b.lgus === 1 ? "" : "s"}</span>
@@ -490,7 +490,7 @@ export function RegionPlan({
             </thead>
             <tbody>
               {plan.provinces.map((p) => (
-                <tr key={p.province} className="border-t border-white/5 text-ink">
+                <tr key={p.province} className="border-t border-ink/[.100] text-ink">
                   <td className="py-1">{p.province}</td>
                   <td className="tabular-nums">{p.lgus}</td>
                   <td className="tabular-nums">{p.act}</td>
@@ -508,7 +508,7 @@ export function RegionPlan({
         {/* RD / ARD Sign-Off Readiness Strip */}
         <div
           aria-label="Human-in-the-Loop Sign-Off Readiness"
-          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-canvas/60 px-3.5 py-2.5 text-xs"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/[.100] bg-canvas/60 px-3.5 py-2.5 text-xs"
         >
           <div className="flex flex-wrap items-center gap-3">
             <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
@@ -541,7 +541,7 @@ export function RegionPlan({
         </div>
 
         {/* 3-Bucket DILG Operational Routing Filter Strip */}
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-ink/[.100] pb-3">
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="DILG operational routing buckets">
             <span className="mr-1 text-[10px] font-semibold uppercase tracking-wider text-ink-muted">Routing bucket:</span>
             {BUCKET_ORDER.map((b) => {
@@ -557,7 +557,7 @@ export function RegionPlan({
                     if (next !== "all") setGroup("all");
                   }}
                   className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
-                    active ? "border-teal bg-teal/20 text-ink" : "border-white/10 text-ink-muted hover:text-ink"
+                    active ? "border-teal bg-teal/20 text-ink" : "border-ink/[.100] text-ink-muted hover:text-ink"
                   }`}
                 >
                   {b.label} ({bucketCounts[b.id]})
@@ -573,7 +573,7 @@ export function RegionPlan({
                 role="tab"
                 aria-selected={group === g.id}
                 onClick={() => setGroup(g.id)}
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] ${group === g.id ? "border-teal bg-teal/15 text-ink" : "border-white/10 text-ink-muted hover:text-ink"}`}
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] ${group === g.id ? "border-teal bg-teal/15 text-ink" : "border-ink/[.100] text-ink-muted hover:text-ink"}`}
               >
                 {g.label} ({counts[g.id]})
               </button>
@@ -584,12 +584,12 @@ export function RegionPlan({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="kicker">Every LGU, most needed first</div>
-            <div className="mt-1 h-1.5 w-64 rounded bg-white/10">
+            <div className="mt-1 h-1.5 w-64 rounded bg-ink/[.060]">
               <div className="h-1.5 rounded bg-teal" style={{ width: `${needPerson.length ? (done / needPerson.length) * 100 : 100}%` }} />
             </div>
           </div>
           {group === "quick_review" && counts.quick_review > 0 && (
-            <button type="button" onClick={() => approveAll("quick_review")} className="rounded border border-sky-400/40 px-3 py-1 text-xs text-sky-300 hover:bg-sky-400/10">
+            <button type="button" onClick={() => approveAll("quick_review")} className="rounded border border-sky-400/40 px-3 py-1 text-xs text-sky-700 hover:bg-sky-400/10">
               Approve all report fixes still waiting
             </button>
           )}
@@ -614,7 +614,7 @@ export function RegionPlan({
                 const canReset = Boolean(reviews[r.lgu_id]) && v.status !== "pending";
                 return (
                   <FragmentRow key={r.lgu_id}>
-                    <tr className="border-t border-white/5 align-top">
+                    <tr className="border-t border-ink/[.100] align-top">
                       <td className="py-2 pr-2 tabular-nums text-ink-muted">{r.rank}</td>
                       <td className="py-2 pr-2">
                         <button type="button" onClick={() => setOpen(isOpen ? null : r.lgu_id)} className="flex items-start gap-1 text-left font-semibold text-ink hover:text-teal" aria-expanded={isOpen}>
@@ -636,7 +636,7 @@ export function RegionPlan({
                         {r.clinic_order && <div className="mt-1 text-[10px] text-ink-muted">Priority #{r.clinic_order} · {r.effort_person_days}d</div>}
                         {r.wave && cap?.is_constrained && (
                           <div className="mt-0.5">
-                            <span className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${r.wave === "wave_1" ? "bg-teal/20 text-teal" : "bg-amber-400/15 text-amber-300"}`}>
+                            <span className={`rounded px-1.5 py-0.5 text-[9px] font-semibold ${r.wave === "wave_1" ? "bg-teal/20 text-teal" : "bg-amber-400/15 text-amber-700"}`}>
                               {r.wave === "wave_1" ? "Wave 1 (Now)" : "Wave 2 (Next Quarter)"}
                             </span>
                           </div>
@@ -664,7 +664,7 @@ export function RegionPlan({
                             aria-pressed={v.status === "approved"}
                             disabled={savingId === r.lgu_id}
                             onClick={() => setOne(r, { status: "approved" })}
-                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] ${v.status === "approved" ? "border-teal bg-teal/20 text-ink" : "border-white/10 text-ink-muted hover:text-ink"}`}
+                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] ${v.status === "approved" ? "border-teal bg-teal/20 text-ink" : "border-ink/[.100] text-ink-muted hover:text-ink"}`}
                           >
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Approve
                           </button>
@@ -673,7 +673,7 @@ export function RegionPlan({
                             value={v.status === "changed" && v.action ? v.action : ""}
                             disabled={savingId === r.lgu_id}
                             onChange={(e) => e.target.value && setOne(r, { status: "changed", action: e.target.value as DecisionId, note: v.note })}
-                            className={`rounded border bg-canvas px-1 py-0.5 text-[10px] ${v.status === "changed" ? "border-amber-400 text-ink" : "border-white/10 text-ink-muted"}`}
+                            className={`rounded border bg-canvas px-1 py-0.5 text-[10px] ${v.status === "changed" ? "border-amber-400 text-ink" : "border-ink/[.100] text-ink-muted"}`}
                           >
                             <option value="">Change…</option>
                             {PRIORITY.filter((d) => d !== r.decision).map((d) => (
@@ -688,7 +688,7 @@ export function RegionPlan({
                             aria-pressed={v.status === "skipped"}
                             disabled={savingId === r.lgu_id}
                             onClick={() => setOne(r, { status: "skipped", note: v.note })}
-                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] ${v.status === "skipped" ? "border-white/40 bg-white/10 text-ink" : "border-white/10 text-ink-muted hover:text-ink"}`}
+                            className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] ${v.status === "skipped" ? "border-ink/[.200] bg-ink/[.060] text-ink" : "border-ink/[.100] text-ink-muted hover:text-ink"}`}
                           >
                             <SkipForward className="h-3 w-3" aria-hidden="true" /> Skip
                           </button>
@@ -698,7 +698,7 @@ export function RegionPlan({
                               aria-label={`Reset decision for ${r.lgu_name}`}
                               disabled={savingId === r.lgu_id}
                               onClick={() => resetOne(r)}
-                              className="inline-flex items-center gap-1 rounded border border-white/10 px-1.5 py-0.5 text-[10px] text-ink-muted hover:text-ink"
+                              className="inline-flex items-center gap-1 rounded border border-ink/[.100] px-1.5 py-0.5 text-[10px] text-ink-muted hover:text-ink"
                               title="Reset decision back to pending"
                             >
                               <RotateCcw className="h-2.5 w-2.5" aria-hidden="true" /> Reset
@@ -716,7 +716,7 @@ export function RegionPlan({
                             onChange={(e) => setOne(r, { ...v, note: e.target.value }, false)}
                             onBlur={() => setOne(r, v, true)}
                             placeholder="Reason (saved & printed)"
-                            className="mt-1 w-48 rounded border border-white/10 bg-canvas px-1.5 py-0.5 text-[10px] text-ink"
+                            className="mt-1 w-48 rounded border border-ink/[.100] bg-canvas px-1.5 py-0.5 text-[10px] text-ink"
                           />
                         )}
                       </td>

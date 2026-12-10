@@ -44,10 +44,10 @@ export type GuideCameraPreset =
 export type { Basemap } from "./mapBase";
 
 export const TRACK_HEX: Record<TrackId, string> = {
-  check_filing: "#A78BFA",
-  hold_clinic: "#F87171",
-  fix_reporting: "#38BDF8",
-  monitor: "#2BB389",
+  check_filing: "#7C3AED",
+  hold_clinic: "#DC2626",
+  fix_reporting: "#0284C7",
+  monitor: "#059669",
 };
 
 
@@ -163,7 +163,7 @@ export function TerrainLguMap({
           properties: {
             lgu_id: p.lgu_id,
             h,
-            color: inFilter ? DECISION_META[decisionOf(p)].hex : "#1E293B",
+            color: inFilter ? DECISION_META[decisionOf(p)].hex : "#B8C4D3",
             dim: inFilter ? 0 : 1,
           },
           geometry: { type: "Polygon" as const, coordinates: coords },
@@ -188,7 +188,7 @@ export function TerrainLguMap({
         container: containerRef.current,
         style: {
           version: 8,
-          light: { anchor: "viewport", color: "#F1F5F9", intensity: 0.55, position: [1.2, 200, 35] },
+          light: { anchor: "viewport", color: "#FFFFFF", intensity: 0.4, position: [1.2, 200, 35] },
           sources: {
             ...(BASE_SOURCES as unknown as Record<string, never>),
             provinces: { type: "geojson", data: (provRef.current ?? { type: "FeatureCollection", features: [] }) as never },
@@ -207,20 +207,20 @@ export function TerrainLguMap({
                   ["linear"],
                   ["coalesce", ["get", "hold_clinic_share_pct"], 0],
                   0,
-                  "#0E2A35",
+                  "#DDEFEC",
                   15,
-                  "#2A2340",
+                  "#E9E1F5",
                   35,
-                  "#4A1D2A",
+                  "#F6D6D8",
                 ],
-                "fill-opacity": 0.42,
+                "fill-opacity": 0.5,
               },
             },
             {
               id: "prov-line",
               type: "line",
               source: "provinces",
-              paint: { "line-color": "#9FB0C4", "line-opacity": 0.28, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.4, 9, 1.2] },
+              paint: { "line-color": "#5B6B82", "line-opacity": 0.35, "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.4, 9, 1.2] },
             },
             {
               id: "reg-fill",
@@ -235,7 +235,7 @@ export function TerrainLguMap({
               source: "regions",
               layout: { visibility: "none" },
               paint: {
-                "fill-extrusion-color": ["case", ["boolean", ["feature-state", "hover"], false], "#FDE68A", ["get", "color"]],
+                "fill-extrusion-color": ["case", ["boolean", ["feature-state", "hover"], false], "#F59E0B", ["get", "color"]],
                 "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 5, ["get", "h"], 8, ["*", ["get", "h"], 0.3], 10, ["*", ["get", "h"], 0.12]],
                 "fill-extrusion-base": 0,
                 "fill-extrusion-opacity": 0.6,
@@ -249,7 +249,7 @@ export function TerrainLguMap({
               type: "line",
               source: "regions",
               layout: { visibility: "none" },
-              paint: { "line-color": "#CBD5E1", "line-opacity": 0.6, "line-width": 1.1 },
+              paint: { "line-color": "#475569", "line-opacity": 0.55, "line-width": 1.1 },
             },
             {
               id: "reg-sel",
@@ -257,7 +257,7 @@ export function TerrainLguMap({
               source: "regions",
               layout: { visibility: "none" },
               filter: ["==", ["get", "sefRegion"], "__none__"],
-              paint: { "line-color": "#2DD4BF", "line-width": 3.5, "line-blur": 1.5 },
+              paint: { "line-color": "#0B7F77", "line-width": 3.5, "line-blur": 0.5 },
             },
             {
               id: "lgu-cols",
@@ -267,9 +267,9 @@ export function TerrainLguMap({
                 "fill-extrusion-color": [
                   "case",
                   ["boolean", ["feature-state", "sel"], false],
-                  "#FFFFFF",
+                  "#0B2A5B",
                   ["boolean", ["feature-state", "hover"], false],
-                  "#FDE68A",
+                  "#F59E0B",
                   ["get", "color"],
                 ],
                 // Columns are sized for the national view; shrink them as the camera comes down.
@@ -301,9 +301,9 @@ export function TerrainLguMap({
                 "fill-color": [
                   "case",
                   ["boolean", ["feature-state", "sel"], false],
-                  "#FFFFFF",
+                  "#0B2A5B",
                   ["boolean", ["feature-state", "hover"], false],
-                  "#FDE68A",
+                  "#F59E0B",
                   ["get", "color"],
                 ],
                 "fill-opacity": ["case", ["==", ["get", "dim"], 1], 0.2, 0.92],
@@ -326,6 +326,15 @@ export function TerrainLguMap({
     }
 
     call(map, "addControl", new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+    // Make sure every way of moving the map is on (drag, right-drag/ctrl-drag to tilt, keyboard, touch).
+    for (const h of ["dragPan", "dragRotate", "scrollZoom", "keyboard", "doubleClickZoom", "touchZoomRotate", "touchPitch"]) {
+      const handler = (map as unknown as Record<string, { enable?: () => void } | undefined>)[h];
+      try {
+        handler?.enable?.();
+      } catch {
+        /* test mocks */
+      }
+    }
 
     map.on("load", () => {
       loadedRef.current = true;
@@ -345,11 +354,11 @@ export function TerrainLguMap({
     });
     map.on("dragstart", () => {
       setOrbiting(false);
-      call(map, "stop");
+      call(map, "stop", true);
     });
     map.on("wheel", () => {
       setOrbiting(false);
-      call(map, "stop");
+      call(map, "stop", true);
     });
 
     const onMove = (e: maplibregl.MapLayerMouseEvent) => {
@@ -501,10 +510,10 @@ export function TerrainLguMap({
       el.setAttribute("aria-label", `Select ${name}`);
       el.className = `pointer-events-auto flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-md transition-all duration-300 hover:scale-105 ${
         sel
-          ? "border border-teal-200 bg-teal-600/95 text-white shadow-[0_0_24px_rgba(45,212,191,0.7)]"
+          ? "border border-teal bg-teal text-white shadow-sm"
           : f.properties.dim
-            ? "border border-white/5 bg-[#070F1D]/45 text-slate-500"
-            : "border border-white/15 bg-[#070F1D]/82 text-slate-100 shadow-lg hover:border-teal-400/70"
+            ? "border border-ink/[.100] bg-canvas/45 text-ink-muted"
+            : "border border-ink/[.140] bg-canvas/82 text-ink shadow-lg hover:border-teal-400/70"
       }`;
       const dot = document.createElement("span");
       dot.style.cssText = `width:6px;height:6px;border-radius:9999px;display:inline-block;background:${f.properties.color};box-shadow:0 0 8px ${f.properties.color}`;
@@ -553,10 +562,19 @@ export function TerrainLguMap({
     [is3D]
   );
 
+  // Fly once per newly focused LGU; re-renders (new `points` arrays) must not pull the camera back.
+  const flownFocusRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!focusLguId) return;
+    if (!focusLguId) {
+      flownFocusRef.current = null;
+      return;
+    }
+    if (flownFocusRef.current === focusLguId) return;
     const idx = indexById.get(focusLguId);
-    if (idx !== undefined) flyToPoint(points[idx]);
+    if (idx !== undefined) {
+      flownFocusRef.current = focusLguId;
+      flyToPoint(points[idx]);
+    }
   }, [focusLguId, indexById, points, flyToPoint]);
 
   useEffect(() => {
@@ -622,7 +640,7 @@ export function TerrainLguMap({
     const map = mapRef.current;
     if (!map || !loaded) return;
     if (!guideCameraPreset) {
-      call(map, "stop");
+      call(map, "stop", true);
       return;
     }
     setOrbiting(false);
@@ -674,7 +692,7 @@ export function TerrainLguMap({
         const t = window.setTimeout(() => call(map, "easeTo", { bearing: 10, duration: 9000, easing: (x: number) => x }), 1700);
         return () => {
           window.clearTimeout(t);
-          call(map, "stop");
+          call(map, "stop", true);
         };
       }
     } else if (guideCameraPreset === "region_xi_swoop" || guideCameraPreset === "davao_city_orbit") {
@@ -692,7 +710,7 @@ export function TerrainLguMap({
           const t = window.setTimeout(() => call(map, "easeTo", { bearing: 60, duration: 8000, easing: (x: number) => x }), 1800);
           return () => {
             window.clearTimeout(t);
-            call(map, "stop");
+            call(map, "stop", true);
           };
         }
       } else if (xi.length) {
@@ -714,7 +732,7 @@ export function TerrainLguMap({
     }
 
     return () => {
-      call(map, "stop");
+      call(map, "stop", true);
     };
   }, [guideCameraPreset, loaded, selectedRegion, points, indexById, is3D]);
 
@@ -756,7 +774,7 @@ export function TerrainLguMap({
 
   if (webglFailed) {
     return (
-      <div role="alert" className="flex h-full items-center justify-center bg-[#050B16] p-8 text-center text-sm text-slate-300">
+      <div role="alert" className="flex h-full items-center justify-center bg-canvas p-8 text-center text-sm text-ink">
         This browser could not start the 3D map (WebGL is off or unavailable). The Triage Queue and the other steps work
         without it.
       </div>
@@ -765,7 +783,7 @@ export function TerrainLguMap({
 
   const hp = hover?.p;
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#040A14]">
+    <div className="relative h-full w-full overflow-hidden bg-canvas">
       <div
         ref={containerRef}
         data-testid="philippines-3d-map"
@@ -779,7 +797,7 @@ export function TerrainLguMap({
         className="pointer-events-none absolute inset-0 z-10"
         style={{
           background:
-            "radial-gradient(circle at 50% 45%, transparent 48%, rgba(2,6,14,0.7) 100%), radial-gradient(ellipse at 50% 110%, rgba(45,212,191,0.12), transparent 55%)",
+            "radial-gradient(circle at 50% 45%, transparent 55%, rgba(243,246,250,0.55) 100%)",
         }}
       />
 
@@ -788,17 +806,17 @@ export function TerrainLguMap({
           className="pointer-events-none absolute z-30 w-60 -translate-x-1/2 -translate-y-[calc(100%+14px)]"
           style={{ left: regionHover.x, top: regionHover.y }}
         >
-          <div className="glass-strong p-3 text-xs" style={{ boxShadow: `0 18px 50px rgba(0,0,0,.7), 0 0 26px ${regionHover.p.color}44` }}>
-            <div className="text-sm font-bold text-white">{regionHover.p.sefRegion}</div>
-            <div className="text-[10px] text-slate-400">{regionHover.p.fullName}</div>
+          <div className="glass-strong p-3 text-xs" style={{ boxShadow: `0 12px 32px -8px rgba(15,30,54,.25), 0 0 0 1px ${regionHover.p.color}55` }}>
+            <div className="text-sm font-bold text-ink">{regionHover.p.sefRegion}</div>
+            <div className="text-[10px] text-ink-muted">{regionHover.p.fullName}</div>
             <div className="mt-2 grid grid-cols-2 gap-1.5 tabular-nums">
-              <div className="rounded-lg bg-white/5 px-2 py-1">
-                <div className="text-[9px] uppercase tracking-wider text-slate-400">{regionLayer?.title.split(" · ")[0]}</div>
-                <div className="font-bold text-white">{regionHover.p.metricDisplay}</div>
+              <div className="rounded-lg bg-ink/[.035] px-2 py-1">
+                <div className="text-[9px] uppercase tracking-wider text-ink-muted">{regionLayer?.title.split(" · ")[0]}</div>
+                <div className="font-bold text-ink">{regionHover.p.metricDisplay}</div>
               </div>
-              <div className="rounded-lg bg-white/5 px-2 py-1">
-                <div className="text-[9px] uppercase tracking-wider text-slate-400">Height</div>
-                <div className="font-bold text-teal-300">{regionHover.p.heightDisplay}</div>
+              <div className="rounded-lg bg-ink/[.035] px-2 py-1">
+                <div className="text-[9px] uppercase tracking-wider text-ink-muted">Height</div>
+                <div className="font-bold text-teal-700">{regionHover.p.heightDisplay}</div>
               </div>
             </div>
             <div className="mt-1.5 text-[10px] text-teal">Click to fly in and filter the queue to this region</div>
@@ -813,36 +831,36 @@ export function TerrainLguMap({
         >
           <div
             className="glass-strong p-3 text-xs"
-            style={{ boxShadow: `0 18px 50px rgba(0,0,0,.7), 0 0 26px ${DECISION_META[decisionOf(hp)].hex}44` }}
+            style={{ boxShadow: `0 12px 32px -8px rgba(15,30,54,.25), 0 0 0 1px ${DECISION_META[decisionOf(hp)].hex}55` }}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="text-sm font-bold text-white">{hp.lgu_name}</div>
-                <div className="text-[10px] text-slate-400">
+                <div className="text-sm font-bold text-ink">{hp.lgu_name}</div>
+                <div className="text-[10px] text-ink-muted">
                   {hp.lgu_type} · {hp.province} · {hp.region}
                 </div>
               </div>
               <span
-                className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold text-canvas"
+                className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
                 style={{ background: DECISION_META[decisionOf(hp)].hex }}
               >
                 {DECISION_META[decisionOf(hp)].short}
               </span>
             </div>
             <div className="mt-2 grid grid-cols-2 gap-1.5 tabular-nums">
-              <div className="rounded-lg bg-white/5 px-2 py-1">
-                <div className="text-[9px] uppercase tracking-wider text-slate-400">Execution</div>
-                <div className="font-bold text-white">{formatPct(hp.execution_pct)}</div>
-                <div className="text-[9px] text-slate-400">peers {formatPct(hp.peer_median_execution_pct)}</div>
+              <div className="rounded-lg bg-ink/[.035] px-2 py-1">
+                <div className="text-[9px] uppercase tracking-wider text-ink-muted">Execution</div>
+                <div className="font-bold text-ink">{formatPct(hp.execution_pct)}</div>
+                <div className="text-[9px] text-ink-muted">peers {formatPct(hp.peer_median_execution_pct)}</div>
               </div>
-              <div className="rounded-lg bg-white/5 px-2 py-1">
-                <div className="text-[9px] uppercase tracking-wider text-slate-400">Net unspent</div>
-                <div className="font-bold text-white">{formatPhpCompact(hp.net_unspent_php)}</div>
-                <div className="text-[9px] text-slate-400">gap {formatPhpCompact(hp.peer_gap_php)}</div>
+              <div className="rounded-lg bg-ink/[.035] px-2 py-1">
+                <div className="text-[9px] uppercase tracking-wider text-ink-muted">Net unspent</div>
+                <div className="font-bold text-ink">{formatPhpCompact(hp.net_unspent_php)}</div>
+                <div className="text-[9px] text-ink-muted">gap {formatPhpCompact(hp.peer_gap_php)}</div>
               </div>
             </div>
             {(hp.urgency === "urgent" || hp.is_chronic) && (
-              <div className="mt-1.5 text-[10px] font-semibold text-amber-300">
+              <div className="mt-1.5 text-[10px] font-semibold text-amber-700">
                 {[hp.urgency === "urgent" ? "Urgent" : "", hp.is_chronic ? "Chronic (FY2021–FY2023)" : ""].filter(Boolean).join(" · ")}
               </div>
             )}
@@ -867,7 +885,7 @@ export function TerrainLguMap({
         </>
       )}
 
-      <div className="pointer-events-none absolute bottom-1 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap text-[9px] text-slate-500 md:block">
+      <div className="pointer-events-none absolute bottom-1 left-1/2 z-20 hidden -translate-x-1/2 whitespace-nowrap text-[9px] text-ink-muted md:block">
         {MAP_CREDITS}{tilesFailed ? " · tiles offline: showing SEF-Guard shapes only" : ""}
       </div>
     </div>

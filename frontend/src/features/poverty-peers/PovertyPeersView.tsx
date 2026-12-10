@@ -128,8 +128,8 @@ export function PovertyPeersView({
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#E6EDF5" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E3E9F1" />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#0F1E36" }} />
                 <YAxis tick={{ fontSize: 11, fill: "#9FB0C4" }} tickFormatter={(v) => `${v}%`} />
                 <Tooltip formatter={(val) => [`${Number(val).toFixed(2)}%`, undefined]} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />

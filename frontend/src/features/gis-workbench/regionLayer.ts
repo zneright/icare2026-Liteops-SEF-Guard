@@ -153,7 +153,7 @@ export function useRegionLayer({
         properties: {
           sefRegion: name,
           fullName: f.properties.adm1_en,
-          color: dim ? "#1E293B" : band >= 0 ? bands[band].color : SEVERITY_MISSING_HEX,
+          color: dim ? "#CBD5E1" : band >= 0 ? bands[band].color : SEVERITY_MISSING_HEX,
           h: dim ? 1200 : regionHeight(rec, heightMode),
           dim: dim ? 1 : 0,
           metricDisplay: metric.format(val),

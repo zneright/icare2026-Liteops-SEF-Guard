@@ -47,9 +47,9 @@ export const GUIDE_STOPS: GuideStop[] = [
     anchor: "map-canvas",
     cameraPreset: "national_overview",
     title: "1 · The national picture",
-    what: "All 1,715 LGUs on one map, coloured by what each one needs: teal is fine, blue is a report fix, red needs coaching.",
+    what: "All 1,715 LGUs on one map, coloured by what each one needs: green is fine, blue is a report fix, red needs coaching.",
     why: "A ranking alone cannot tell you what to do. Here every LGU already ends at one action, from the same four questions.",
-    tryThis: "Drag to turn the map, scroll to zoom. The camera stops when you take over.",
+    tryThis: "Drag to move the map, scroll to zoom, right-drag (or Ctrl + drag) to tilt and turn. The camera stops when you take over.",
     body: "",
   },
   {
@@ -58,7 +58,7 @@ export const GUIDE_STOPS: GuideStop[] = [
     cameraPreset: "region_xi_swoop",
     title: "2 · Zoom into one region",
     what: "Region XI (Davao Region): 54 LGUs. The rest of the country dims so you can focus.",
-    why: "Of 54 LGUs, 23 are fine and 26 need only a paperwork check. Just 5 need coaching, and they hold ₱778.61M, 87% of the region's unspent money. A General Administration share of 95% or more is a reporting-detail flag, not proof of waste, so those 25 LGUs are not shamed.",
+    why: "Of 54 LGUs, 23 are fine, 25 need only a report fix and 1 should confirm a late payment. Just 5 need coaching, and they hold ₱778.61M, 87% of the region's unspent money. A General Administration share of 95% or more is a reporting-detail flag, not proof of waste, so those 25 LGUs are not shamed.",
     tryThis: "Pick any of the 17 regions here. Choose All Philippines to go back to the national view.",
     body: "",
   },
@@ -233,7 +233,7 @@ export function MissionGuide({
           }}
         />
       ) : (
-        <div aria-hidden="true" className="fixed inset-0 bg-[#030812]/60" />
+        <div aria-hidden="true" className="fixed inset-0 bg-canvas/60" />
       )}
 
       <div className="fixed w-[min(360px,calc(100vw-24px))] transition-[left,top] duration-500 ease-out [perspective:1100px]" style={cardStyle}>
@@ -263,7 +263,7 @@ export function MissionGuide({
               onClick={() => setVoice((v) => !v)}
               aria-pressed={voice}
               aria-label={voice ? "Stop narration" : "Read aloud"}
-              className="rounded-full p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+              className="rounded-full p-1.5 text-ink hover:bg-ink/[.060] hover:text-ink"
             >
               {voice ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
             </button>
@@ -271,32 +271,32 @@ export function MissionGuide({
               type="button"
               onClick={onClose}
               aria-label="Close guide"
-              className="rounded-full p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+              className="rounded-full p-1.5 text-ink hover:bg-ink/[.060] hover:text-ink"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
-        <h2 className="mt-1 text-base font-bold text-white">{stop.title}</h2>
+        <h2 className="mt-1 text-base font-bold text-ink">{stop.title}</h2>
         <dl className="mt-2 space-y-1.5 text-xs leading-relaxed">
           {(
             [
-              ["What you're looking at", stop.what, "text-sky-300"],
-              ["Why it matters", stop.why, "text-amber-300"],
+              ["What you're looking at", stop.what, "text-sky-700"],
+              ["Why it matters", stop.why, "text-amber-700"],
               ["Try this", stop.tryThis, "text-teal"],
             ] as const
           ).map(([label, text, cls]) => (
-            <div key={label} className="sef-guide-pill-3d rounded-lg border border-white/5 bg-white/[0.03] px-2 py-1.5">
+            <div key={label} className="sef-guide-pill-3d rounded-lg border border-ink/[.100] bg-ink/[.035] px-2 py-1.5">
               <dt className={`text-[10px] font-semibold uppercase tracking-wide ${cls}`}>{label}</dt>
-              <dd className="text-slate-200">{text}</dd>
+              <dd className="text-ink">{text}</dd>
             </div>
           ))}
         </dl>
-        {stop.body && <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{stop.body}</p>}
+        {stop.body && <p className="mt-1.5 text-xs leading-relaxed text-ink">{stop.body}</p>}
         {stop.mock && <GuideMock kind={stop.mock} />}
 
         <div className="mt-3 space-y-1.5" aria-hidden="true">
-          <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-ink/[.060]">
             <div className="sef-guide-rail-fill h-full rounded-full bg-gradient-to-r from-teal to-sky" style={{ width: `${progressPct}%` }} />
           </div>
           <div className="flex items-center gap-1">
@@ -307,7 +307,7 @@ export function MissionGuide({
                 tabIndex={-1}
                 onClick={() => setIdx(i)}
                 className={`sef-guide-pill-3d h-1.5 flex-1 rounded-full transition-colors ${
-                  i === idx ? "bg-teal" : i < idx ? "bg-teal/40" : "bg-white/10"
+                  i === idx ? "bg-teal" : i < idx ? "bg-teal/40" : "bg-ink/[.060]"
                 } ${i > 0 && GUIDE_STOPS[i - 1].tab !== s.tab ? "ml-1.5" : ""}`}
               />
             ))}
@@ -319,7 +319,7 @@ export function MissionGuide({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-full border border-ink/[.100] px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/[.060]"
             >
               Skip tour
             </button>
@@ -327,7 +327,7 @@ export function MissionGuide({
             <button
               type="button"
               onClick={() => go(-1)}
-              className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+              className="inline-flex items-center gap-1 rounded-full border border-ink/[.100] px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/[.060]"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               Back

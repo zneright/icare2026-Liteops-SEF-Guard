@@ -41,11 +41,11 @@ const LIGHT_BADGES = [
 ] as const;
 
 const DARK_BADGES = [
-  "border-red-500/50 bg-red-500/15 text-red-300",
-  "border-orange-500/50 bg-orange-500/15 text-orange-300",
-  "border-amber-500/50 bg-amber-500/15 text-amber-300",
-  "border-lime-500/50 bg-lime-500/15 text-lime-300",
-  "border-emerald-500/50 bg-emerald-500/15 text-emerald-300",
+  "border-red-500/50 bg-red-500/15 text-red-700",
+  "border-orange-500/50 bg-orange-500/15 text-orange-700",
+  "border-amber-500/50 bg-amber-500/15 text-amber-700",
+  "border-lime-500/50 bg-lime-500/15 text-lime-700",
+  "border-emerald-500/50 bg-emerald-500/15 text-emerald-700",
 ] as const;
 
 const BAND_LABELS = [
@@ -66,8 +66,8 @@ export function getSeverity5Step(
       bandIndex: -1,
       hex: SEVERITY_MISSING_HEX,
       label: "N/A",
-      lightBadgeClass: "border-slate-300 bg-slate-100 text-slate-600",
-      darkBadgeClass: "border-slate-700 bg-slate-800/70 text-slate-400",
+      lightBadgeClass: "border-slate-300 bg-slate-100 text-ink-muted",
+      darkBadgeClass: "border-border bg-surface-muted/70 text-ink-muted",
     };
   }
   let idx = 4;

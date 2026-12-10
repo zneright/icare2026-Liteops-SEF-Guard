@@ -167,7 +167,7 @@ export function ClinicPanel({ protocol, applies }: { protocol: ClinicProtocol; a
 
 export function LegalBasisPanel({ entries }: { entries: LegalBasisEntry[] }) {
   return (
-    <details aria-label="Legal basis" className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+    <details aria-label="Legal basis" className="rounded-2xl border border-ink/[.100] bg-ink/[.035] p-4">
       <summary className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-ink">
         <Scale className="h-4 w-4 text-forest" aria-hidden="true" /> Why this is allowed: the law behind each step
       </summary>

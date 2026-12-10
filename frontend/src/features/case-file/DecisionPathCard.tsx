@@ -43,7 +43,7 @@ export function DecisionPathCard({
             <li key={s.n}>
               <div
                 className={`flex gap-3 rounded-lg border p-3 text-xs ${
-                  !s.reached ? "border-dashed border-border opacity-45" : ends ? `${style.ring} bg-white/[0.04]` : "border-border bg-canvas"
+                  !s.reached ? "border-dashed border-border opacity-45" : ends ? `${style.ring} bg-ink/[.035]` : "border-border bg-canvas"
                 }`}
               >
                 <span className="mt-0.5 shrink-0">

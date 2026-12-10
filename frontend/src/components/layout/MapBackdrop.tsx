@@ -68,9 +68,9 @@ export const MapBackdrop = memo(function MapBackdrop() {
             <stop offset="1" stopColor="#38BDF8" />
           </linearGradient>
         </defs>
-        <path d={path} fill="url(#bdFill)" stroke="#E6EDF5" strokeWidth={0.6} />
+        <path d={path} fill="url(#bdFill)" stroke="#0B2A5B" strokeWidth={0.6} />
       </svg>
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:48px_48px]" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(15,30,54,0.04)_1px,transparent_1px),linear-gradient(90deg,rgba(15,30,54,0.04)_1px,transparent_1px)] bg-[size:48px_48px]" />
     </div>
   );
 });

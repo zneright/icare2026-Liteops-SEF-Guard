@@ -303,7 +303,7 @@ export function LguProfileDrawer({
 
   return (
     <div
-      className={embedded ? "" : "fixed inset-0 z-50 flex justify-end bg-black/35"}
+      className={embedded ? "" : "fixed inset-0 z-50 flex justify-end bg-ink/[.210]"}
       role={embedded ? "region" : "dialog"}
       aria-modal={embedded ? undefined : "true"}
       aria-label={embedded ? "Full LGU profile" : "LGU Profile Details"}
@@ -661,7 +661,7 @@ export function LguProfileDrawer({
                   <div className="mt-3 h-52 w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={compData} layout="vertical" margin={{ top: 4, right: 16, left: 10, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E3E9F1" />
                         <XAxis type="number" tick={{ fontSize: 11 }} tickFormatter={(v) => `₱${v}M`} />
                         <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 10 }} />
                         <Tooltip formatter={(val) => [`₱${Number(val).toFixed(3)}M`, "Reported Expenditure"]} />

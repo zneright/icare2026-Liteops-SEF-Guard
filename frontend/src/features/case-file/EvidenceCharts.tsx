@@ -98,7 +98,7 @@ export function ExecutionHistoryChart({
             <ReferenceLine y={execThreshold} stroke="#F87171" strokeDasharray="5 4" />
             <Area dataKey="final" name="Execution" stroke="none" fill="url(#histGlow)" connectNulls isAnimationActive={false} />
             <Line dataKey="final" name="Execution" stroke={color} strokeWidth={2.5} dot={{ r: 3.5, fill: color, strokeWidth: 0 }} connectNulls />
-            <Line dataKey="prelim" name="Preliminary" stroke={color} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3, fill: "#070F1D", stroke: color }} connectNulls />
+            <Line dataKey="prelim" name="Preliminary" stroke={color} strokeWidth={2} strokeDasharray="5 4" dot={{ r: 3, fill: "#FFFFFF", stroke: color }} connectNulls />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
@@ -179,8 +179,8 @@ export function PeerStrip({ lgu, execThreshold, gaThreshold }: { lgu: TriageItem
                 const p = payload?.[0]?.payload as { name: string; x: number } | undefined;
                 return p ? (
                   <div className="glass-strong px-2.5 py-1.5 text-[11px]">
-                    <div className="font-semibold text-white">{p.name}</div>
-                    <div className="text-slate-300">{p.x.toFixed(1)}% executed</div>
+                    <div className="font-semibold text-ink">{p.name}</div>
+                    <div className="text-ink">{p.x.toFixed(1)}% executed</div>
                   </div>
                 ) : null;
               }}
@@ -191,8 +191,8 @@ export function PeerStrip({ lgu, execThreshold, gaThreshold }: { lgu: TriageItem
             )} />
             <Scatter data={me} isAnimationActive={false} shape={(props: { cx?: number; cy?: number }) => (
               <g>
-                <circle cx={props.cx} cy={props.cy} r={11} fill="none" stroke="#FDE68A" strokeWidth={2} />
-                <circle cx={props.cx} cy={props.cy} r={5} fill="#FDE68A" />
+                <circle cx={props.cx} cy={props.cy} r={11} fill="none" stroke="#F59E0B" strokeWidth={2} />
+                <circle cx={props.cx} cy={props.cy} r={5} fill="#F59E0B" />
               </g>
             )} />
           </ScatterChart>

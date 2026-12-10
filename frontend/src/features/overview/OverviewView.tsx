@@ -212,7 +212,7 @@ export function OverviewView({
           className="rounded-xl border-l-4 border-amber-500 bg-surface p-4 text-left shadow-sm ring-1 ring-border transition-colors hover:bg-amber-50/40 focus:outline-none focus:ring-2 focus:ring-forest"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-200">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-amber-700">
               Low &amp; Zero Execution Signals
             </span>
             <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-forest">
@@ -354,12 +354,12 @@ export function OverviewView({
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={yearlyData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E3E9F1" />
                 <XAxis dataKey="yearLabel" tick={{ fontSize: 11, fill: "#9FB0C4" }} />
                 <YAxis tick={{ fontSize: 11, fill: "#9FB0C4" }} tickFormatter={(v) => `₱${v}B`} />
                 <Tooltip
                   formatter={(val) => [`₱${Number(val).toFixed(2)}B`, undefined]}
-                  contentStyle={{ fontSize: 12, borderColor: "#22344D" }}
+                  contentStyle={{ fontSize: 12, borderColor: "#D3DCE8" }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line
@@ -406,12 +406,12 @@ export function OverviewView({
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={regionalTopData} layout="vertical" margin={{ top: 4, right: 16, left: 20, bottom: 4 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#22344D" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E3E9F1" />
                 <XAxis type="number" tick={{ fontSize: 11, fill: "#9FB0C4" }} tickFormatter={(v) => `₱${v}B`} />
-                <YAxis type="category" dataKey="region" width={82} tick={{ fontSize: 11, fill: "#E6EDF5" }} />
+                <YAxis type="category" dataKey="region" width={82} tick={{ fontSize: 11, fill: "#0F1E36" }} />
                 <Tooltip
                   formatter={(val) => [`₱${Number(val).toFixed(2)}B`, undefined]}
-                  contentStyle={{ fontSize: 12, borderColor: "#22344D" }}
+                  contentStyle={{ fontSize: 12, borderColor: "#D3DCE8" }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="collectionsB" name="Collections (₱B)" fill="#34D399" radius={[0, 4, 4, 0]} />

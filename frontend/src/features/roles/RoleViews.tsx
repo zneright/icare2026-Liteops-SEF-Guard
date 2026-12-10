@@ -52,7 +52,7 @@ function TaskStrip({ role }: { role: Exclude<RoleId, "all"> }) {
   return (
     <ol aria-label="What you do here" className="mb-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
       {TASKS[role].map((t, i) => (
-        <li key={t} className="flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-ink">
+        <li key={t} className="flex items-start gap-2 rounded-xl border border-ink/[.100] bg-ink/[.035] px-3 py-2 text-xs text-ink">
           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-teal/20 text-[11px] font-bold text-teal">{i + 1}</span>
           {t}
         </li>
@@ -81,7 +81,7 @@ function ActionButton({ icon: Icon, children, onClick }: { icon: typeof Printer;
       type="button"
       onClick={onClick}
       data-noprint
-      className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-ink hover:bg-white/10"
+      className="inline-flex items-center gap-1.5 rounded-full border border-ink/[.140] bg-ink/[.035] px-3 py-1.5 text-xs font-medium text-ink hover:bg-ink/[.060]"
     >
       <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {children}
     </button>
@@ -135,12 +135,12 @@ function TownSearch({ onPick, label }: { onPick: (item: TriageItem) => void; lab
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Type a city, municipality or province"
-            className="w-full rounded-full border border-white/15 bg-canvas py-2.5 pl-9 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal"
+            className="w-full rounded-full border border-ink/[.140] bg-canvas py-2.5 pl-9 pr-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-teal"
           />
         </div>
       </label>
       {results.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-2xl border border-white/10 bg-surface shadow-glass">
+        <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-2xl border border-ink/[.100] bg-surface shadow-glass">
           {results.map((r) => (
             <li key={r.lgu_id}>
               <button
@@ -150,7 +150,7 @@ function TownSearch({ onPick, label }: { onPick: (item: TriageItem) => void; lab
                   setQ("");
                   setResults([]);
                 }}
-                className="block w-full px-4 py-2 text-left text-xs hover:bg-white/5"
+                className="block w-full px-4 py-2 text-left text-xs hover:bg-ink/[.035]"
               >
                 <span className="font-semibold text-ink">{r.lgu_name}</span>{" "}
                 <span className="text-ink-muted">
@@ -210,7 +210,7 @@ const PLAIN: Record<TrackId, { light: string; dot: string; title: string; text: 
     text: "Much of the school money collected was not spent in FY2023. The next step is a joint review with DepEd, DILG and the school board to find out why.",
   },
   check_filing: {
-    light: "border-white/20 bg-white/5",
+    light: "border-ink/[.140] bg-ink/[.035]",
     dot: "bg-slate-400",
     title: "Report needs checking",
     text: "The filed figures look incomplete (for example, nothing reported as spent). The report should be checked before anyone draws conclusions.",
@@ -394,11 +394,11 @@ export function LguHome({
             {[
               { label: "Your LGU", v: t.execution_pct, cls: "bg-teal" },
               { label: "Median of your poverty peers", v: t.peer_median_execution_pct, cls: "bg-sky/70" },
-              { label: `Reference cutoff`, v: execThreshold, cls: "bg-white/40" },
+              { label: `Reference cutoff`, v: execThreshold, cls: "bg-ink/[.130]" },
             ].map((b) => (
               <div key={b.label} className="flex items-center gap-2">
                 <span className="w-48 shrink-0 text-ink-muted">{b.label}</span>
-                <div className="h-3 flex-1 rounded-full bg-white/5">
+                <div className="h-3 flex-1 rounded-full bg-ink/[.035]">
                   <div className={`h-3 rounded-full ${b.cls}`} style={{ width: `${Math.min(100, b.v ?? 0)}%` }} />
                 </div>
                 <span className="w-14 text-right font-semibold tabular-nums text-ink">{b.v != null ? `${b.v.toFixed(1)}%` : "n/a"}</span>
@@ -406,15 +406,15 @@ export function LguHome({
             ))}
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3 text-xs">
-            <div className="rounded-xl bg-white/[0.03] p-3">
+            <div className="rounded-xl bg-ink/[.035] p-3">
               <div className="text-ink-muted">Collected but not spent</div>
               <div className="text-lg font-semibold text-ink">{formatPhpCompact(t.net_unspent_php)}</div>
             </div>
-            <div className="rounded-xl bg-white/[0.03] p-3">
+            <div className="rounded-xl bg-ink/[.035] p-3">
               <div className="text-ink-muted">“General Administration” share of spending</div>
               <div className="text-lg font-semibold text-ink">{formatPct(t.ga_share_pct, 0)}</div>
             </div>
-            <div className="rounded-xl bg-white/[0.03] p-3">
+            <div className="rounded-xl bg-ink/[.035] p-3">
               <div className="text-ink-muted">Spending rate by year</div>
               <div className="text-sm font-semibold text-ink">
                 {years.map(([y, v]) => `FY${y}: ${v != null ? `${v.toFixed(0)}%` : "n/a"}`).join(" · ")}
@@ -454,7 +454,7 @@ function RegionSelect({ regions, value, onChange }: { regions: RegionalItem[]; v
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="ml-2 rounded-full border border-white/15 bg-canvas px-3 py-1.5 text-xs text-ink"
+        className="ml-2 rounded-full border border-ink/[.140] bg-canvas px-3 py-1.5 text-xs text-ink"
       >
         {regions.map((r) => (
           <option key={r.region} value={r.region}>
@@ -627,7 +627,7 @@ export function DepEdHome({
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="rounded-xl bg-white/[0.03] p-3">
+    <div className="rounded-xl bg-ink/[.035] p-3">
       <div className="text-[11px] text-ink-muted">{label}</div>
       <div className="text-xl font-semibold text-ink">{value}</div>
       {sub && <div className="text-[10px] text-ink-muted">{sub}</div>}
@@ -770,7 +770,7 @@ export function DbmHome({ onOpenOptions, onOpenDecide }: { onOpenOptions: () => 
               type="button"
               aria-pressed={metric === id}
               onClick={() => setMetric(id)}
-              className={`rounded-full border px-3 py-1 text-[11px] ${metric === id ? "border-teal/60 bg-teal/20 text-ink" : "border-white/10 bg-white/5 text-ink-muted"}`}
+              className={`rounded-full border px-3 py-1 text-[11px] ${metric === id ? "border-teal/60 bg-teal/20 text-ink" : "border-ink/[.100] bg-ink/[.035] text-ink-muted"}`}
             >
               {label}
             </button>
@@ -779,8 +779,8 @@ export function DbmHome({ onOpenOptions, onOpenDecide }: { onOpenOptions: () => 
         {points.length > 0 && (
           <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-5">
             <svg viewBox={`0 0 ${W} ${H}`} className="w-full lg:col-span-3" role="img" aria-label="Scatter of regions by SEF spending and learning measure">
-              <line x1={sx(mx)} x2={sx(mx)} y1={P / 2} y2={H - P} stroke="rgba(255,255,255,0.25)" strokeDasharray="4 4" />
-              <line x1={P} x2={W - P / 2} y1={sy(my)} y2={sy(my)} stroke="rgba(255,255,255,0.25)" strokeDasharray="4 4" />
+              <line x1={sx(mx)} x2={sx(mx)} y1={P / 2} y2={H - P} stroke="rgba(15,30,54,0.25)" strokeDasharray="4 4" />
+              <line x1={P} x2={W - P / 2} y1={sy(my)} y2={sy(my)} stroke="rgba(15,30,54,0.25)" strokeDasharray="4 4" />
               <text x={W / 2} y={H - 10} textAnchor="middle" fontSize="11" fill="#94A3B8">SEF spent, FY2023 (%) →</text>
               <text x={14} y={H / 2} textAnchor="middle" fontSize="11" fill="#94A3B8" transform={`rotate(-90 14 ${H / 2})`}>
                 {metric === "func_lit" ? "Functional literacy (%) →" : "NAT G6 mean score →"}
@@ -788,7 +788,7 @@ export function DbmHome({ onOpenOptions, onOpenDecide }: { onOpenOptions: () => 
               {points.map((p) => (
                 <g key={p.region}>
                   <circle cx={sx(p.x)} cy={sy(p.y)} r={7} fill={QUAD[quad(p)].color} fillOpacity={0.85} />
-                  <text x={sx(p.x) + 9} y={sy(p.y) + 4} fontSize="10" fill="#E2E8F0">{p.region}</text>
+                  <text x={sx(p.x) + 9} y={sy(p.y) + 4} fontSize="10" fill="#0F1E36">{p.region}</text>
                 </g>
               ))}
             </svg>
@@ -796,7 +796,7 @@ export function DbmHome({ onOpenOptions, onOpenDecide }: { onOpenOptions: () => 
               {(Object.keys(QUAD) as Array<keyof typeof QUAD>).map((k) => {
                 const list = points.filter((p) => quad(p) === k).map((p) => p.region);
                 return (
-                  <li key={k} className="rounded-xl bg-white/[0.03] p-3">
+                  <li key={k} className="rounded-xl bg-ink/[.035] p-3">
                     <div className="flex items-center gap-1.5 font-semibold text-ink">
                       <span className="h-2.5 w-2.5 rounded-full" style={{ background: QUAD[k].color }} aria-hidden="true" />
                       {QUAD[k].label}
@@ -813,7 +813,7 @@ export function DbmHome({ onOpenOptions, onOpenDecide }: { onOpenOptions: () => 
           <button type="button" onClick={onOpenOptions} className="rounded-full bg-gradient-to-r from-teal to-sky px-4 py-1.5 text-xs font-semibold text-canvas shadow-glow">
             Compare clinic options <ArrowRight className="ml-1 inline h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <button type="button" onClick={onOpenDecide} className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs text-ink">
+          <button type="button" onClick={onOpenDecide} className="rounded-full border border-ink/[.100] bg-ink/[.035] px-4 py-1.5 text-xs text-ink">
             Decision memo
           </button>
           {points.length > 0 && (
@@ -848,7 +848,7 @@ const ICONS: Record<RoleId, typeof Users> = { public: Users, lgu: MapPin, deped:
 
 export function RolePicker({ onPick, onClose }: { onPick: (r: RoleId) => void; onClose?: () => void }) {
   return (
-    <div role="dialog" aria-modal="true" aria-label="Choose your view" className="fixed inset-0 z-[70] flex items-center justify-center bg-[#050A14]/80 p-3 backdrop-blur">
+    <div role="dialog" aria-modal="true" aria-label="Choose your view" className="fixed inset-0 z-[70] flex items-center justify-center bg-canvas/80 p-3 backdrop-blur">
       <div className="glass-strong max-h-[92dvh] w-full max-w-3xl overflow-y-auto p-5 sm:p-6">
         <div className="kicker">Welcome to SEF-Guard</div>
         <h2 className="mt-1 text-xl font-semibold text-ink">Who are you? We'll show what you need.</h2>
@@ -864,7 +864,7 @@ export function RolePicker({ onPick, onClose }: { onPick: (r: RoleId) => void; o
                 key={r.id}
                 type="button"
                 onClick={() => onPick(r.id)}
-                className="group rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-left hover:border-teal/50 hover:bg-teal/10"
+                className="group rounded-2xl border border-ink/[.100] bg-ink/[.035] p-3.5 text-left hover:border-teal/50 hover:bg-teal/10"
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-ink">
                   <Icon className="h-4 w-4 text-teal" aria-hidden="true" /> {r.label}

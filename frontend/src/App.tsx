@@ -33,11 +33,18 @@ const NationalPolicyLabView = lazy(() =>
 
 function StepFallback() {
   return (
-    <div className="flex h-[50vh] items-center justify-center" role="status" aria-label="Loading step">
-      <div className="flex items-center gap-3 text-xs text-ink-muted">
-        <span className="h-3 w-3 animate-ping rounded-full bg-teal" />
-        Loading…
+    <div className="sef-fade-in mx-auto w-full max-w-6xl space-y-4 px-4 py-6" role="status" aria-label="Loading step">
+      <div className="flex items-center gap-3">
+        <img src="/sef-guard-logo.png" alt="" className="h-7 w-auto opacity-80" />
+        <span className="text-xs font-semibold text-ink-muted">Loading this step…</span>
       </div>
+      <div className="sef-skeleton h-8 w-1/3 rounded-lg" />
+      <div className="grid gap-4 md:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="sef-skeleton h-28 rounded-2xl" />
+        ))}
+      </div>
+      <div className="sef-skeleton h-64 rounded-2xl" />
     </div>
   );
 }
