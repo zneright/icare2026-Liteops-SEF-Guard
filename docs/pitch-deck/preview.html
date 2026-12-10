@@ -1,0 +1,221 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>SEF-Guard Pitch Deck</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@600;700&family=Inter:wght@400;600;700;800&display=swap"><style>
+
+section { position:relative; width:1920px; height:1080px; box-sizing:border-box; overflow:hidden; padding:150px 120px 110px;
+  background:#F3F6FA; color:#0F1E36; font-family:'Inter', Arial, sans-serif; }
+section h1, section h2, section h3 { font-family:'Inter', Arial, sans-serif; margin:0; letter-spacing:-0.01em; }
+.topbar { position:absolute; left:0; top:0; width:1920px; height:84px; background:#fff; border-bottom:1px solid #D3DCE8; display:flex; align-items:center; padding:0 120px; box-sizing:border-box; gap:18px; }
+.topbar img { height:44px; }
+.topbar .brand { font-family:'EB Garamond', Georgia, serif; font-weight:700; font-size:30px; color:#0B2A5B; margin-right:auto; }
+.topbar .sec { font-size:19px; font-weight:600; color:#4F6079; padding:9px 20px; border-radius:999px; border:1px solid transparent; }
+.topbar .sec.on { color:#fff; background:#0B2A5B; }
+.topbar .sec.done { color:#0B7F77; }
+.stripe { position:absolute; left:0; top:84px; width:1920px; height:6px; background:linear-gradient(90deg,#0B2A5B 0 33%,#0B7F77 33% 66%,#C9A227 66% 100%); }
+.foot { position:absolute; left:120px; right:120px; bottom:40px; display:flex; justify-content:space-between; font-size:18px; color:#4F6079; }
+.eyebrow { font-size:22px; letter-spacing:0.16em; text-transform:uppercase; color:#0B7F77; font-weight:700; margin:0 0 18px; }
+.title { font-size:64px; line-height:1.08; font-weight:800; color:#0B2A5B; max-width:1680px; }
+.lede { font-size:30px; line-height:1.45; color:#4F6079; margin:26px 0 0; max-width:1560px; }
+.card { background:#fff; border:1px solid #D3DCE8; border-radius:22px; box-shadow:0 1px 2px rgba(15,30,54,.06), 0 14px 34px -10px rgba(15,30,54,.14); }
+.src { position:absolute; left:120px; bottom:78px; font-size:18px; color:#4F6079; max-width:1680px; }
+/* cover */
+.cover { padding:0; background:#0B2A5B; color:#fff; }
+.cover .bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.30; }
+.cover .veil { position:absolute; inset:0; background:linear-gradient(90deg,#0B2A5B 0%,rgba(11,42,91,.94) 52%,rgba(11,42,91,.45) 100%); }
+.cover .body { position:absolute; left:130px; top:180px; width:1100px; }
+.cover .logo { display:flex; align-items:center; gap:28px; }
+.cover .logo img { height:150px; background:#fff; border-radius:28px; padding:14px; }
+.cover h1 { font-family:'EB Garamond', Georgia, serif; font-size:136px; line-height:1; font-weight:700; }
+.cover .sub { font-size:40px; line-height:1.3; margin:44px 0 0; color:#E6EDF7; }
+.cover .meta { font-size:24px; margin:40px 0 0; color:#B9C8DE; }
+.cover .chips { display:flex; gap:14px; margin-top:34px; flex-wrap:wrap; }
+.cover .chips span { font-size:21px; font-weight:600; border:1px solid rgba(255,255,255,.35); border-radius:999px; padding:10px 20px; color:#fff; }
+.cover .bar { position:absolute; left:0; bottom:0; width:1920px; height:12px; background:linear-gradient(90deg,#0B7F77 0 60%,#C9A227 60% 100%); }
+/* stats */
+.hero { display:flex; align-items:flex-end; gap:40px; margin-top:44px; }
+.hero .big { font-size:170px; line-height:.9; font-weight:800; color:#C0262D; letter-spacing:-0.03em; }
+.hero .cap { font-size:30px; line-height:1.35; color:#0F1E36; max-width:820px; padding-bottom:12px; }
+.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:28px; margin-top:56px; }
+.stat { padding:30px 32px; border-top:6px solid #0B2A5B; }
+.stat.hot { border-top-color:#C0262D; }
+.stat .n { font-size:64px; font-weight:800; color:#0B2A5B; line-height:1; }
+.stat.hot .n { color:#C0262D; }
+.stat .l { font-size:23px; line-height:1.38; color:#4F6079; margin-top:14px; }
+.three { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin-top:60px; }
+.three .card { padding:40px 38px; }
+.three .n { font-size:76px; font-weight:800; color:#0B2A5B; line-height:1; }
+.three h3 { font-size:30px; color:#0F1E36; margin-top:18px; }
+.three p { font-size:23px; line-height:1.45; color:#4F6079; margin:14px 0 0; }
+/* objectives */
+.solgrid { display:grid; grid-template-columns:760px 1fr; gap:48px; margin-top:48px; }
+.sol { padding:44px; background:#0B2A5B; color:#fff; border:none; }
+.sol .k { font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:#8FD3CC; font-weight:700; }
+.sol h3 { font-size:44px; line-height:1.15; margin-top:16px; color:#fff; }
+.sol p { font-size:24px; line-height:1.5; color:#D6E0EE; margin:22px 0 0; }
+.objs { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+.obj { padding:30px 32px; }
+.obj .i { width:52px; height:52px; border-radius:16px; background:#E0F3F1; color:#0B7F77; font-weight:800; font-size:26px; display:flex; align-items:center; justify-content:center; }
+.obj h3 { font-size:28px; color:#0B2A5B; margin-top:18px; }
+.obj p { font-size:21px; line-height:1.45; color:#4F6079; margin:10px 0 0; }
+/* how */
+.flow { display:grid; grid-template-columns:repeat(4,1fr); gap:22px; margin-top:52px; }
+.q { padding:30px 28px; position:relative; }
+.q .tag { font-size:20px; font-weight:800; color:#fff; background:#0B7F77; border-radius:999px; padding:6px 16px; display:inline-block; }
+.q h3 { font-size:28px; line-height:1.25; color:#0F1E36; margin-top:18px; }
+.q p { font-size:20px; line-height:1.4; color:#4F6079; margin:12px 0 0; }
+.steps2 { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:34px; }
+.s2 { padding:30px 34px; display:flex; gap:26px; align-items:center; }
+.s2 .num { flex:none; width:76px; height:76px; border-radius:50%; background:#0B2A5B; color:#fff; font-size:34px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.s2 h3 { font-size:30px; color:#0B2A5B; }
+.s2 p { font-size:21px; line-height:1.4; color:#4F6079; margin:8px 0 0; }
+/* demo */
+.demo { display:grid; grid-template-columns:1210px 1fr; gap:44px; margin-top:36px; align-items:start; }
+.player { padding:14px; }
+.player video, .player img { display:block; width:100%; border-radius:12px; aspect-ratio:16/9; object-fit:cover; background:#0B2A5B; }
+.player .cap { font-size:19px; color:#4F6079; margin:12px 6px 2px; }
+.path { display:flex; flex-direction:column; gap:16px; }
+.pstep { padding:20px 24px; display:flex; gap:18px; align-items:flex-start; }
+.pstep .num { flex:none; width:44px; height:44px; border-radius:50%; background:#E0F3F1; color:#0B7F77; font-weight:800; font-size:22px; display:flex; align-items:center; justify-content:center; }
+.pstep h3 { font-size:24px; color:#0B2A5B; }
+.pstep p { font-size:19px; line-height:1.4; color:#4F6079; margin:4px 0 0; }
+.result { display:grid; grid-template-columns:1100px 1fr; gap:44px; margin-top:36px; }
+.shot { padding:12px; }
+.shot img { display:block; width:100%; border-radius:12px; }
+.funnel { display:flex; flex-direction:column; gap:12px; }
+.fn { padding:14px 26px; display:flex; align-items:center; gap:24px; border-left:8px solid #0B2A5B; }
+.fn .n { font-size:46px; font-weight:800; color:#0B2A5B; min-width:120px; }
+.fn .l { font-size:22px; line-height:1.35; color:#0F1E36; }
+.fn.red { border-left-color:#C0262D; } .fn.red .n { color:#C0262D; }
+.fn.blue { border-left-color:#0369A1; } .fn.blue .n { color:#0369A1; }
+.fn.green { border-left-color:#047857; } .fn.green .n { color:#047857; }
+/* summary */
+.sum { display:grid; grid-template-columns:1fr 1fr 1fr; gap:30px; margin-top:52px; }
+.sum .card { padding:38px; }
+.sum h3 { font-size:30px; color:#0B2A5B; }
+.sum ul { margin:18px 0 0; padding-left:26px; }
+.sum li { font-size:22px; line-height:1.45; color:#0F1E36; margin-bottom:10px; }
+.ask { margin-top:36px; padding:34px 44px; background:#0B2A5B; color:#fff; border:none; display:flex; align-items:center; gap:36px; }
+.ask .k { font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:#C9A227; font-weight:800; flex:none; }
+.ask p { font-size:28px; line-height:1.4; margin:0; }
+
+@page{size:1920px 1080px;margin:0} body{margin:0;background:#C9D3E0} section{margin:0 auto 24px;page-break-after:always} aside{display:none}
+@media print{body{background:none} section{margin:0}}</style></head><body>
+<section id="cover" class="cover">
+
+<img class="bg" src="screens/l_01_national.png" alt="">
+<div class="veil"></div>
+<div class="body">
+<div class="logo"><img src="screens/sef-guard-logo.png" alt="SEF-Guard logo"><h1>SEF-Guard</h1></div>
+<p class="sub">Helping DILG regional offices turn school-fund reports into fair, human-reviewed next steps for every LGU</p>
+<div class="chips"><span>SEF-TAP proposal</span><span>Region XI pilot</span><span>Open data · open source</span><span>Human review on every decision</span></div>
+<p class="meta">Team Liteops · ICARE 2026 Policy Hackathon · sef-guard.vercel.app</p>
+</div><div class="bar"></div>
+
+<aside>Good afternoon. We are Team Liteops, and this is SEF-Guard: a decision support system that helps DILG regional offices turn Special Education Fund reports into a fair next step for every LGU.</aside>
+</section>
+<section id="problem">
+<div class="topbar"><img src="screens/sef-guard-logo.png" alt=""><span class="brand">SEF-Guard</span><span class="sec done">1 · Intro</span><span class="sec on">2 · Problem</span><span class="sec">3 · Solution & Objectives</span><span class="sec">4 · Demo</span><span class="sec">5 · Summary</span></div><div class="stripe"></div>
+<p class="eyebrow">The problem</p>
+<h2 class="title">School money is collected, but much of it is not used</h2>
+<div class="hero"><div class="big">₱14.42B</div><div class="cap">net unspent Special Education Fund (SEF) proxy in FY2023: <b>₱48.37B collected</b>, <b>₱33.94B reported spent</b> by 1,715 LGUs</div></div>
+<div class="stats">
+<div class="card stat"><div class="n">70.18%</div><div class="l">aggregate SEF execution; median LGU 80.93% (n = 1,701)</div></div>
+<div class="card stat hot"><div class="n">413</div><div class="l">LGUs spent less than half of what they collected</div></div>
+<div class="card stat hot"><div class="n">112</div><div class="l">LGUs reported ₱0 spent</div></div>
+<div class="card stat"><div class="n">502</div><div class="l">LGUs spent more than they collected (carryovers)</div></div>
+</div>
+<p class="src">Source: BLGF LIFT FY2023 via ICARE 2026 Open Data. Net unspent = collections − expenditures: a cash-flow proxy, not audited cash.</p>
+<div class="foot"><span>Team Liteops · ICARE 2026 Policy Hackathon</span><span>2 / 8</span></div>
+<aside>LGUs levy an extra 1% property tax for public schools. In FY2023 they collected 48.37 billion pesos and reported spending 33.94 billion, leaving a 14.42 billion net unspent proxy. 413 LGUs spent less than half.</aside>
+</section>
+<section id="why">
+<div class="topbar"><img src="screens/sef-guard-logo.png" alt=""><span class="brand">SEF-Guard</span><span class="sec done">1 · Intro</span><span class="sec on">2 · Problem</span><span class="sec">3 · Solution & Objectives</span><span class="sec">4 · Demo</span><span class="sec">5 · Summary</span></div><div class="stripe"></div>
+<p class="eyebrow">Why it stays stuck</p>
+<h2 class="title">The money is not spent next year, and reports hide where it goes</h2>
+<div class="three">
+<div class="card"><div class="n">2.0%</div><h3>caught up the next year</h3><p>Of the ₱11.12B left by LGUs below 50% in FY2023, only 2.0% was spent in FY2024. It is not just late payment.</p></div>
+<div class="card"><div class="n">25.87%</div><h3>reported as going to schools</h3><p>₱8.78B of spending. 745 of 1,593 LGUs booked 95%+ under General Administration: a reporting flag, not proof of waste.</p></div>
+<div class="card"><div class="n">264×</div><h3>gap in tax base</h3><p>NCR's 17 LGUs collected 264.56 times BARMM's 124. A national ranking mostly measures wealth, so LGUs must be compared with poverty peers.</p></div>
+</div>
+<p class="src">Sources: BLGF LIFT FY2021–FY2025* (FY2025 preliminary); PSA 2023 poverty clusters; RA 11292 Sec. 5(a).</p>
+<div class="foot"><span>Team Liteops · ICARE 2026 Policy Hackathon</span><span>3 / 8</span></div>
+<aside>Three things keep the money stuck. It is not simply spent the next year: only 2 percent was caught up. Reports do not show where the money goes. And a national ranking is unfair because tax bases differ 264-fold.</aside>
+</section>
+<section id="solution">
+<div class="topbar"><img src="screens/sef-guard-logo.png" alt=""><span class="brand">SEF-Guard</span><span class="sec done">1 · Intro</span><span class="sec done">2 · Problem</span><span class="sec on">3 · Solution & Objectives</span><span class="sec">4 · Demo</span><span class="sec">5 · Summary</span></div><div class="stripe"></div>
+<p class="eyebrow">Solution &amp; objectives</p>
+<h2 class="title">SEF-TAP, planned region by region with SEF-Guard</h2>
+<div class="solgrid">
+<div class="card sol"><div class="k">The proposal</div><h3>DILG Proactive SEF Technical Assistance &amp; SEFIP Coaching Protocol</h3><p>A non-punitive, 90-day coaching cycle led by the DILG regional office (LGCDD) with the C/MLGOO, the Local School Board and DepEd. Spending stays with the LGU and its LSB (RA 7160 Sec. 272). SEF-TAP is a proposal, not a legal mandate.</p></div>
+<div class="objs">
+<div class="card obj"><div class="i">1</div><h3>Find where money is stuck</h3><p>Rank every LGU by its gap against poverty peers, not a national list.</p></div>
+<div class="card obj"><div class="i">2</div><h3>Verify before acting</h3><p>Check incomplete reports and late payments first (JC No. 01, s. 2025).</p></div>
+<div class="card obj"><div class="i">3</div><h3>Coach only where needed</h3><p>Match coaching to the regional team's real capacity in person-days.</p></div>
+<div class="card obj"><div class="i">4</div><h3>Keep people in charge</h3><p>Every routing is advisory; a named reviewer approves, changes or skips it.</p></div>
+</div></div>
+<div class="foot"><span>Team Liteops · ICARE 2026 Policy Hackathon</span><span>4 / 8</span></div>
+<aside>Our solution is SEF-TAP, a proposed DILG coaching protocol, and SEF-Guard, the tool that plans it. Four objectives: find where money is stuck, verify before acting, coach only where needed, and keep people in charge.</aside>
+</section>
+<section id="how">
+<div class="topbar"><img src="screens/sef-guard-logo.png" alt=""><span class="brand">SEF-Guard</span><span class="sec done">1 · Intro</span><span class="sec done">2 · Problem</span><span class="sec on">3 · Solution & Objectives</span><span class="sec">4 · Demo</span><span class="sec">5 · Summary</span></div><div class="stripe"></div>
+<p class="eyebrow">How SEF-Guard decides</p>
+<h2 class="title">Four yes/no questions, the same for every LGU</h2>
+<div class="flow">
+<div class="card q"><span class="tag">Q1</span><h3>Is the SEF report complete?</h3><p>No → verify the report first · 127 LGUs</p></div>
+<div class="card q"><span class="tag">Q2</span><h3>Did it spend at least 50%?</h3><p>Yes → monitor (677) or fix report categories (611)</p></div>
+<div class="card q"><span class="tag">Q3</span><h3>Was it just spent the next year?</h3><p>Yes → confirm late payment, then close · 35</p></div>
+<div class="card q"><span class="tag">Q4</span><h3>Is it a small, first-time gap?</h3><p>Yes → peer mentoring · 38. Otherwise → 90-day coaching · 227 (₱10.58B)</p></div>
+</div>
+<div class="steps2">
+<div class="card s2"><div class="num">1</div><div><h3>Region Map</h3><p>National 3D map → pick a region → read-only evidence dossier for each LGU.</p></div></div>
+<div class="card s2"><div class="num">2</div><div><h3>Region Action Plan</h3><p>Set cutoffs and team capacity → Approve, Change or Skip → export the signed A4 plan.</p></div></div>
+</div>
+<p class="src">FY2023, 50% reference cutoff (not a legal threshold). Legal basis: RA 7160 Secs. 98–100, 235, 272 · JC No. 01, s. 2025 · RA 11292 Secs. 5(a), 7(a), 7(e) · RA 12009 · DILG FDP Form 11.</p>
+<div class="foot"><span>Team Liteops · ICARE 2026 Policy Hackathon</span><span>5 / 8</span></div>
+<aside>Every LGU answers the same four questions in order and ends at exactly one action. The app has two steps: the Region Map, and the Region Action Plan where a person decides.</aside>
+</section>
+<section id="demo">
+<div class="topbar"><img src="screens/sef-guard-logo.png" alt=""><span class="brand">SEF-Guard</span><span class="sec done">1 · Intro</span><span class="sec done">2 · Problem</span><span class="sec done">3 · Solution & Objectives</span><span class="sec on">4 · Demo</span><span class="sec">5 · Summary</span></div><div class="stripe"></div>
+<p class="eyebrow">Demo · for the DILG regional planner</p>
+<h2 class="title">From the national map to a signed plan in two steps</h2>
+<div class="demo">
+<div class="card player"><video src="videos/07_DILG_Planner_Demo.mp4" poster="screens/l_02_region_xi.png" controls playsinline preload="metadata"></video><p class="cap">▶ Demo video: videos/07_DILG_Planner_Demo.mp4 · live app: sef-guard.vercel.app</p></div>
+<div class="path">
+<div class="card pstep"><div class="num">1</div><div><h3>Open the Region Map</h3><p>All 1,715 LGUs; height = net unspent proxy.</p></div></div>
+<div class="card pstep"><div class="num">2</div><div><h3>Pick your region</h3><p>Region XI: 54 LGUs, 52.96% spent.</p></div></div>
+<div class="card pstep"><div class="num">3</div><div><h3>Check one LGU's evidence</h3><p>Davao City: 22.3% spent, ₱740.59M.</p></div></div>
+<div class="card pstep"><div class="num">4</div><div><h3>Decide each row</h3><p>Approve · Change · Skip, with a reason.</p></div></div>
+<div class="card pstep"><div class="num">5</div><div><h3>Export and sign</h3><p>A4 Regional TA Plan + CSV.</p></div></div>
+</div></div>
+<div class="foot"><span>Team Liteops · ICARE 2026 Policy Hackathon</span><span>6 / 8</span></div>
+<aside>Here is the planner&#x27;s view. Open the map, pick your region, check the evidence for one LGU, decide each row, and export the signed plan.</aside>
+</section>
+<section id="result">
+<div class="topbar"><img src="screens/sef-guard-logo.png" alt=""><span class="brand">SEF-Guard</span><span class="sec done">1 · Intro</span><span class="sec done">2 · Problem</span><span class="sec done">3 · Solution & Objectives</span><span class="sec on">4 · Demo</span><span class="sec">5 · Summary</span></div><div class="stripe"></div>
+<p class="eyebrow">Demo result · Region XI pilot</p>
+<h2 class="title">54 LGUs, and only 6 need a person's decision</h2>
+<div class="result">
+<div class="card shot"><img src="screens/l_05_plan_top.png" alt="SEF-Guard Region Action Plan for Region XI"></div>
+<div class="funnel">
+<div class="card fn"><div class="n">54</div><div class="l">LGUs · 52.96% spent · ₱893.27M net unspent proxy</div></div>
+<div class="card fn green"><div class="n">23</div><div class="l">routine monitoring</div></div>
+<div class="card fn blue"><div class="n">25</div><div class="l">report-category fixes only</div></div>
+<div class="card fn red"><div class="n">5</div><div class="l">LGCDD TA &amp; SEFIP coaching · ₱778.61M (87%)</div></div>
+<div class="card fn"><div class="n">1</div><div class="l">confirm a late payment</div></div>
+<div class="card fn"><div class="n">126</div><div class="l">team person-days for the whole plan</div></div>
+</div></div>
+<div class="foot"><span>Team Liteops · ICARE 2026 Policy Hackathon</span><span>7 / 8</span></div>
+<aside>In Region XI, 54 LGUs collapse to 6 decisions: 5 priority LGUs that hold 87 percent of the unspent proxy, and 1 late payment to confirm, all within 126 team person-days.</aside>
+</section>
+<section id="summary">
+<div class="topbar"><img src="screens/sef-guard-logo.png" alt=""><span class="brand">SEF-Guard</span><span class="sec done">1 · Intro</span><span class="sec done">2 · Problem</span><span class="sec done">3 · Solution & Objectives</span><span class="sec done">4 · Demo</span><span class="sec on">5 · Summary</span></div><div class="stripe"></div>
+<p class="eyebrow">Summary</p>
+<h2 class="title">Fair evidence, a focused list, and a person who decides</h2>
+<div class="sum">
+<div class="card"><h3>What we found</h3><ul><li>₱14.42B net unspent SEF proxy (FY2023)</li><li>Only 2.0% caught up the next year</li><li>Reports hide where money goes</li></ul></div>
+<div class="card"><h3>What we propose</h3><ul><li>SEF-TAP: 90-day, non-punitive coaching</li><li>Verify first, coach only where stuck</li><li>Peers, not national rankings</li></ul></div>
+<div class="card"><h3>Safeguards</h3><ul><li>Proxy, not audited cash</li><li>GA flag = reporting detail only</li><li>Human review on every decision</li></ul></div>
+</div>
+<div class="card ask"><div class="k">Our ask</div><p>Pilot SEF-TAP in <b>Region XI</b>: decide on 6 LGUs, send 25 report fixes, budget 126 person-days, and judge results against poverty peers in the next BLGF year.</p></div>
+<div class="foot"><span>Team Liteops · ICARE 2026 Policy Hackathon</span><span>8 / 8</span></div>
+<aside>To sum up: the money is stuck, reports hide where it goes, and rankings are unfair. SEF-TAP with SEF-Guard gives each region a focused, fair list, and a person always decides. We ask DILG to pilot it in Region XI. Thank you.</aside>
+</section>
+</body></html>
